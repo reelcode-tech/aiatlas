@@ -831,6 +831,8 @@ function renderAbout() {
     <header class="panel-head"><h2 id="about-title">How I selected these vendors</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
     <p>I include vendors with publicly documented customer outcomes. Most results are published by the vendors themselves. Use them to decide what to investigate in your own pilot.</p>
     <p>This edition has ${atlas.vendors.length} vendors and ${atlas.proofCount} customer examples. It was last updated in ${esc(atlas.meta.updated)}.</p>
+    <h3>My relationship with these vendors</h3>
+    <p>I have no commercial relationship with any vendor in the Atlas.</p>
     <h3>What the sources can and can’t tell you</h3>
     <p>A link shows that someone published the claim. It doesn’t show that anyone checked it independently. Ratings, prices and timelines change often, so confirm them with the vendor.</p>
     <h3>How matches are ordered</h3>
