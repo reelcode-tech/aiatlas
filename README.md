@@ -1,32 +1,40 @@
 # The Executive AI Vendor Atlas
 
-An interactive map of proven AI vendors for executives without an in-house AI
-team. Curated by [Liat Ben-Zur, LBZ Advisory](https://liatbenzur.com).
+A free tool that helps an executive answer one question: which AI vendors are
+worth your money? Find vendors by problem, explore them on a map, compare a
+shortlist, and take a buying brief to the leadership team. Curated by
+[Liat Ben-Zur, LBZ Advisory](https://liatbenzur.com).
 
 **Live site:** https://aiatlas.liatbenzur.com
 
 Building on this or testing it? Start with [AGENTS.md](AGENTS.md).
 
 It is a static site: no build step, no framework, no server code. The page
-reads `vendors.json` when it loads and draws everything from it.
+reads `vendors.json` and `guidance.json` when it loads and draws everything
+from them.
 
 ```
 index.html            page shell, search and social tags, PostHog snippet (off)
-styles.css            all styling, including the print layout
-vendors.json          the dataset
+styles.css            all styling, on the LBZ design tokens, and the print layout
+vendors.json          the facts: vendors, results, prices, ratings and their links
+guidance.json         the wording: problems in plain language, software people own
 assets/marks/         one PNG per vendor, named <vendor-id>.png
+assets/lbz-logo.png   the LBZ Advisory logo in the header
 assets/og-image.png   the preview image shown when the link is shared
-js/main.js            finder, dossier, shortlist, pricing briefing, routing
+js/main.js            finder, profile, shortlist, contracts panel, routing
 js/map.js             islands, camera, pins, label placement
-js/data.js            reads vendors.json and derives what the views need
+js/data.js            reads the two JSON files and matches vendors to answers
 js/marks.js           vendor marks, with a monogram when a PNG is missing
 js/shortlist.js       the saved shortlist (localStorage)
-js/brief.js           the printed shortlist brief
-js/analytics.js       the four analytics events
+js/calculator.js      the annual bill calculator
+js/contact.js         links to the LBZ contact form
+js/brief.js           the printed buying brief
+js/analytics.js       the eight analytics events
+website-kit/          copy and pictures for liatbenzur.com (not served)
 robots.txt            lets search engines in and points to the sitemap
 sitemap.xml           the one public address
 vercel.json           tells Vercel to serve the files as they are
-.vercelignore         keeps the tests and these notes off the public site
+.vercelignore         keeps the tests, notes and website kit off the public site
 tests/                the browser test suite (see AGENTS.md)
 ```
 
@@ -40,7 +48,8 @@ tests/                the browser test suite (see AGENTS.md)
 ### Domain
 
 The search and social tags name `https://aiatlas.liatbenzur.com` as the site's
-address. The printed brief names `atlas.liatbenzur.com`. To make both work:
+address, and so does the printed brief. `atlas.liatbenzur.com` still works. To
+set both up:
 
 1. In Vercel, open the project's **Settings > Domains** and add both.
 2. Set `atlas.liatbenzur.com` to **redirect** to `aiatlas.liatbenzur.com`.
@@ -81,14 +90,23 @@ Analytics is off until you do this. Nothing is loaded or sent before then.
    (`<!-- POSTHOG START`) and the matching `POSTHOG END -->` line.
 3. Replace `phc_YOUR_PROJECT_KEY` with your key. For a project hosted in the EU,
    also change `api_host` to `https://eu.i.posthog.com`.
-4. Deploy, open a dossier, and look for `dossier_opened` in PostHog's Activity view.
+4. Deploy, open a profile, and look for `profile_opened` in PostHog's Activity view.
 
-| Event                  | Sent when                                    | Properties                                            |
-| ---------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| `dossier_opened`       | a dossier opens, including by shared link or arrow key | `vendor_id`, `vendor`, `function`, `via`    |
-| `finder_used`          | a reader fills in a blank or picks a lift level | `function`, `problem`, `lift`, `size`, `matches`   |
-| `shortlist_exported`   | Export Brief is clicked                      | `count`, `vendor_ids`                                 |
-| `advisory_cta_clicked` | the sanity-check link is clicked             | `placement` (`shortlist` or `pricing_guardrails`)     |
+| Event                  | Sent when                                     | Properties                                   |
+| ---------------------- | --------------------------------------------- | -------------------------------------------- |
+| `finder_used`          | a reader changes an answer                    | the answers and the number of matches        |
+| `profile_opened`       | a profile opens                               | `function`, `via`                            |
+| `shortlist_started`    | a second vendor is shortlisted                | `count`                                      |
+| `shortlist_exported`   | Export buying brief is clicked                | `count`                                      |
+| `shortlist_shared`     | Share this shortlist is clicked               | `count`                                      |
+| `pricing_opened`       | the contracts panel opens                     | where from                                   |
+| `calculator_used`      | the calculator is changed                     | none of the numbers                          |
+| `advisory_cta_clicked` | a link to the contact form is clicked         | `placement`, `with_shortlist`                |
+
+**Vendor choices stay private.** No event names a vendor. The snippet also strips
+everything after `#` from each address, because that part can name a vendor or a
+shortlist, and turns off feature flags, whose request would carry the full
+address. `launch:analytics` fails if a vendor gets through.
 
 Page views are recorded too. Click autocapture and session recording are off.
 PostHog stores a visitor id in the browser by default; if your visitors need a
@@ -97,18 +115,22 @@ to the options in the snippet so nothing is stored.
 
 ## 4. The 60-day refresh
 
-1. **Check the proof links.** This lists every source that does not answer
-   normally. Some sites refuse scripts (403 or 429), so open those by hand
+1. **Check the links.** This lists every result, rating, price and ownership link
+   that does not answer normally. Some sites refuse scripts (403 or 429), so open those by hand
    before you call them stale.
 
    ```bash
-   python3 -c "import json; [print(p['source_url']) for v in json.load(open('vendors.json'))['vendors'] for p in v['proof_points']]" | sort -u | while read -r u; do c=$(curl -sIL -A "Mozilla/5.0" -m 20 -o /dev/null -w "%{http_code}" "$u"); [ "$c" = 200 ] || echo "$c $u"; done
+   python3 -c "import json; [print(u) for v in json.load(open('vendors.json'))['vendors'] for u in [p['source_url'] for p in v['proof_points']]+[v.get(k) for k in ('rating_source_url','pricing_source_url','ownership_source_url')] if u]" | sort -u | while read -r u; do c=$(curl -sIL -A "Mozilla/5.0" -m 20 -o /dev/null -w "%{http_code}" "$u"); [ "$c" = 200 ] || echo "$c $u"; done
    ```
 
 2. **Edit `vendors.json`.** Keep the field names. A vendor needs an `id`, a
    `name`, a `primary_function` and at least one proof point with a customer, an
    outcome and a `source_url`, or it is left off the map. Keep the `id` of a
    vendor that stays, because shared links and saved shortlists use it.
+   These fields are optional but shown when present: `rating_source_url` and
+   `pricing_source_url` link the rating and the price. `pricing_under_review: true`
+   tells readers the price is being rechecked; remove it once the price is right.
+   `ownership_note` with `ownership_source_url` shows an ownership change.
 3. **Update `metadata`:** `version`, `last_updated` (`YYYY-MM`) and
    `total_vendors`. `version` can be a quarter (`2027-Q1`, shown as "Q1 2027
    edition") or a month (`2027-02`, shown as "February 2027 edition").
@@ -124,25 +146,40 @@ to the options in the snippet so nothing is stored.
    A vendor with no PNG still appears everywhere, with a two-letter monogram.
 6. **Check pricing guardrails.** Names in `representative_vendors` must match
    vendor names exactly. That match is what puts a guardrail on a vendor's
-   dossier and printed brief.
-7. **Preview, then deploy.** Look at the map, one new dossier and one printed
+   profile and printed brief.
+7. **Preview, then deploy.** Look at the map, one new profile and one printed
    brief. Visitors get the new data on their next visit.
+
+### Problems and buying notes
+
+`guidance.json` gives each `sub_category` a `goal`: the problem in plain words,
+such as "Resolve customer issues without adding headcount". A new category needs
+one. A problem can also carry buying notes in Liat's voice:
+
+```json
+"notes": { "status": "approved", "before": "...", "pilot": "...", "elsewhere": "..." }
+```
+
+They appear on every profile for that problem and in the buying brief. Add only
+notes that Liat has approved. The file is public, so drafts do not belong in it.
 
 If you change or add a business function, also edit the description in the
 JSON-LD block and the `<noscript>` text in `index.html`.
 
 ## 5. Links you can share
 
-| Link            | Opens                                     |
-| --------------- | ----------------------------------------- |
-| `#<vendor-id>`  | that vendor's dossier, e.g. `#cx-sierra`  |
-| `#finder`       | the problem finder                        |
-| `#shortlist`    | the visitor's own saved shortlist         |
-| `#pricing`      | the pricing guardrails briefing           |
+| Link                        | Opens                                           |
+| --------------------------- | ----------------------------------------------- |
+| `#<vendor-id>`              | that vendor's profile, e.g. `#cx-sierra`        |
+| `#finder`, `#map`           | the finder, or the map                          |
+| `#find=<problem>`           | the matches for one problem                     |
+| `#shortlist`                | the visitor's own saved shortlist               |
+| `#shortlist=<id>,<id>`      | a shared shortlist; it leaves the visitor's own alone |
+| `#pricing`                  | what to watch for in contracts                  |
 
-With a dossier open, the left and right arrow keys step through the vendors in
-the same function.
+With a profile open, the left and right arrow keys step through the vendors in
+the same department.
 
 The shortlist is kept in the visitor's browser (`localStorage`, key
-`executive-ai-vendor-atlas:shortlist:v1`). It is not sent anywhere unless you
-turn on analytics, where exporting reports which vendors were on it.
+`executive-ai-vendor-atlas:shortlist:v1`). It is not sent anywhere.
+Vendor names reach the contact form only if the visitor ticks the box that says so.

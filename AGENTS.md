@@ -12,12 +12,12 @@ is the owner's manual (deployment, analytics, the 60-day data refresh).
 
 ## What it is
 
-An interactive map that helps an executive without an in-house AI team choose AI
-vendors. Six islands are six business functions. Pins are 47 vendors, each with
-named customers and linked sources. Higher ground means a heavier
-implementation lift. A reader can explore the map, fill in a sentence to find
-vendors by problem, open a dossier, save a shortlist, compare it side by side,
-print it as a brief, and read the pricing guardrails.
+A tool that helps an executive without an in-house AI team choose AI vendors. The
+finder leads with problems in plain language; the map shows 47 vendors on six
+islands, one per department, and higher ground means more implementation effort.
+A reader can open a vendor profile, shortlist, compare side by side, share the
+shortlist by link, print it as a buying brief, work out an annual bill, and ask
+Liat to review the decision.
 
 ## Start here
 
@@ -31,36 +31,48 @@ nothing to install for the site itself.
 ## How the code fits together
 
 `js/main.js` holds all state and the views. `js/map.js` draws the SVG islands,
-moves the camera and seats labels. `js/data.js` turns `vendors.json` into what
-the views need. The rest are small: `marks.js`, `shortlist.js`, `brief.js`
-(print), `analytics.js`. `README.md` lists every file.
+moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
+`guidance.json` (wording) into what the views need. `README.md` lists every file.
 
-- **Routing is the URL hash:** `#<vendor-id>`, `#finder`, `#shortlist`, `#pricing`.
+- **Routing is the URL hash.** The README lists the routes. Phones open on the
+  finder, larger screens on the map.
+- **Matching is strict.** `shortlist()` in `js/data.js` returns only vendors that
+  meet every answer, up to four, and never fills the list from another category.
 - **Island shapes and pin positions are computed,** not stored. They depend on
   the data, so adding or removing a vendor moves pins. Rerun the map check.
 - **Labels are measured, so fonts matter.** `map.refit()` runs again when the web
   fonts arrive. Without it, labels drift off their pins.
 - **Label seating** (`seatLabels` in `js/map.js`) requires each name to clear
   other names and pins, stay in frame, and sit nearer its own pin than any other.
-- **`inert`** is managed in `syncScrim()`. A dossier that covers the page makes
-  everything behind it unreachable by keyboard.
+- **`inert`** is managed in `syncScrim()`. An open profile makes everything
+  behind it unreachable by keyboard.
 - **Printing:** `brief.js` keeps `#print-sheet` up to date. `beforeprint` switches
   to it only in the shortlist view with something saved.
 
 ## Do not change these without asking the owner
 
-1. **The look:** cream paper, ink, rust, teal and gold; Besley and Archivo. No
-   dark neon or purple gradients, logo-soup grids, stock 3D art or generic SaaS
-   templates.
-2. **The idea:** procedural SVG islands, and elevation as implementation lift.
+1. **The look:** it follows the LBZ design system, so it matches liatbenzur.com.
+   White canvas, `#FAF8F6` bands, `#EAE6E1` hairlines, `#B84D41` for buttons and
+   accent text, Jost and Inter. Spacing 4/8/12/16/24/32/48/64/80. Radii 4 inputs
+   and tags, 8 buttons, 12 cards, 999 pills. 1140px at most, 44px targets on
+   phones. `tests/design.mjs` checks all of it. Never `#FF7262` or `#FF997D`.
+2. **The idea:** SVG islands drawn from the data, with cream land, Besley place names, and
+   elevation as implementation effort. The islands are the Atlas's identity.
 3. **The architecture:** static files, plain ES modules, no build step, no
    framework, no runtime dependencies.
 4. **The facts in `vendors.json`.** Every claim traces to a `source_url`. Never
    invent or round up a customer, number, rating or price. If a source is gone,
    say so; do not swap in a different claim.
 5. **Vendor `id` values.** Shared links and saved shortlists use them.
-6. **The exact wording** of the byline, the advisory link and the print header.
+6. **The exact wording** of the byline, the advisory links and the print header.
    The tests check them.
+7. **The language of evidence.** Say "Reported customer results", not "verified"
+   or "proof". Most results come from the vendors. Say "implementation effort",
+   not "lift", and "profile", not "dossier" (the code still uses that name).
+8. **Privacy.** No analytics event may name a vendor, and vendor names go to the
+   contact form only when the visitor ticks the box.
+9. **Liat's voice.** Buying notes go into `guidance.json` only once Liat approves
+   them.
 
 Never commit API keys. The PostHog project key is the one exception; it is
 designed to be public.
@@ -78,7 +90,7 @@ cd tests && npm install && npx playwright install chromium
 npm test
 ```
 
-That starts its own server, runs 15 parts at 1440, 1024 and 390 pixels wide, and
+That starts its own server, runs 18 parts at 1440, 1280, 1024 and 390 pixels wide, and
 exits non-zero if anything fails. It takes about two minutes.
 
 To test the public site instead:
@@ -88,7 +100,7 @@ npm run test:live
 ```
 
 The live run checks that every public file is byte for byte the one in your
-checkout, so pull first. Then it opens all 47 dossiers at each of the three
+checkout, so pull first. Then it opens all 47 profiles at each of the three
 widths, with a 90-second pause before each, so it takes about five minutes. Behind an HTTPS proxy, set
 `NODE_USE_ENV_PROXY=1`. For another address, use
 `node run.mjs --live https://aiatlas-six.vercel.app`. To run some parts only, use
@@ -102,29 +114,30 @@ minutes before trying the live site again.
 
 | Part | Checks |
 | --- | --- |
-| `app:d1440`, `d1024`, `d390` | all 47 dossiers, marks and source links against the data |
-| `app:links` | shared links and every finder combination |
-| `app:short`, `app:price`, `app:mono` | shortlist, pricing panel, missing-mark fallback |
+| `app:d1440`, `d1024`, `d390` | all 47 profiles, marks and source links against the data |
+| `app:links` | shared links, every finder combination, warnings and buying notes |
+| `design:d1280`, `d390`, `d1024` | the design system on 14 screens: contrast, spacing, radii, headings, widths, targets, equal cards |
+| `app:short`, `app:price`, `app:mono` | shortlist, contracts panel and calculator, missing-mark fallback |
 | `app:hover` | hover previews and frame rate; can fail on a busy computer, so rerun it alone |
 | `map:map` | no overlapping, misleading or cut-off labels on any island |
-| `launch:links`, `launch:step` | Copy Link, byline and advisory links; arrow keys and focus |
+| `launch:links`, `launch:step` | Copy Link, sharing, byline and advisory links; arrow keys and focus |
 | `launch:print` | the brief holds only saved vendors, with header and footer on every page |
 | `launch:axe` | axe-core on nine views at each width, plus a keyboard pass |
-| `launch:analytics` | PostHog is off by default; all four events arrive when it is on |
+| `launch:analytics` | PostHog is off by default; all eight events arrive when it is on, and none names a vendor |
 | `launch:seo` | search and social tags, favicon, structured data |
 
 Two helpers are not part of the suite. With a server on port 8000,
 `node screens.mjs` saves screenshots of every view to `tests/shots/`, and
-`node make-og-image.mjs` redraws the social preview image.
+`node make-images.mjs` redraws the social preview and the website pictures.
 
 **Look at the screenshots too.** The tests catch overlaps and missing text, not
 whether something looks wrong.
 
 ### Checks that need a person or a real device
 
-- A real iPhone and Android phone: pinch, drag, open and close a dossier.
+- A real iPhone and Android phone: pinch, drag, open and close a profile.
 - Print from Safari and from Chrome.
-- A screen reader (VoiceOver or NVDA) through map, dossier and shortlist.
+- A screen reader (VoiceOver or NVDA) through map, profile and shortlist.
 - Paste the address into LinkedIn or Slack and look at the preview.
 - Click through a sample of source links and confirm that they support the claim.
 
@@ -139,9 +152,9 @@ whether something looks wrong.
 
 ## Known limits
 
-- **On phones, Salesforce Agentforce Service has no label** on the zoomed-in
-  Customer Support island, because there is no clear space. It is in the list
-  below the map. The map check prints this as "unlabelled"; it is not a failure.
+- **On phones, ServiceNow Now Assist has no label** on the zoomed-in Product &
+  Operations island, because there is no clear space. It is in the list below the
+  map. The map check prints this as "unlabelled"; it is not a failure.
 - **Only 18 of the 47 vendors are named in a pricing guardrail.** The printed
   brief shows a guardrail for those, and the pricing model alone for the rest.
 - **There is one page.** Crawlers that do not run JavaScript see the summary, the
@@ -149,11 +162,12 @@ whether something looks wrong.
 - **Shortlists live in one browser** and do not follow a reader to another device.
 - **The PostHog snippet is off** until someone adds a project key.
 - **The structured data has no license,** because the owner has not chosen terms.
-- **The print header names `atlas.liatbenzur.com`** while the search tags name
-  `aiatlas.liatbenzur.com`. That is as the owner wrote it.
+- **Eight prices are marked for recheck** (`pricing_under_review`) because newer
+  public prices disagree with the recorded ones.
+- **The contact form has no "AI vendor evaluation" choice yet,** so the link's
+  request to select it does nothing until someone adds it in WordPress.
 
 ## Ideas not started
 
 - A static page per vendor, so that search and AI answer engines can cite each one.
-- A shortlist link that can be shared with a colleague.
 - A scheduled check of the source links between refreshes.

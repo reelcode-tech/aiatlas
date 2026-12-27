@@ -139,7 +139,9 @@
           "source_url": "https://ramp.com/customers/eight-sleep"
         }
       ],
-      "advisor_watchout": "Best economics require consolidating cards, expenses, and AP on Ramp; G2 reviewers note receipt auto-matching occasionally mispairs documents and custom spend policies need initial tuning."
+      "advisor_watchout": "Best economics require consolidating cards, expenses, and AP on Ramp; G2 reviewers note receipt auto-matching occasionally mispairs documents and custom spend policies need initial tuning.",
+      "rating_source_url": "https://www.g2.com/products/ramp-financial-ramp/reviews",
+      "pricing_source_url": "https://ramp.com/pricing"
     },
     {
       "id": "fin-brex",
@@ -171,10 +173,14 @@
           "customer_name": "SeatGeek",
           "use_case": "Automated corporate expense management and month-end reconciliation.",
           "measurable_outcome": "Vendor-reported: cut monthly expense-close work from ~20 hours to under 2 hours and reached 99% compliance.",
-          "source_url": "https://www.brex.com/customers"
+          "source_url": "https://www.brex.com/resources/customer/seatgeek"
         }
       ],
-      "advisor_watchout": "Stronger than Ramp for heavy international travel programs, but the April 2026 Capital One acquisition means buyers should validate banking-product dependencies and international entity coverage."
+      "advisor_watchout": "Stronger than Ramp for heavy international travel programs, but the April 2026 Capital One acquisition means buyers should validate banking-product dependencies and international entity coverage.",
+      "rating_source_url": "https://www.g2.com/products/brex/reviews",
+      "pricing_source_url": "https://www.brex.com/pricing/",
+      "ownership_note": "Capital One completed its purchase of Brex on April 7, 2026.",
+      "ownership_source_url": "https://www.capitalone.com/about/newsroom/capital-one-completes-acquisition-of-brex/"
     },
     {
       "id": "fin-vicai",
@@ -208,7 +214,9 @@
           "source_url": "https://www.vic.ai/resources/case-studies/hsb-case-study"
         }
       ],
-      "advisor_watchout": "Thin public G2 review count reflects an enterprise and outsourced-accounting focus; achieving high Autopilot rates requires sufficient historical invoice volume to calibrate confidence thresholds."
+      "advisor_watchout": "Thin public G2 review count reflects an enterprise and outsourced-accounting focus; achieving high Autopilot rates requires sufficient historical invoice volume to calibrate confidence thresholds.",
+      "rating_source_url": "https://www.g2.com/products/vic-ai/reviews",
+      "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-eyn6m46gvxud4"
     },
     {
       "id": "fin-bill",
@@ -242,7 +250,11 @@
           "source_url": "https://www.bill.com/case-study/customer-case-study-ymca-greater-nashua"
         }
       ],
-      "advisor_watchout": "Ideal for SMB and lower mid-market AP/AR, but complex multi-entity global organizations and sophisticated close requirements tend to outgrow its operating model."
+      "advisor_watchout": "Ideal for SMB and lower mid-market AP/AR, but complex multi-entity global organizations and sophisticated close requirements tend to outgrow its operating model.",
+      "rating_source_url": "https://www.g2.com/products/bill-ap-ar/reviews",
+      "pricing_source_url": "https://bill.com/pricing",
+      "ownership_note": "TPG and Corpay agreed to buy BILL on November 19, 2026. The deal is expected to close in the first half of 2027.",
+      "ownership_source_url": "https://www.sec.gov/Archives/edgar/data/0001786352/000119312526469396/d176726dex991.htm"
     },
     {
       "id": "fin-floqast",
@@ -277,7 +289,9 @@
           "source_url": "https://www.floqast.com/stories/how-net-health-gets-4x-more-work-done-in-a-7-day-close"
         }
       ],
-      "advisor_watchout": "G2 reviewers report occasional slow ERP refresh/sync lags during peak close crunch periods and limited customization in financial data exports."
+      "advisor_watchout": "G2 reviewers report occasional slow ERP refresh/sync lags during peak close crunch periods and limited customization in financial data exports.",
+      "rating_source_url": "https://www.g2.com/products/floqast/reviews",
+      "pricing_source_url": "https://www.g2.com/products/floqast/pricing"
     },
     {
       "id": "fin-blackline",
@@ -311,7 +325,9 @@
           "source_url": "https://www.blackline.com/customers/spower/"
         }
       ],
-      "advisor_watchout": "Full enterprise finance-transformation platform rather than a quick SaaS switch; implementation effort, cost, and process redesign are materially heavier than FloQast or Ramp."
+      "advisor_watchout": "Full enterprise finance-transformation platform rather than a quick SaaS switch; implementation effort, cost, and process redesign are materially heavier than FloQast or Ramp.",
+      "rating_source_url": "https://www.g2.com/products/blackline/reviews",
+      "pricing_source_url": "https://www.vendr.com/marketplace/blackline"
     },
     {
       "id": "fin-highradius",
@@ -345,7 +361,9 @@
           "source_url": "https://www.highradius.com/resources/Blog/cash-application-automation/"
         }
       ],
-      "advisor_watchout": "Over-engineered for SMBs; best reserved for high-volume B2B receivables teams willing to invest in multi-ERP integration, as G2 users flag occasional upload delays with mid-market ERPs."
+      "advisor_watchout": "Over-engineered for SMBs; best reserved for high-volume B2B receivables teams willing to invest in multi-ERP integration, as G2 users flag occasional upload delays with mid-market ERPs.",
+      "rating_source_url": "https://www.g2.com/sellers/highradius",
+      "pricing_source_url": "https://highradius.com/pricing/"
     },
     {
       "id": "fin-pigment",
@@ -379,7 +397,11 @@
           "source_url": "https://www.pigment.com/customer-stories/docker"
         }
       ],
-      "advisor_watchout": "SAP's pending ~$3B acquisition (expected H1 2027) creates medium-term packaging uncertainty for non-SAP mid-market buyers, and initial model design still requires strong FP&A systems ownership."
+      "advisor_watchout": "SAP's pending ~$3B acquisition (expected H1 2027) creates medium-term packaging uncertainty for non-SAP mid-market buyers, and initial model design still requires strong FP&A systems ownership.",
+      "rating_source_url": "https://www.g2.com/products/pigment-2024-01-19/reviews",
+      "pricing_source_url": "https://kb.pigment.com/docs/pigment-license-types",
+      "ownership_note": "SAP entered exclusive talks to buy Pigment on December 22, 2026. The deal is not final.",
+      "ownership_source_url": "https://tech.eu/2026/12/22/sap-enters-exclusive-talks-to-acquire-french-enterprise-planning-company-pigment/"
     },
     {
       "id": "mkt-profound",
@@ -413,7 +435,10 @@
           "source_url": "https://www.tryprofound.com/customers/kiteworks"
         }
       ],
-      "advisor_watchout": "Steep enterprise custom pricing and potential data overload without a dedicated AEO owner; like the rest of the GEO category, directional citation scores remain hard to tie directly to closed-won revenue."
+      "advisor_watchout": "Steep enterprise custom pricing and potential data overload without a dedicated AEO owner; like the rest of the GEO category, directional citation scores remain hard to tie directly to closed-won revenue.",
+      "rating_source_url": "https://www.g2.com/products/profound/reviews",
+      "pricing_source_url": "https://www.tryprofound.com/pricing",
+      "pricing_under_review": true
     },
     {
       "id": "mkt-airops",
@@ -448,7 +473,9 @@
           "source_url": "https://www.airops.com/blog/carta-case-study"
         }
       ],
-      "advisor_watchout": "Carries a real workflow-building learning curve (7.8/10 Ease of Use on G2); teams without a dedicated SEO/content ops builder often underutilize it."
+      "advisor_watchout": "Carries a real workflow-building learning curve (7.8/10 Ease of Use on G2); teams without a dedicated SEO/content ops builder often underutilize it.",
+      "rating_source_url": "https://www.g2.com/products/airops/reviews",
+      "pricing_source_url": "https://www.airops.com/pricing"
     },
     {
       "id": "mkt-semrush",
@@ -480,10 +507,12 @@
           "customer_name": "Navigos Group",
           "use_case": "Deployed Semrush Enterprise AI Optimization to execute targeted AI-search content plays.",
           "measurable_outcome": "Vendor-reported: +33% boost to AI search visibility.",
-          "source_url": "https://enterprise.semrush.com/customer-stories/"
+          "source_url": "https://enterprise.semrush.com/customer-stories/navigos-group/"
         }
       ],
-      "advisor_watchout": "Adobe's April 2026 acquisition raises risk of steeper pricing or Experience Cloud bundling for non-Adobe teams, and Trustpilot reviews flag persistent billing and cancellation friction."
+      "advisor_watchout": "Adobe's April 2026 acquisition raises risk of steeper pricing or Experience Cloud bundling for non-Adobe teams, and Trustpilot reviews flag persistent billing and cancellation friction.",
+      "rating_source_url": "https://www.g2.com/products/semrush/reviews",
+      "pricing_source_url": "https://www.semrush.com/pricing/seo-ai-search/"
     },
     {
       "id": "mkt-brightedge",
@@ -517,7 +546,9 @@
           "source_url": "https://www.brightedge.com/resources/case-studies/riskonnect-ai-share-of-voice-case-study"
         }
       ],
-      "advisor_watchout": "Best suited to organizations with mature enterprise SEO programs; contract pricing and platform complexity are hard to justify for small marketing teams."
+      "advisor_watchout": "Best suited to organizations with mature enterprise SEO programs; contract pricing and platform complexity are hard to justify for small marketing teams.",
+      "rating_source_url": "https://www.g2.com/products/brightedge/reviews",
+      "pricing_source_url": "https://www.vendr.com/marketplace/brightedge"
     },
     {
       "id": "mkt-jasper",
@@ -552,7 +583,9 @@
           "source_url": "https://www.jasper.ai/case-studies/trusted-media-brands"
         }
       ],
-      "advisor_watchout": "Costs materially more per seat than general-purpose LLMs; ROI only holds for governed, repeatable campaign production, as one-off copy still needs human editing."
+      "advisor_watchout": "Costs materially more per seat than general-purpose LLMs; ROI only holds for governed, repeatable campaign production, as one-off copy still needs human editing.",
+      "rating_source_url": "https://www.g2.com/products/jasper-ai/reviews",
+      "pricing_source_url": "https://www.jasper.ai/pricing"
     },
     {
       "id": "mkt-writer",
@@ -586,7 +619,9 @@
           "source_url": "https://writer.com/blog/go1-customer-story/"
         }
       ],
-      "advisor_watchout": "Built as a governed enterprise platform rather than an SMB copywriter; unlocking its agentic ROI requires disciplined upfront style-guide and Knowledge Graph curation."
+      "advisor_watchout": "Built as a governed enterprise platform rather than an SMB copywriter; unlocking its agentic ROI requires disciplined upfront style-guide and Knowledge Graph curation.",
+      "rating_source_url": "https://www.g2.com/products/writer/reviews",
+      "pricing_source_url": "https://writer.com/plans/"
     },
     {
       "id": "mkt-synthesia",
@@ -612,16 +647,18 @@
           "customer_name": "Ryanair",
           "use_case": "Produced multilingual disrupted-passenger video communications and engineer training in-house.",
           "measurable_outcome": "Vendor-reported: delivered passenger videos up to 90% faster (from 1+ hours to minutes) across languages without adding headcount.",
-          "source_url": "https://www.synthesia.io/case-studies"
+          "source_url": "https://www.synthesia.io/case-studies/ryanair"
         },
         {
           "customer_name": "Mondelez",
           "use_case": "Replaced filmed supply-chain training across 150+ global manufacturing plants with localized AI videos.",
           "measurable_outcome": "Vendor-reported: accelerated training video production by 4x globally.",
-          "source_url": "https://www.synthesia.io/case-studies"
+          "source_url": "https://www.synthesia.io/case-studies/mondelez"
         }
       ],
-      "advisor_watchout": "Excels at structured explainers, enablement, and localized training, not authentic brand storytelling; reviewers note stiff avatar nuance and rising costs at heavy video volumes."
+      "advisor_watchout": "Excels at structured explainers, enablement, and localized training, not authentic brand storytelling; reviewers note stiff avatar nuance and rising costs at heavy video volumes.",
+      "rating_source_url": "https://www.g2.com/products/Synthesia/reviews",
+      "pricing_source_url": "https://www.synthesia.io/pricing"
     },
     {
       "id": "mkt-6sense",
@@ -649,7 +686,9 @@
           "source_url": "https://6sense.com/customer-stories/small-team-big-impact-how-saddle-creek-logistics-uses-6sense-gtm-intelligence-to-triple-campaign-volume"
         }
       ],
-      "advisor_watchout": "High enterprise contract cost, opaque black-box scoring, and steep UI complexity make it poor ROI for SMBs with low ACVs; reviewers also note contact-data gaps outside North America."
+      "advisor_watchout": "High enterprise contract cost, opaque black-box scoring, and steep UI complexity make it poor ROI for SMBs with low ACVs; reviewers also note contact-data gaps outside North America.",
+      "rating_source_url": "https://www.g2.com/products/6sense-revenue-marketing/reviews",
+      "pricing_source_url": "https://6sense.com/platform/sales/pricing/"
     },
     {
       "id": "sal-gong",
@@ -683,7 +722,9 @@
           "source_url": "https://www.gong.io/customers/case-studies/gongs-revenue-intelligence-fuels-a-141-surge-in-paycors-client-sales-success"
         }
       ],
-      "advisor_watchout": "Pricing is unlisted and escalates quickly because Forecast and Engage are separate add-on modules; adoption stalls if managers fail to coach or reps view recordings as surveillance."
+      "advisor_watchout": "Pricing is unlisted and escalates quickly because Forecast and Engage are separate add-on modules; adoption stalls if managers fail to coach or reps view recordings as surveillance.",
+      "rating_source_url": "https://www.g2.com/products/gong/reviews",
+      "pricing_source_url": "https://www.vendr.com/marketplace/gong"
     },
     {
       "id": "sal-salesloft",
@@ -717,7 +758,9 @@
           "source_url": "https://www.salesloft.com/resources/case-studies/6sense"
         }
       ],
-      "advisor_watchout": "The Dec 2025 Clari–Salesloft merger expands scope, but buyers must diligence ongoing product consolidation and renewal packaging—and poor Salesforce hygiene still produces garbage-in forecasts."
+      "advisor_watchout": "The Dec 2025 Clari–Salesloft merger expands scope, but buyers must diligence ongoing product consolidation and renewal packaging—and poor Salesforce hygiene still produces garbage-in forecasts.",
+      "rating_source_url": "https://www.g2.com/products/salesloft/reviews",
+      "pricing_source_url": "https://www.vendr.com/buyer-guides/clari"
     },
     {
       "id": "sal-clay",
@@ -743,16 +786,19 @@
           "customer_name": "Oyster",
           "use_case": "Automated multi-source prospect enrichment and account research workflows.",
           "measurable_outcome": "Vendor-reported: saved 40 hours per sales rep each month.",
-          "source_url": "https://www.featuredcustomers.com/vendor/clay"
+          "source_url": "https://www.clay.com/customers/oyster"
         },
         {
           "customer_name": "Pump",
           "use_case": "Built automated outbound targeting and personalized prospecting pipelines.",
           "measurable_outcome": "Vendor-reported: scaled revenue from $1M to $25M+ in 18 months.",
-          "source_url": "https://www.featuredcustomers.com/vendor/clay"
+          "source_url": "https://clay.com/customers/pump"
         }
       ],
-      "advisor_watchout": "Requires a technically minded RevOps operator ('GTM Engineer') to unlock value, and unguarded auto-run tables can burn through expensive enrichment credits rapidly."
+      "advisor_watchout": "Requires a technically minded RevOps operator ('GTM Engineer') to unlock value, and unguarded auto-run tables can burn through expensive enrichment credits rapidly.",
+      "rating_source_url": "https://www.g2.com/products/clay-com-clay/reviews",
+      "pricing_source_url": "https://www.clay.com/pricing",
+      "pricing_under_review": true
     },
     {
       "id": "sal-apollo",
@@ -787,7 +833,9 @@
           "source_url": "https://www.apollo.io/magazine/how-leadium-3x-annual-revenue-using-apollos-open-api"
         }
       ],
-      "advisor_watchout": "Compelling consolidation economics, but test contact-data accuracy in your exact ICP and international markets—G2 reviewers flag stale records in niche verticals and simpler enterprise sequencing than Outreach."
+      "advisor_watchout": "Compelling consolidation economics, but test contact-data accuracy in your exact ICP and international markets—G2 reviewers flag stale records in niche verticals and simpler enterprise sequencing than Outreach.",
+      "rating_source_url": "https://www.g2.com/products/apollo-io/reviews",
+      "pricing_source_url": "https://apollo.io/pricing"
     },
     {
       "id": "sal-outreach",
@@ -818,10 +866,12 @@
           "customer_name": "Freshworks",
           "use_case": "Consolidated fragmented outbound and pipeline execution tools onto Outreach.",
           "measurable_outcome": "Vendor-reported: generated highest pipeline ever, lifted ARPA 50% YoY, and closed its largest deal to date.",
-          "source_url": "https://www.outreach.ai/resources/stories"
+          "source_url": "https://www.outreach.ai/resources/stories/freshworks-case-study"
         }
       ],
-      "advisor_watchout": "G2 reviewers cite a cluttered UI, occasional CRM sync bugs, and noisy AI deal-risk alerts; adds process overhead if your sales org lacks disciplined sequencing governance."
+      "advisor_watchout": "G2 reviewers cite a cluttered UI, occasional CRM sync bugs, and noisy AI deal-risk alerts; adds process overhead if your sales org lacks disciplined sequencing governance.",
+      "rating_source_url": "https://www.g2.com/products/outreach/reviews",
+      "pricing_source_url": "https://www.outreach.ai/pricing"
     },
     {
       "id": "sal-qualified",
@@ -849,7 +899,11 @@
           "source_url": "https://www.qualified.com/customers/greenhouse"
         }
       ],
-      "advisor_watchout": "Best fit for B2B companies with meaningful inbound web traffic and Salesforce-centric workflows; cannot manufacture demand if website visitor volume is thin."
+      "advisor_watchout": "Best fit for B2B companies with meaningful inbound web traffic and Salesforce-centric workflows; cannot manufacture demand if website visitor volume is thin.",
+      "rating_source_url": "https://www.g2.com/products/qualified/reviews",
+      "pricing_source_url": "https://qualified.com/pricing",
+      "ownership_note": "Salesforce completed its purchase of Qualified on April 1, 2026.",
+      "ownership_source_url": "https://www.salesforce.com/news/stories/salesforce-signs-definitive-agreement-to-acquire-qualified/"
     },
     {
       "id": "sal-hubspot-breeze",
@@ -877,7 +931,9 @@
           "source_url": "https://www.airopsagency.com/case-studies-1"
         }
       ],
-      "advisor_watchout": "Only viable if already running HubSpot CRM; most AI agents require Pro/Enterprise tiers plus variable HubSpot Credits (~$1 per Prospecting Agent lead recommendation) that complicate monthly budgets."
+      "advisor_watchout": "Only viable if already running HubSpot CRM; most AI agents require Pro/Enterprise tiers plus variable HubSpot Credits (~$1 per Prospecting Agent lead recommendation) that complicate monthly budgets.",
+      "rating_source_url": "https://www.g2.com/products/hubspot-sales-hub/reviews",
+      "pricing_source_url": "https://www.hubspot.com/pricing/sales"
     },
     {
       "id": "cx-fin",
@@ -912,7 +968,11 @@
           "source_url": "https://fin.ai/customers/synthesia"
         }
       ],
-      "advisor_watchout": "Accuracy is strictly bounded by help-center hygiene (Synthesia had to rewrite contradictory docs first), and $0.99/outcome fees scale steeply for high-volume, low-ARPU consumer apps."
+      "advisor_watchout": "Accuracy is strictly bounded by help-center hygiene (Synthesia had to rewrite contradictory docs first), and $0.99/outcome fees scale steeply for high-volume, low-ARPU consumer apps.",
+      "rating_source_url": "https://www.g2.com/products/fin/reviews",
+      "pricing_source_url": "https://fin.ai/pricing",
+      "ownership_note": "Salesforce completed its purchase of Fin, formerly Intercom, on September 10, 2026.",
+      "ownership_source_url": "https://www.salesforce.com/news/press-releases/2026/09/10/salesforce-completes-acquisition-of-fin/"
     },
     {
       "id": "cx-sierra",
@@ -943,10 +1003,12 @@
           "customer_name": "Airtable",
           "use_case": "Rolled out AI-first automated support across product inquiries.",
           "measurable_outcome": "Vendor-reported: launched in 4 weeks and reached ~80% AI support resolution.",
-          "source_url": "https://sierra.ai/learn/sierra-implementation-timeline"
+          "source_url": "https://sierra.ai/customers/airtable"
         }
       ],
-      "advisor_watchout": "Opaque enterprise-only contracts with no self-serve trial; year-one services and backend API integration commitments are disproportionate for low-volume support orgs."
+      "advisor_watchout": "Opaque enterprise-only contracts with no self-serve trial; year-one services and backend API integration commitments are disproportionate for low-volume support orgs.",
+      "rating_source_url": "https://www.g2.com/products/sierra/reviews",
+      "pricing_source_url": "https://sierra.ai/blog/outcome-based-pricing-for-ai-agents"
     },
     {
       "id": "cx-decagon",
@@ -980,7 +1042,9 @@
           "source_url": "https://decagon.ai/case-studies/tremendous"
         }
       ],
-      "advisor_watchout": "Layers on top of an existing helpdesk (meaning two vendor bills), explicitly targets mid-market/enterprise over SMBs, and smaller G2 review depth makes reference calls essential."
+      "advisor_watchout": "Layers on top of an existing helpdesk (meaning two vendor bills), explicitly targets mid-market/enterprise over SMBs, and smaller G2 review depth makes reference calls essential.",
+      "rating_source_url": "https://www.g2.com/products/decagon/reviews",
+      "pricing_source_url": "https://decagon.ai/blog/pricing-ai-agents"
     },
     {
       "id": "cx-ada",
@@ -1011,10 +1075,14 @@
           "customer_name": "Dott",
           "use_case": "Automated multilingual customer resolution across mobility support channels.",
           "measurable_outcome": "Vendor-reported: increased automated resolution from 32% to 77%.",
-          "source_url": "https://www.ada.cx/case-studies/"
+          "source_url": "https://www.ada.cx/case-study/dott/"
         }
       ],
-      "advisor_watchout": "Enterprise contract minimums and steep add-on charges for data API access cited by G2 reviewers make it expensive for smaller teams, and deep resolution requires backend API hooks."
+      "advisor_watchout": "Enterprise contract minimums and steep add-on charges for data API access cited by G2 reviewers make it expensive for smaller teams, and deep resolution requires backend API hooks.",
+      "rating_source_url": "https://www.g2.com/products/ada-support-inc-ada/reviews",
+      "pricing_source_url": "https://www.vendr.com/marketplace/ada",
+      "ownership_note": "Ada and Dialpad announced on November 4, 2026 that they are merging.",
+      "ownership_source_url": "https://www.dialpad.com/press/dialpad-and-ada/"
     },
     {
       "id": "cx-polyai",
@@ -1045,10 +1113,12 @@
           "customer_name": "Carter's",
           "use_case": "Automated high-volume retail phone support during peak seasonal demand.",
           "measurable_outcome": "Vendor-reported: cut seasonal contact center hiring by 60%, saving $1M+ per year.",
-          "source_url": "https://poly.ai/customers"
+          "source_url": "https://poly.ai/customers/Carter%27s"
         }
       ],
-      "advisor_watchout": "Purpose-built for telephony rather than digital chat/email, carries a tiny G2 review sample (12 reviews), and deep enterprise telephony rollouts still lean on PolyAI managed services."
+      "advisor_watchout": "Purpose-built for telephony rather than digital chat/email, carries a tiny G2 review sample (12 reviews), and deep enterprise telephony rollouts still lean on PolyAI managed services.",
+      "rating_source_url": "https://www.g2.com/products/polyai/reviews",
+      "pricing_source_url": "https://poly.ai/pricing"
     },
     {
       "id": "cx-cresta",
@@ -1079,10 +1149,15 @@
           "customer_name": "Brinks Home",
           "use_case": "Deployed Cresta AI Agent, real-time guidance, and 100% automated QA across customer care.",
           "measurable_outcome": "Vendor-reported: cut transfers 73%, lifted NPS by 30 points, and cut quality management costs 50%.",
-          "source_url": "https://cresta.com/customer-stories"
+          "source_url": "https://cresta.com/customers/brinks-home"
         }
       ],
-      "advisor_watchout": "Unlisted enterprise pricing and ongoing model-tuning overhead (requiring an internal CX ops admin) make it best suited for large human-staffed contact centers."
+      "advisor_watchout": "Unlisted enterprise pricing and ongoing model-tuning overhead (requiring an internal CX ops admin) make it best suited for large human-staffed contact centers.",
+      "rating_source_url": "https://www.g2.com/products/cresta/reviews",
+      "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-lmdwown6xoo6q",
+      "pricing_under_review": true,
+      "ownership_note": "Salesforce agreed to buy Cresta on November 2, 2026. The deal has not closed.",
+      "ownership_source_url": "https://www.salesforce.com/news/stories/salesforce-signs-definitive-agreement-to-acquire-cresta/"
     },
     {
       "id": "cx-zendesk",
@@ -1117,7 +1192,9 @@
           "source_url": "https://www.zendesk.com/au/customer/deputy/"
         }
       ],
-      "advisor_watchout": "Strongest only when Zendesk is already your system of record; G2 reviewers describe the AI as fragmented across pricey add-ons with rigid intent taxonomies and no historical ticket simulator."
+      "advisor_watchout": "Strongest only when Zendesk is already your system of record; G2 reviewers describe the AI as fragmented across pricey add-ons with rigid intent taxonomies and no historical ticket simulator.",
+      "rating_source_url": "https://www.g2.com/products/zendesk-for-customer-service/reviews",
+      "pricing_source_url": "https://www.zendesk.com/pricing/"
     },
     {
       "id": "cx-agentforce",
@@ -1151,7 +1228,10 @@
           "source_url": "https://cxtoday.com/agentforce-case-studies"
         }
       ],
-      "advisor_watchout": "Not plug-and-play: G2 reviewers flag complex Data Cloud setup, steep add-on credit costs, and limited utility if customer workflows live outside the Salesforce walled garden."
+      "advisor_watchout": "Not plug-and-play: G2 reviewers flag complex Data Cloud setup, steep add-on credit costs, and limited utility if customer workflows live outside the Salesforce walled garden.",
+      "rating_source_url": "https://www.g2.com/products/agentforce-service-formerly-salesforce-service-cloud/reviews",
+      "pricing_source_url": "https://www.salesforce.com/service/pricing/",
+      "pricing_under_review": true
     },
     {
       "id": "leg-harvey",
@@ -1185,7 +1265,9 @@
           "source_url": "https://www.harvey.ai/customers/tiang-and-partners"
         }
       ],
-      "advisor_watchout": "Opaque premium pricing (~$1K–$2K/seat/mo reported), ~23% idle seats in Harvey's own Q3 2025 utilization data, and mandatory lawyer verification; overkill for small in-house teams outside heavy M&A."
+      "advisor_watchout": "Opaque premium pricing (~$1K–$2K/seat/mo reported), ~23% idle seats in Harvey's own Q3 2025 utilization data, and mandatory lawyer verification; overkill for small in-house teams outside heavy M&A.",
+      "rating_source_url": "https://www.g2.com/products/harvey-ai/reviews",
+      "pricing_source_url": "https://metronome.com/pricing-index/harvey"
     },
     {
       "id": "leg-cocounsel",
@@ -1217,10 +1299,13 @@
           "customer_name": "Justly Prudent",
           "use_case": "Used CoCounsel and Westlaw AI for discovery uploads, event timelines, and litigation briefing.",
           "measurable_outcome": "Vendor-reported: achieved 5x ROI and increased litigation caseload capacity by 100%.",
-          "source_url": "https://legal.thomsonreuters.com/en/insights/case-studies/cocounsel-empowers-brinks-to-transform-legal-workflows-and-drive-impact"
+          "source_url": "https://legal.thomsonreuters.com/en/insights/case-studies/transforming-a-civil-rights-litigation-law-firm-with-cocounsel"
         }
       ],
-      "advisor_watchout": "Delivering its signature citation-backed accuracy requires pairing with paid Westlaw and Practical Law subscriptions, and reviewers note slower latency on deep multi-step queries."
+      "advisor_watchout": "Delivering its signature citation-backed accuracy requires pairing with paid Westlaw and Practical Law subscriptions, and reviewers note slower latency on deep multi-step queries.",
+      "rating_source_url": "https://www.g2.com/products/cocounsel-legal/reviews",
+      "pricing_source_url": "https://legal.thomsonreuters.com/en/c/compare-cocounsel-plans-for-your-legal-team",
+      "pricing_under_review": true
     },
     {
       "id": "leg-spellbook",
@@ -1245,16 +1330,18 @@
           "customer_name": "Panasonic",
           "use_case": "Used Spellbook Associate within legal operations to assemble and review formal RFP documentation.",
           "measurable_outcome": "Vendor-reported: saved 3 weeks building a formal RFP process.",
-          "source_url": "https://spellbook.com/stories"
+          "source_url": "https://spellbook.com/stories/panasonic"
         },
         {
           "customer_name": "Cunningham Legal",
           "use_case": "Deployed Spellbook inside Microsoft Word for first-pass clause drafting and commercial contract review.",
           "measurable_outcome": "Vendor-reported: saved 15–20 minutes per clause and 1–2 hours per attorney per day.",
-          "source_url": "https://spellbook.com/learn/law-firms-using-ai"
+          "source_url": "https://spellbook.com/stories/cunninghamlegal"
         }
       ],
-      "advisor_watchout": "Strictly a commercial contract drafting add-in (no primary-law citator for litigation), and user reviews note occasional Word formatting glitches requiring attorney sign-off."
+      "advisor_watchout": "Strictly a commercial contract drafting add-in (no primary-law citator for litigation), and user reviews note occasional Word formatting glitches requiring attorney sign-off.",
+      "rating_source_url": "https://www.g2.com/products/spellbook/reviews",
+      "pricing_source_url": "https://spellbook.com/pricing"
     },
     {
       "id": "leg-ironclad",
@@ -1288,7 +1375,9 @@
           "source_url": "https://ironcladapp.com/resources/customer-stories/camunda"
         }
       ],
-      "advisor_watchout": "Premium enterprise pricing and ~4-month implementation; reviewers note rigid mid-stream workflow edits and that organizations needing only lightweight redlining will overbuy."
+      "advisor_watchout": "Premium enterprise pricing and ~4-month implementation; reviewers note rigid mid-stream workflow edits and that organizations needing only lightweight redlining will overbuy.",
+      "rating_source_url": "https://www.g2.com/products/ironclad/reviews",
+      "pricing_source_url": "https://ironcladapp.com/lp/pricing/"
     },
     {
       "id": "leg-linksquares",
@@ -1316,7 +1405,9 @@
           "source_url": "https://linksquares.com/customers/accession-achieved-roi-slashed-contracting-time/"
         }
       ],
-      "advisor_watchout": "Strong fit for lean mid-market legal teams, but complex multinational contracting and deeply customized approval hierarchies merit comparison against Ironclad or Icertis."
+      "advisor_watchout": "Strong fit for lean mid-market legal teams, but complex multinational contracting and deeply customized approval hierarchies merit comparison against Ironclad or Icertis.",
+      "rating_source_url": "https://www.g2.com/products/linksquares/reviews",
+      "pricing_source_url": "https://vendr.com/marketplace/linksquares"
     },
     {
       "id": "leg-spotdraft",
@@ -1347,10 +1438,12 @@
           "customer_name": "Wingify",
           "use_case": "Connected SpotDraft CLM natively to Salesforce to accelerate sales-to-legal handoffs.",
           "measurable_outcome": "Vendor-reported: cut contract cycle time by 65%.",
-          "source_url": "https://www.spotdraft.com/customer-stories"
+          "source_url": "https://www.spotdraft.com/customer-stories/wingify"
         }
       ],
-      "advisor_watchout": "Faster to deploy than Ironclad, but G2 reviewers report occasional UI page-loading lag, uneven AI accuracy on complex agreements, and limited Salesforce bi-directional syncing beyond signature status."
+      "advisor_watchout": "Faster to deploy than Ironclad, but G2 reviewers report occasional UI page-loading lag, uneven AI accuracy on complex agreements, and limited Salesforce bi-directional syncing beyond signature status.",
+      "rating_source_url": "https://www.g2.com/products/spotdraft/reviews",
+      "pricing_source_url": "https://www.spotdraft.com/pricing"
     },
     {
       "id": "leg-vanta",
@@ -1385,7 +1478,9 @@
           "source_url": "https://www.vanta.com/customers"
         }
       ],
-      "advisor_watchout": "Total cost jumps sharply once you add AI security questionnaires ($10K add-on or Plus tier) and pass 20 employees, and auditors still occasionally request manual supplemental screenshots."
+      "advisor_watchout": "Total cost jumps sharply once you add AI security questionnaires ($10K add-on or Plus tier) and pass 20 employees, and auditors still occasionally request manual supplemental screenshots.",
+      "rating_source_url": "https://www.g2.com/products/vanta/reviews",
+      "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-5ophamrbfxt44"
     },
     {
       "id": "leg-drata",
@@ -1411,16 +1506,18 @@
           "customer_name": "GitLab",
           "use_case": "Streamlined enterprise security assurance and buyer self-service via Drata/SafeBase Trust Center.",
           "measurable_outcome": "Vendor-reported: shortened enterprise sales cycles by 10–14 days.",
-          "source_url": "https://drata.com/customers"
+          "source_url": "https://drata.com/customers/gitlab"
         },
         {
           "customer_name": "Connective",
           "use_case": "Automated multi-framework compliance control monitoring and audit evidence collection.",
           "measurable_outcome": "Vendor-reported: cut SOC 2 audit timelines from 5 months to 5 weeks and hit 100% Essential Eight readiness in 2 hours.",
-          "source_url": "https://drata.com/customers"
+          "source_url": "https://drata.com/customers/connective"
         }
       ],
-      "advisor_watchout": "Default automated tests run daily (vs. Vanta's hourly cadence unless manually re-run), custom control mapping can take 6–12 weeks, and buyers warn of Year-2 renewal price escalation."
+      "advisor_watchout": "Default automated tests run daily (vs. Vanta's hourly cadence unless manually re-run), custom control mapping can take 6–12 weeks, and buyers warn of Year-2 renewal price escalation.",
+      "rating_source_url": "https://www.g2.com/products/drata/reviews",
+      "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-3xw4sjqv2pb22"
     },
     {
       "id": "ops-glean",
@@ -1454,7 +1551,9 @@
           "source_url": "https://www.glean.com/resources/customer-stories/mccarthy-holdings-inc"
         }
       ],
-      "advisor_watchout": "Enterprise seat minimums and hybrid consumption pricing price out most SMBs; ROI scales with information sprawl and depends on maintaining clean access permissions across source SaaS tools."
+      "advisor_watchout": "Enterprise seat minimums and hybrid consumption pricing price out most SMBs; ROI scales with information sprawl and depends on maintaining clean access permissions across source SaaS tools.",
+      "rating_source_url": "https://www.g2.com/products/glean-technologies-glean/reviews",
+      "pricing_source_url": "https://docs.glean.com/glean-enterprise-flex-pricing"
     },
     {
       "id": "ops-notion",
@@ -1480,16 +1579,19 @@
           "customer_name": "Ramp",
           "use_case": "Consolidated internal docs and deployed custom AI agents inside Notion as a company-wide operating system.",
           "measurable_outcome": "Vendor-reported: cut productivity-tool software costs by 70% and enabled teams to build custom agents in 3 minutes.",
-          "source_url": "https://www.notion.com/customers"
+          "source_url": "https://www.notion.com/customers/ramp"
         },
         {
           "customer_name": "Heidi",
           "use_case": "Automated cross-functional operational workflows using Notion AI while scaling globally.",
           "measurable_outcome": "Vendor-reported: saved 260+ hours every month from automated workflows.",
-          "source_url": "https://www.notion.com/customers?page=2&size=medium"
+          "source_url": "https://www.notion.com/customers/heidi"
         }
       ],
-      "advisor_watchout": "Native Notion automations work well inside Notion databases but remain shallow for cross-system enterprise orchestration, and stale wiki pages quickly degrade AI Q&A reliability."
+      "advisor_watchout": "Native Notion automations work well inside Notion databases but remain shallow for cross-system enterprise orchestration, and stale wiki pages quickly degrade AI Q&A reliability.",
+      "rating_source_url": "https://www.g2.com/products/notion/reviews",
+      "pricing_source_url": "https://www.notion.com/pricing",
+      "pricing_under_review": true
     },
     {
       "id": "ops-m365-copilot",
@@ -1524,7 +1626,9 @@
           "source_url": "https://www.microsoft.com/en/customers/story/26768-centrica-microsoft-power-platform"
         }
       ],
-      "advisor_watchout": "At $30/user/month (more than 2x a $12.50 Office 365 Business Standard seat), blanket rollouts waste budget unless paired with SharePoint permission cleanup and active license reallocation."
+      "advisor_watchout": "At $30/user/month (more than 2x a $12.50 Office 365 Business Standard seat), blanket rollouts waste budget unless paired with SharePoint permission cleanup and active license reallocation.",
+      "rating_source_url": "https://www.g2.com/products/microsoft-microsoft-copilot-studio/reviews",
+      "pricing_source_url": "https://www.microsoft.com/en-us/copilot/pricing/enterprise"
     },
     {
       "id": "ops-zapier",
@@ -1556,10 +1660,12 @@
           "customer_name": "Mercari",
           "use_case": "Built an AI support orchestration system across high-volume customer tickets.",
           "measurable_outcome": "Vendor-reported: automated first replies for 97% of 120,000 monthly tickets and fully resolved ~47,000 tickets/month autonomously.",
-          "source_url": "https://zapier.com/customer-stories"
+          "source_url": "https://zapier.com/customer-stories/mercari"
         }
       ],
-      "advisor_watchout": "Row-by-row task billing scales linearly and gets expensive at high volumes (230+ G2 mentions of rising usage costs), and complex multi-step Zaps can fail silently when downstream schemas change."
+      "advisor_watchout": "Row-by-row task billing scales linearly and gets expensive at high volumes (230+ G2 mentions of rising usage costs), and complex multi-step Zaps can fail silently when downstream schemas change.",
+      "rating_source_url": "https://www.g2.com/products/zapier/reviews",
+      "pricing_source_url": "https://zapier.com/pricing"
     },
     {
       "id": "ops-workato",
@@ -1584,16 +1690,19 @@
           "customer_name": "Atlassian",
           "use_case": "Deployed governed Workato intelligent automations across IT and operational business systems.",
           "measurable_outcome": "Vendor-reported: saved 100,000 hours of manual work.",
-          "source_url": "https://www.workato.com/customers"
+          "source_url": "https://www.workato.com/the-connector/intelligent-automation-atlassian/"
         },
         {
           "customer_name": "Box",
           "use_case": "Automated cross-system partner onboarding workflows.",
           "measurable_outcome": "Vendor-reported: decreased partner onboarding time by 80%.",
-          "source_url": "https://www.workato.com/customers"
+          "source_url": "https://www.workato.com/customers/box"
         }
       ],
-      "advisor_watchout": "Pricing escalates steeply as recipe counts and job volumes grow, and its low-code architecture requires a dedicated IT/RevOps systems admin rather than casual business users."
+      "advisor_watchout": "Pricing escalates steeply as recipe counts and job volumes grow, and its low-code architecture requires a dedicated IT/RevOps systems admin rather than casual business users.",
+      "rating_source_url": "https://www.g2.com/products/workato/reviews",
+      "pricing_source_url": "https://www.workato.com/pricing?audience=general",
+      "pricing_under_review": true
     },
     {
       "id": "ops-uipath",
@@ -1627,7 +1736,9 @@
           "source_url": "https://www.uipath.com/resources/automation-case-studies/wex-is-streamlining-operations-with-automation"
         }
       ],
-      "advisor_watchout": "Delivers massive ROI on legacy-system back-office work, but requires real process ownership, governance, and skilled automation builders—not a plug-and-play tool."
+      "advisor_watchout": "Delivers massive ROI on legacy-system back-office work, but requires real process ownership, governance, and skilled automation builders—not a plug-and-play tool.",
+      "rating_source_url": "https://www.g2.com/products/uipath-agentic-automation/reviews",
+      "pricing_source_url": "https://www.uipath.com/pricing"
     },
     {
       "id": "ops-zip",
@@ -1661,7 +1772,9 @@
           "source_url": "https://zip.com/customers/cribl"
         }
       ],
-      "advisor_watchout": "High average contract value (~$82K ACV) and multi-system ERP/CLM integration make it overkill for small companies whose purchasing fits on corporate cards."
+      "advisor_watchout": "High average contract value (~$82K ACV) and multi-system ERP/CLM integration make it overkill for small companies whose purchasing fits on corporate cards.",
+      "rating_source_url": "https://www.g2.com/products/zip-2024-02-26/reviews",
+      "pricing_source_url": "https://www.vendr.com/marketplace/zip-hq"
     },
     {
       "id": "ops-servicenow",
@@ -1695,7 +1808,10 @@
           "source_url": "https://www.servicenow.com/customers/now-on-now-now-assist.html"
         }
       ],
-      "advisor_watchout": "Compelling for existing ServiceNow estates but expensive and integration-heavy as a greenfield AI layer; buyers should also clarify Moveworks packaging and roadmap overlap post-acquisition."
+      "advisor_watchout": "Compelling for existing ServiceNow estates but expensive and integration-heavy as a greenfield AI layer; buyers should also clarify Moveworks packaging and roadmap overlap post-acquisition.",
+      "rating_source_url": "https://www.g2.com/products/servicenow-ai-agents/reviews",
+      "pricing_source_url": "https://www.servicenow.com/products/itsm/pricing.html",
+      "pricing_under_review": true
     }
   ]
 }

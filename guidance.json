@@ -1,0 +1,118 @@
+{
+  "about": "Plain-language wording that sits on top of vendors.json. Facts stay in vendors.json. A problem can also carry buying notes in Liat's voice: \"notes\": { \"status\": \"approved\", \"before\": \"...\", \"pilot\": \"...\", \"elsewhere\": \"...\" }. Add only notes Liat has approved, because this file is public.",
+  "department_labels": {
+    "Marketing & AIO/GEO": "Marketing & AI Search",
+    "Sales & Revenue Ops": "Sales & Revenue",
+    "Customer Support & CX": "Customer Support"
+  },
+  "software": [
+    {
+      "name": "Adobe",
+      "vendor": "mkt-semrush"
+    },
+    {
+      "name": "BILL",
+      "vendor": "fin-bill"
+    },
+    {
+      "name": "BlackLine",
+      "vendor": "fin-blackline"
+    },
+    {
+      "name": "Brex",
+      "vendor": "fin-brex"
+    },
+    {
+      "name": "HubSpot",
+      "vendor": "sal-hubspot-breeze"
+    },
+    {
+      "name": "Microsoft 365",
+      "vendor": "ops-m365-copilot"
+    },
+    {
+      "name": "Notion",
+      "vendor": "ops-notion"
+    },
+    {
+      "name": "Ramp",
+      "vendor": "fin-ramp"
+    },
+    {
+      "name": "Salesforce",
+      "vendor": "cx-agentforce"
+    },
+    {
+      "name": "ServiceNow",
+      "vendor": "ops-servicenow"
+    },
+    {
+      "name": "UiPath",
+      "vendor": "ops-uipath"
+    },
+    {
+      "name": "Westlaw or Practical Law",
+      "vendor": "leg-cocounsel"
+    },
+    {
+      "name": "Zendesk",
+      "vendor": "cx-zendesk"
+    }
+  ],
+  "problems": {
+    "Spend & AP Automation": {
+      "goal": "Reduce the time we spend processing invoices"
+    },
+    "Financial Close & AR": {
+      "goal": "Close the books faster and collect outstanding payments"
+    },
+    "FP&A & Planning": {
+      "goal": "Improve forecasting without adding analysts"
+    },
+    "AIO/GEO & Search Visibility": {
+      "goal": "Get our company recommended by AI search engines"
+    },
+    "Brand Content & Video Ops": {
+      "goal": "Produce on-brand content and video faster"
+    },
+    "ABM & Predictive Intent": {
+      "goal": "Find the accounts most likely to buy"
+    },
+    "Revenue & Deal Intelligence": {
+      "goal": "Understand why we're losing deals"
+    },
+    "Outbound & Data Enrichment": {
+      "goal": "Give sales reps better prospect lists and outreach"
+    },
+    "Inbound AI SDR & CRM Agents": {
+      "goal": "Turn more website visitors into sales meetings"
+    },
+    "Autonomous Support Agents": {
+      "goal": "Resolve customer issues without adding headcount"
+    },
+    "Voice AI & Agent Assist": {
+      "goal": "Answer calls faster and coach agents during them"
+    },
+    "Helpdesk & CRM-Native CX": {
+      "goal": "Get more from the help desk we already run"
+    },
+    "Legal AI Research & Drafting": {
+      "goal": "Speed up legal research and drafting"
+    },
+    "Contract Lifecycle (CLM)": {
+      "goal": "Reduce the time it takes to review contracts"
+    },
+    "Security & Compliance GRC": {
+      "goal": "Pass security audits with less manual work"
+    },
+    "Enterprise Search & Workspace AI": {
+      "goal": "Help employees find answers buried across our systems"
+    },
+    "Workflow & Agentic Automation": {
+      "goal": "Automate repetitive work across departments"
+    },
+    "Procurement & IT Service Ops": {
+      "goal": "Speed up purchasing and IT requests"
+    }
+  }
+}

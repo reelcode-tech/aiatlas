@@ -1,10 +1,15 @@
-// Analytics hook. The atlas reports four events, and only when PostHog has
+// Analytics hook. The atlas reports these events, and only when PostHog has
 // been switched on in index.html; without it every call here does nothing.
+// Which vendors a reader opens, saves or shares is never sent.
 //
-//   dossier_opened         vendor_id, vendor, function, via
-//   finder_used            function, problem, lift, size, matches
-//   shortlist_exported     count, vendor_ids
-//   advisory_cta_clicked   placement
+//   profile_opened         function, via
+//   finder_used            function, problem, effort, size, matches
+//   shortlist_started      count (once a visit, when a second vendor is saved)
+//   shortlist_exported     count
+//   shortlist_shared       count
+//   pricing_opened         via
+//   calculator_used
+//   advisory_cta_clicked   placement, with_shortlist (true or false)
 
 export function track(event, props = {}) {
   try {

@@ -1,29 +1,34 @@
-import { loadAtlas, emptyQuery, hasQuery, matches, shortlist } from './data.js';
+import { loadAtlas, emptyQuery, hasQuery, matches, shortlist, mixedMeasures, questionsFor } from './data.js';
 import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
+import { contactUrl } from './contact.js';
+import { calculatorHtml, wireCalculator } from './calculator.js';
 import { track } from './analytics.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const listAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const numberWord = (n) => NUMBER_WORDS[n] || String(n);
+const time = (v) => v.ttv.main.replace(/^Under/, 'under');
 
 const app = $('app');
 const stage = $('stage');
 const els = {
-  sentence: $('sentence'),
+  filters: $('filters'),
   status: $('finder-status'),
   cta: $('finder-cta'),
   reset: $('finder-reset'),
-  key: $('key'),
+  legend: $('legend'),
+  sheet: $('sheet'),
   index: $('index'),
   compare: $('compare'),
   dossier: $('dossier'),
   scrim: $('scrim'),
   preview: $('preview'),
-  menu: $('menu'),
   about: $('about'),
   pricing: $('pricing'),
   savedOpen: $('saved-open'),
@@ -32,7 +37,6 @@ const els = {
 };
 
 const ICON = {
-  chevron: '<svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>',
   ext: '<svg class="i-ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.2 2.8 3 9"/></svg>',
   close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>',
   prev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>',
@@ -43,48 +47,21 @@ const ICON = {
   mark: '<svg class="i-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11.2l-4-2.9-4 2.9z"/></svg>',
 };
 
-// mode: what the Problem finder compares, 'matches' for the sentence or
-// 'saved' for the executive's own shortlist.
-const state = { view: 'atlas', mode: 'matches', focusFn: null, vendorId: null, q: emptyQuery() };
+// view: the map ('atlas') or the finder. mode: what the finder shows, the
+// 'matches' for the answers above it or the 'saved' shortlist. shared: vendor
+// ids from a colleague's link, shown without touching the reader's own list.
+const state = { view: 'atlas', mode: 'matches', focusFn: null, vendorId: null, placeId: null, shared: null, q: emptyQuery() };
 let atlas;
 let map;
 let saved;
 let lastCleared = null;
-let list = { items: [], strictCount: 0, total: 0 };
+let list = { items: [], total: 0, relax: [] };
+let opener = null;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const canHover = matchMedia('(hover: hover)');
-const isNarrow = () => stage.clientWidth < 720;
-
-// ---- Motion helpers --------------------------------------------------------
-
-// A damped spring sampled into a CSS linear() easing, so drawers, menus and
-// chips share the camera's physical feel.
-function springEasing(zeta = 0.62, omega = 13, samples = 40) {
-  const wd = omega * Math.sqrt(1 - zeta * zeta);
-  const out = [];
-  for (let i = 0; i <= samples; i++) {
-    const t = i / samples;
-    const v = 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
-    out.push(v.toFixed(4));
-  }
-  out[out.length - 1] = '1';
-  return `linear(${out.join(',')})`;
-}
-if (CSS.supports('transition-timing-function', 'linear(0, 1)')) {
-  document.documentElement.style.setProperty('--spring', springEasing());
-  document.documentElement.style.setProperty('--spring-soft', springEasing(0.82, 11));
-}
-
-function withTransition(change) {
-  if (!document.startViewTransition || reduceMotion.matches) {
-    change();
-    return;
-  }
-  document.startViewTransition(change);
-}
+const isNarrow = () => innerWidth < 768;
 
 function show(el) {
-  if (!el.hidden && el.classList.contains('is-open')) return;
   el.hidden = false;
   void el.offsetWidth;
   el.classList.add('is-open');
@@ -96,30 +73,27 @@ function hide(el) {
     if (!el.classList.contains('is-open')) el.hidden = true;
   };
   if (reduceMotion.matches) done();
-  else setTimeout(done, 320);
+  else setTimeout(done, 280);
 }
+const scrollToTool = () => $('tool').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
 
 // ---- Boot ------------------------------------------------------------------
 
 async function start(restored = {}) {
   restored = restored || {};
   try {
-    atlas = await loadAtlas('vendors.json');
+    atlas = await loadAtlas();
   } catch (err) {
     const box = $('load-error');
     box.hidden = false;
-    box.innerHTML = `<h2>The atlas could not load its data</h2><p>${esc(err.message)}</p>`;
-    $('deck').textContent = 'No vendors to show yet.';
+    box.innerHTML = `<h2>The Atlas could not load its data</h2><p>${esc(err.message)}</p>`;
+    $('sheet').hidden = true;
     return;
   }
 
-  $('title').textContent = atlas.meta.title;
-  $('edition').textContent = atlas.meta.edition;
-  $('deck').innerHTML = `${atlas.vendors.length} AI vendors with named customer results, mapped by business function. <span class="deck-more">For teams without in-house AI engineers.</span>`;
-
+  $('deck').textContent = `${atlas.vendors.length} vendors · ${atlas.proofCount} customer examples · Updated ${atlas.meta.updated}`;
   saved = createShortlist((id) => atlas.byId.has(id));
   watchMarks();
-
   map = createMap($('map'), atlas, {
     island: (fn) => openFunction(fn),
     vendor: (id) => openVendor(id),
@@ -127,43 +101,34 @@ async function start(restored = {}) {
     leaveFocus: () => closeFunction(),
   });
 
-  renderKey();
+  renderFilters();
+  renderLegend();
   renderAbout();
   renderPricing();
   wire();
   saved.onChange(refreshSaved);
   refreshSaved();
 
-  // Restore: a link to a vendor or the finder wins over remembered state.
-  const fromHash = location.hash.slice(1);
+  // A link wins over remembered state. With neither, a phone opens on the
+  // finder, because the map is hard to read at that size.
   if (restored.q) Object.assign(state.q, sanitizeQuery(restored.q));
-  if (fromHash === 'finder' || fromHash === 'shortlist' || (!fromHash && restored.view === 'finder')) state.view = 'finder';
-  if (fromHash === 'shortlist' || (!fromHash && restored.mode === 'saved')) state.mode = 'saved';
-  if (atlas.byId.has(fromHash)) {
-    state.vendorId = fromHash;
-    state.focusFn = atlas.byId.get(fromHash).fn;
-  } else if (state.q.fn) state.focusFn = state.q.fn;
+  const route = readHash();
+  if (route) applyRoute(route);
+  else state.view = restored.view || (isNarrow() ? 'finder' : 'atlas');
+  if (route?.vendor) state.vendorId = route.vendor;
+  if (state.q.fn && state.view === 'atlas') state.focusFn = state.q.fn;
 
-  app.dataset.view = state.view;
-  applyQuery({ fly: false });
-  setView(state.view, { instant: true });
-  if (state.focusFn) {
-    renderIndex();
-    show(els.index);
-  }
-  if (state.vendorId) {
-    renderDossier();
-    show(els.dossier);
-    syncScrim();
-    trackDossier('link');
-  }
+  setView(state.view, { mode: state.mode });
+  if (state.vendorId) openVendor(state.vendorId, { via: 'link', focus: false });
   map.resize();
   syncMap({ instant: true });
   if (!state.focusFn && state.view === 'atlas') map.intro();
+  // A shared link opens on what was shared, not on the introduction.
+  if (route?.shared || route?.q) $('tool').scrollIntoView({ block: 'start' });
   app.dataset.ready = 'true';
-  if (fromHash === 'pricing') openPricing();
+  if (route?.pricing) openPricing('link');
 
-  window.claude?.hot?.snapshot?.(() => ({ view: state.view, mode: state.mode, q: state.q }));
+  window.claude?.hot?.snapshot?.(() => ({ view: state.view, q: state.q }));
   document.fonts?.addEventListener?.('loadingdone', () => map.refit());
   await document.fonts?.ready;
   map.refit();
@@ -172,85 +137,103 @@ async function start(restored = {}) {
 function sanitizeQuery(q) {
   const out = emptyQuery();
   if (atlas.functions.some((f) => f.name === q.fn)) out.fn = q.fn;
-  if (atlas.vendors.some((v) => v.sub === q.sub && (!out.fn || v.fn === out.fn))) out.sub = q.sub;
+  if (atlas.subs.some((s) => s.name === q.sub && (!out.fn || s.fn === out.fn))) out.sub = q.sub;
   if (atlas.lifts.some((l) => l.name === q.lift)) out.lift = q.lift;
   if (atlas.sizes.includes(q.size)) out.size = q.size;
+  if (atlas.software.some((s) => s.name === q.own)) out.own = q.own;
   return out;
 }
 
-// ---- Routing -----------------------------------------------------------------
+// ---- Links into the page -------------------------------------------------------
+// #<vendor-id>  #finder  #find=<problem>  #shortlist  #shortlist=<id>,<id>  #pricing
 
-function setHash(name) {
-  const next = name ? `#${name}` : ' ';
+function readHash() {
+  let h = location.hash.slice(1);
   try {
-    history.replaceState(null, '', name ? next : location.pathname + location.search);
+    h = decodeURIComponent(h);
   } catch {
-    if (name) location.hash = name;
+    /* use it as it is */
   }
+  if (atlas.byId.has(h)) return { vendor: h };
+  if (h === 'map') return { view: 'atlas' };
+  if (h === 'finder') return { view: 'finder', mode: 'matches' };
+  if (h === 'shortlist') return { view: 'finder', mode: 'saved' };
+  if (h === 'pricing') return { pricing: true };
+  if (h.startsWith('find=')) {
+    const s = atlas.subs.find((x) => x.slug === h.slice(5));
+    return s ? { view: 'finder', mode: 'matches', q: { fn: s.fn, sub: s.name } } : { view: 'finder', mode: 'matches' };
+  }
+  if (h.startsWith('shortlist=')) {
+    const ids = [...new Set(h.slice(10).split(','))].filter((id) => atlas.byId.has(id));
+    return { view: 'finder', mode: 'saved', shared: ids.length ? ids : null };
+  }
+  return null;
+}
+
+function applyRoute(r) {
+  if (r.view) state.view = r.view;
+  if (r.mode) state.mode = r.mode;
+  if (r.q) Object.assign(state.q, emptyQuery(), r.q);
+  state.shared = r.shared || null;
 }
 
 function currentHash() {
   if (els.pricing.open) return 'pricing';
   if (state.vendorId) return state.vendorId;
-  if (state.view !== 'finder') return '';
-  return state.mode === 'saved' ? 'shortlist' : 'finder';
+  if (state.view !== 'finder') return isNarrow() ? 'map' : '';
+  if (state.mode === 'saved') return state.shared ? `shortlist=${state.shared.join(',')}` : 'shortlist';
+  const s = atlas.subs.find((x) => x.name === state.q.sub);
+  return s ? `find=${s.slug}` : 'finder';
+}
+
+function syncHash() {
+  const h = currentHash();
+  try {
+    history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search);
+  } catch {
+    /* a sandboxed frame may refuse; the page still works */
+  }
 }
 
 // ---- Views -------------------------------------------------------------------
 
-function setView(view, opts = {}) {
-  const change = () => {
-    state.view = view;
-    if (opts.mode) state.mode = opts.mode;
-    app.dataset.view = view;
-    app.dataset.mode = state.mode;
-    for (const t of document.querySelectorAll('.view-tab')) t.setAttribute('aria-pressed', String(t.dataset.view === view));
-    els.savedOpen.setAttribute('aria-pressed', String(view === 'finder' && state.mode === 'saved'));
-    els.compare.hidden = view !== 'finder';
-    if (view === 'finder') {
-      hidePreview();
-      renderCompare();
-    } else if (state.q.fn && state.focusFn !== state.q.fn && !state.vendorId) {
-      // Back on the map, stand on the island the sentence names.
-      state.focusFn = state.q.fn;
-      renderIndex();
-      show(els.index);
-    }
-    map.pause(view !== 'atlas');
-    renderStatus();
-    syncScrim();
-    setHash(currentHash());
-  };
-  if (opts.instant) change();
-  else withTransition(change);
-  if (view === 'atlas') requestAnimationFrame(() => syncMap({ instant: true }));
-}
-
-// The Problem finder compares either the sentence's matches or the shortlist.
-function setMode(mode) {
-  if (state.view !== 'finder') return setView('finder', { mode });
-  if (state.mode === mode) return;
-  withTransition(() => {
-    state.mode = mode;
-    app.dataset.mode = mode;
-    els.savedOpen.setAttribute('aria-pressed', String(mode === 'saved'));
-    renderCompare();
-    setHash(currentHash());
-    els.compare.scrollTop = 0;
-  });
+function setView(view, { mode = state.mode } = {}) {
+  state.view = view;
+  state.mode = view === 'finder' ? mode : 'matches';
+  if (state.mode !== 'saved') state.shared = null;
+  app.dataset.view = view;
+  app.dataset.mode = state.mode;
+  const savedView = view === 'finder' && state.mode === 'saved';
+  $('tab-atlas').setAttribute('aria-pressed', String(view === 'atlas'));
+  $('tab-finder').setAttribute('aria-pressed', String(view === 'finder' && !savedView));
+  els.savedOpen.setAttribute('aria-pressed', String(savedView));
+  els.sheet.hidden = view !== 'atlas';
+  els.compare.hidden = view !== 'finder';
+  els.filters.hidden = savedView;
+  $('filter-foot').hidden = savedView;
+  hidePreview();
+  map.pause(view !== 'atlas');
+  applyQuery();
+  if (view === 'atlas') {
+    if (state.q.fn) state.focusFn = state.q.fn;
+    syncIndex();
+    syncMap({ instant: true });
+  }
+  syncHash();
 }
 
 // ---- Shortlist ------------------------------------------------------------------
 
-const saveLabel = (v, on) => (on ? `Shortlisted: ${v.name}. Remove` : `Shortlist ${v.name}`);
+const saveLabel = (v, on) => (on ? `Shortlisted: ${v.name}` : `Shortlist ${v.name}`);
+const saveTip = (on) => (on ? 'Remove from my shortlist' : 'Add to my shortlist');
 
 function saveBtn(v, cls = '') {
   const on = saved.has(v.id);
-  return `<button type="button" class="save${cls ? ` ${cls}` : ''}" data-act="save" data-id="${esc(v.id)}" aria-pressed="${on}" aria-label="${esc(saveLabel(v, on))}" title="${esc(saveLabel(v, on))}">${ICON.mark}<span class="save-word">${on ? 'Shortlisted' : 'Shortlist'}</span></button>`;
+  return `<button type="button" class="save ${cls}" data-act="save" data-id="${esc(v.id)}" aria-pressed="${on}" aria-label="${esc(saveLabel(v, on))}" title="${saveTip(on)}">${ICON.mark}<span class="save-word">${on ? 'Shortlisted' : 'Shortlist'}</span></button>`;
 }
 
-// Bring every bookmark, the masthead count and the map flags in line with
-// the store, without redrawing panels the reader may be scrolled into.
+// Bring every bookmark, the count and the map flags in line with the store,
+// without redrawing panels the reader may be scrolled into.
 function refreshSaved() {
   const ids = saved.ids();
   for (const b of document.querySelectorAll('.save[data-id]')) {
@@ -259,212 +242,96 @@ function refreshSaved() {
     if (!v || b.getAttribute('aria-pressed') === String(on)) continue;
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', saveLabel(v, on));
-    b.title = saveLabel(v, on);
-    const word = b.querySelector('.save-word');
-    if (word) word.textContent = on ? 'Shortlisted' : 'Shortlist';
+    b.title = saveTip(on);
+    b.querySelector('.save-word').textContent = on ? 'Shortlisted' : 'Shortlist';
   }
   els.savedN.textContent = String(ids.length);
   els.savedOpen.dataset.count = String(ids.length);
-  els.savedOpen.setAttribute('aria-label', `Shortlist ${ids.length} saved. Compare them side by side`);
-  for (const n of document.querySelectorAll('[data-saved-count]')) n.textContent = String(ids.length);
+  els.savedOpen.setAttribute('aria-label', `My shortlist ${ids.length}. Compare them side by side`);
   map?.setSaved(ids);
-  if (state.view === 'finder' && state.mode === 'saved') withTransition(renderCompare);
+  if (state.view === 'finder' && state.mode === 'saved') renderCompare();
 }
 
+let started = false;
 function toggleSaved(id) {
   if (!atlas.byId.has(id)) return;
   lastCleared = null;
   saved.toggle(id);
+  if (saved.size >= 2 && !started) {
+    started = true;
+    track('shortlist_started', { count: saved.size });
+  }
 }
 
-// ---- The sentence -------------------------------------------------------------
+// ---- Filters -------------------------------------------------------------------
 
-const sizePhrase = (s) =>
-  ({ '': 'a company of any size', SMB: 'a small business', 'Mid-Market': 'a mid-market company', Enterprise: 'an enterprise' })[s] || `a ${s} company`;
+const countWith = (patch) => atlas.vendors.filter((v) => matches(v, { ...state.q, ...patch })).length;
+const goalOf = (sub) => atlas.subs.find((s) => s.name === sub)?.goal || sub;
 
-function renderSentence() {
+function renderFilters() {
   const q = state.q;
-  // A true inline element, so a long answer wraps like the words around it
-  // and stays glued to the punctuation that follows.
-  const blank = (slot, label) => {
-    const cut = label.lastIndexOf(' ');
-    const head = cut < 0 ? '' : label.slice(0, cut + 1);
-    const tail = cut < 0 ? label : label.slice(cut + 1);
-    return `<span role="button" tabindex="0" class="blank" data-slot="${slot}" data-set="${Boolean(q[slot])}" aria-haspopup="listbox" aria-expanded="false">${esc(head)}<span class="blank-end">${esc(tail)}${ICON.chevron}</span></span>`;
-  };
-  els.sentence.innerHTML =
-    `I’m in ${blank('fn', q.fn || 'any function')} looking for help with ${blank('sub', q.sub || 'any problem')}, ` +
-    `with ${blank('lift', q.lift || 'any')} lift, at ${blank('size', sizePhrase(q.size))}.`;
+  const opt = (value, label, on) => `<option value="${esc(value)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+  const set = (slot, inner) => (els.filters.querySelector(`[data-slot="${slot}"]`).innerHTML = inner);
+  set('fn', opt('', 'Any department', !q.fn) + atlas.functions.map((f) => opt(f.name, f.name, q.fn === f.name)).join(''));
+  const subs = (f) => f.subs.map((s) => opt(s.name, s.goal === s.name ? s.name : `${s.goal} (${s.name})`, q.sub === s.name)).join('');
+  const fns = atlas.functions.filter((f) => !q.fn || f.name === q.fn);
+  set('sub', opt('', 'Choose a problem', !q.sub) + (fns.length === 1 ? subs(fns[0]) : fns.map((f) => `<optgroup label="${esc(f.name)}">${subs(f)}</optgroup>`).join('')));
+  set('lift', opt('', 'Any effort', !q.lift) + atlas.lifts.map((l) => opt(l.name, l.name, q.lift === l.name)).join(''));
+  set('size', opt('', 'Any size', !q.size) + atlas.sizes.map((s) => opt(s, s === 'SMB' ? 'Small business' : s, q.size === s)).join(''));
+  set('own', opt('', 'None selected', !q.own) + atlas.software.map((s) => opt(s.name, s.name, q.own === s.name)).join(''));
 }
 
-function countWith(patch) {
-  const q = { ...state.q, ...patch };
-  return atlas.vendors.filter((v) => matches(v, q)).length;
-}
-
-function menuOptions(slot) {
-  const q = state.q;
-  if (slot === 'fn') {
-    return [
-      { label: 'Any function', patch: { fn: '', sub: '' } },
-      ...atlas.functions.map((f) => ({
-        label: f.name,
-        patch: { fn: f.name, sub: f.subs.some((s) => s.name === q.sub) ? q.sub : '' },
-        selected: q.fn === f.name,
-      })),
-    ];
-  }
-  if (slot === 'sub') {
-    const fns = q.fn ? atlas.functions.filter((f) => f.name === q.fn) : atlas.functions;
-    const out = [{ label: 'Any problem', patch: { sub: '' } }];
-    for (const f of fns) {
-      if (!q.fn) out.push({ heading: f.name });
-      for (const s of f.subs) out.push({ label: s.name, patch: { fn: f.name, sub: s.name }, selected: q.sub === s.name && (!q.fn || q.fn === f.name) });
-    }
-    return out;
-  }
-  if (slot === 'lift') {
-    return [
-      { label: 'Any lift', patch: { lift: '' } },
-      ...atlas.lifts.map((l) => ({
-        label: l.name,
-        hint: [l.gloss, l.typical ? `Live in ${l.typical} across this atlas.` : ''].filter(Boolean).join(' '),
-        patch: { lift: l.name },
-        selected: q.lift === l.name,
-      })),
-    ];
-  }
-  return [
-    { label: 'A company of any size', patch: { size: '' } },
-    ...atlas.sizes.map((s) => {
-      const p = sizePhrase(s);
-      return { label: p.charAt(0).toUpperCase() + p.slice(1), patch: { size: s }, selected: q.size === s };
-    }),
-  ];
-}
-
-let menuSlot = null;
-
-function openMenu(trigger) {
-  const slot = trigger.dataset.slot;
-  menuSlot = slot;
-  const options = menuOptions(slot);
-  if (!options.some((o) => o.selected)) options[0].selected = true;
-  els.menu.innerHTML = options
-    .map((o, i) =>
-      o.heading
-        ? `<p class="menu-heading">${esc(o.heading)}</p>`
-        : `<button type="button" class="menu-option" role="option" data-i="${i}" aria-selected="${Boolean(o.selected)}">
-             <span class="menu-label">${esc(o.label)}${o.hint ? `<span class="menu-hint">${esc(o.hint)}</span>` : ''}</span>
-             <span class="menu-count">${countWith(o.patch)}</span>
-           </button>`,
-    )
-    .join('');
-  els.menu.options_ = options;
-  els.menu.setAttribute('aria-label', { fn: 'Business function', sub: 'Problem to solve', lift: 'Implementation lift', size: 'Company size' }[slot]);
-  els.menu.hidden = false;
-  els.menu.classList.remove('is-open');
-  trigger.setAttribute('aria-expanded', 'true');
-
-  // Seat the menu under its blank, inside the viewport.
-  const r = trigger.getBoundingClientRect();
-  const m = els.menu;
-  m.style.maxHeight = '';
-  const w = Math.min(360, innerWidth - 24);
-  m.style.width = `${w}px`;
-  const left = Math.min(Math.max(12, r.left - 14), innerWidth - w - 12);
-  const below = innerHeight - r.bottom - 20;
-  const above = r.top - 20;
-  const h = m.offsetHeight;
-  const dropUp = h > below && above > below;
-  m.style.maxHeight = `${Math.max(160, dropUp ? above : below)}px`;
-  m.style.left = `${left}px`;
-  m.style.top = dropUp ? `${Math.max(12, r.top - Math.min(h, above) - 8)}px` : `${r.bottom + 8}px`;
-  m.dataset.origin = dropUp ? 'bottom' : 'top';
-  void m.offsetWidth;
-  m.classList.add('is-open');
-  (m.querySelector('[aria-selected="true"]') || m.querySelector('.menu-option'))?.focus({ preventScroll: true });
-}
-
-function closeMenu(refocus = false) {
-  if (els.menu.hidden) return;
-  els.menu.hidden = true;
-  els.menu.classList.remove('is-open');
-  const trigger = els.sentence.querySelector(`[data-slot="${menuSlot}"]`);
-  trigger?.setAttribute('aria-expanded', 'false');
-  if (refocus) trigger?.focus();
-  menuSlot = null;
-}
-
-// ---- Query -> map, status, comparison ----------------------------------------
-
-function setQuery(patch, opts = {}) {
+function setQuery(patch) {
   const before = state.q.fn;
   Object.assign(state.q, patch);
-  const fnChanged = before !== state.q.fn;
-  if (hasQuery(state.q)) track('finder_used', { function: state.q.fn, problem: state.q.sub, lift: state.q.lift, size: state.q.size, matches: countWith({}) });
-  const run = () => applyQuery({ fly: true, fnChanged, ...opts });
-  if (state.view === 'finder') withTransition(run);
-  else run();
-}
-
-function applyQuery({ fly = true, fnChanged = false } = {}) {
-  const q = state.q;
-  renderSentence();
-  list = shortlist(atlas, q);
-  const ranks = new Map();
-  if (hasQuery(q)) list.items.forEach((it, i) => it.strict && ranks.set(it.vendor.id, i + 1));
-  map.setFilter((v) => matches(v, q), ranks, q.lift, q.fn);
-  renderStatus();
-  for (const chip of els.key.querySelectorAll('.lift-chip')) chip.setAttribute('aria-pressed', String(chip.dataset.lift === q.lift));
-  if (state.focusFn) renderIndex();
-  if (state.view === 'finder') renderCompare();
-  if (fly && fnChanged && state.view === 'atlas') {
-    if (q.fn) openFunction(q.fn);
+  // A problem belongs to one department, so choosing it settles both.
+  const s = atlas.subs.find((x) => x.name === state.q.sub);
+  if (s && patch.sub) state.q.fn = s.fn;
+  if (s && 'fn' in patch && state.q.fn !== s.fn) state.q.sub = '';
+  if (hasQuery(state.q)) track('finder_used', { function: state.q.fn, problem: state.q.sub, effort: state.q.lift, size: state.q.size, matches: countWith({}) });
+  applyQuery();
+  if (state.view === 'atlas' && before !== state.q.fn) {
+    if (state.q.fn) openFunction(state.q.fn);
     else closeFunction();
   }
+  syncHash();
+}
+
+function applyQuery() {
+  const q = state.q;
+  renderFilters();
+  list = shortlist(atlas, q);
+  const ranks = new Map();
+  if (q.sub) list.items.forEach((v, i) => ranks.set(v.id, i + 1));
+  map.setFilter((v) => matches(v, q), ranks, q.lift, q.fn);
+  renderStatus();
+  if (state.focusFn) renderIndex();
+  if (state.view === 'finder') renderCompare();
 }
 
 function renderStatus() {
   const q = state.q;
-  const total = atlas.vendors.length;
   const n = countWith({});
-  const active = hasQuery(q);
+  const active = hasQuery(q) || Boolean(q.own);
   els.reset.hidden = !active;
-  els.cta.hidden = false;
-  if (state.view === 'finder') {
-    els.status.textContent = active ? `${n} of ${total} vendors match every blank.` : '';
-    els.cta.textContent = active ? 'Show the matches on the map' : 'Back to the map';
-    els.cta.dataset.kind = 'map';
-  } else if (active) {
-    els.status.textContent = n ? `${n} of ${total} vendors match.` : 'No vendor matches every blank.';
-    els.cta.textContent = n ? `Compare the top ${list.items.length} side by side` : `See the ${list.items.length} closest`;
-    els.cta.dataset.kind = 'compare';
-  } else {
-    els.status.textContent = isNarrow() ? 'Tap an island to see its vendors.' : 'Select an island to zoom in, or fill in a blank to narrow the map.';
-    els.cta.textContent = 'Find a vendor by problem';
-    els.cta.dataset.kind = 'open';
+  els.cta.hidden = true;
+  if (!hasQuery(q)) els.status.textContent = '';
+  else els.status.textContent = n ? `${n} of ${atlas.vendors.length} vendors ${n === 1 ? 'meets' : 'meet'} all of that.` : 'No vendor in this edition meets all of that.';
+  if (state.view === 'atlas' && (q.sub || q.fn)) {
+    els.cta.hidden = false;
+    els.cta.textContent = q.sub ? (n > 1 ? `Compare ${n > 4 ? 'the top 4' : `these ${n}`} side by side` : 'See the details') : 'Find my shortlist';
   }
 }
 
-// ---- Key ---------------------------------------------------------------------
+// ---- Map key -------------------------------------------------------------------
 
-function renderKey() {
-  const types = atlas.types
-    .map((t) => `<span class="key-item"><span class="glyph glyph-frame ${/incumbent/i.test(t.name) ? 'glyph-square' : 'glyph-dot'}"></span>${esc(t.name)} <span class="num">${t.count}</span></span>`)
-    .join('');
-  const lifts = atlas.lifts
-    .map(
-      (l) =>
-        `<button type="button" class="lift-chip" data-lift="${esc(l.name)}" aria-pressed="false" title="${esc(l.gloss)}">
-           <span class="swatch band-${Math.min(l.index, 4)}"></span><span class="terrain">${esc(l.terrain)}</span><span class="lift-name">${esc(l.name)}</span><span class="num">${l.count}</span>
-         </button>`,
-    )
-    .join('');
-  els.key.innerHTML = `<div class="key-types">${types}</div><div class="key-lifts"><span class="key-caption">Higher ground means a heavier lift</span>${lifts}</div>`;
+function renderLegend() {
+  els.legend.innerHTML = `
+    <p><span class="legend-ask">Select a department to see its vendors. </span>Vendors near the shore are easier to adopt. Those higher up usually need more integration and technical support.</p>
+    <ul>${atlas.lifts.map((l) => `<li><span class="swatch band-${Math.min(l.index, 4)}"></span>${esc(l.name)}</li>`).join('')}</ul>`;
 }
 
-// ---- Island index --------------------------------------------------------------
+// ---- Department list --------------------------------------------------------------
 
 function renderIndex() {
   const fn = atlas.functions.find((f) => f.name === state.focusFn);
@@ -472,56 +339,55 @@ function renderIndex() {
   const active = hasQuery(state.q);
   els.index.innerHTML = `
     <header class="index-head">
-      <button type="button" class="quiet-link back" data-act="overview">${ICON.back}<span>All functions</span></button>
+      <button type="button" class="link" data-act="overview">${ICON.back}<span>All departments</span></button>
       <h2>${esc(fn.name)}</h2>
-      <p>${plural(fn.vendors.length, 'vendor')} in ${plural(fn.subs.length, 'category', 'categories')}</p>
     </header>
-    <div class="index-list">
+    <div class="index-list" tabindex="0" role="group" aria-label="${esc(fn.name)} vendors">
       ${fn.subs
         .map(
           (s) => `
         <section class="index-sub" data-sub="${esc(s.name)}">
-          <h3>${esc(s.name)}</h3>
+          <h3>${esc(s.goal)}</h3>
           <ul>
             ${s.vendors
               .map(
                 (v) => `
-              <li class="index-item${active && !matches(v, state.q) ? ' is-dim' : ''}"><button type="button" class="index-row" data-id="${esc(v.id)}" aria-current="${v.id === state.vendorId}">
-                ${markHtml(v, /incumbent/i.test(v.type) ? '' : 'mark-round')}
-                <span class="row-text"><span class="row-name">${esc(v.name)}</span><span class="row-lift"><span class="swatch band-${Math.min(v.liftIndex, 4)}"></span>${esc(v.lift)}, ${esc(v.ttv.main.replace(/^Under/, 'under'))}</span></span>
-              </button>${saveBtn(v, 'save-icon')}</li>`,
+            <li class="index-item${active && !matches(v, state.q) ? ' is-dim' : ''}"><button type="button" class="index-row" data-id="${esc(v.id)}">
+              ${markHtml(v)}
+              <span class="row-text"><span class="row-name">${esc(v.name)}</span><span class="row-lift">${esc(v.lift)}, ${esc(time(v))}</span></span>
+            </button>${saveBtn(v, 'save-icon')}</li>`,
               )
               .join('')}
           </ul>
         </section>`,
         )
         .join('')}
-    </div>
-    <footer class="index-foot">
-      <button type="button" class="btn btn-line" data-act="compare-fn">Compare ${esc(fn.name)} vendors</button>
-    </footer>`;
+    </div>`;
+}
+
+function syncIndex() {
+  if (!state.focusFn) return hide(els.index);
+  renderIndex();
+  show(els.index);
 }
 
 function openFunction(fn) {
   hidePreview();
-  if (state.view !== 'atlas') setView('atlas', { instant: true });
   state.focusFn = fn;
-  if (state.vendorId && atlas.byId.get(state.vendorId)?.fn !== fn) closeDossierOnly();
-  renderIndex();
-  show(els.index);
+  state.placeId = null;
+  syncIndex();
   syncMap();
 }
 
 function closeFunction() {
-  if (!state.focusFn && !state.vendorId) return syncMap();
   state.focusFn = null;
-  if (state.vendorId) closeDossierOnly();
+  state.placeId = null;
   hide(els.index);
   map.setHotSector(null, null);
   syncMap();
 }
 
-// ---- Dossier -------------------------------------------------------------------
+// ---- Vendor profile ---------------------------------------------------------------
 
 function sourceLabel(url) {
   try {
@@ -532,16 +398,15 @@ function sourceLabel(url) {
   }
 }
 
-function proofHtml(p, lead) {
+const extLink = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON.ext}</a>`;
+
+function proofHtml(p) {
   return `
-    <article class="proof${lead ? ' proof-lead' : ''}">
+    <article class="proof">
       <p class="proof-customer">${esc(p.customer)}</p>
       <p class="proof-outcome">${esc(p.outcome)}</p>
       <p class="proof-use">${esc(p.useCase)}</p>
-      <p class="proof-source">
-        ${p.attribution ? `<span class="tag">${esc(p.attribution)}</span>` : ''}
-        <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(sourceLabel(p.url))}${ICON.ext}</a>
-      </p>
+      <p class="proof-source">${p.attribution ? `<span class="tag">${esc(p.attribution)}</span>` : ''}${extLink(p.url, sourceLabel(p.url))}</p>
     </article>`;
 }
 
@@ -558,159 +423,120 @@ function liftGauge(v) {
   return `<svg class="gauge" viewBox="0 0 76 52" aria-hidden="true">${rings}<circle cx="${(38 + 34 * f * 0.82).toFixed(1)}" cy="${(26 - 22 * f * 0.42).toFixed(1)}" r="3.6" class="gauge-pin"/></svg>`;
 }
 
-function ratingHtml(v) {
-  const r = v.rating;
-  if (r.score == null) return `<p class="rating-text">${esc(v.ratingText)}</p>`;
-  return `
-    <p class="rating-line"><span class="score">${r.score.toFixed(1)}</span><span class="score-of">/5</span> <span class="rating-lead">${esc(r.lead)}</span></p>
-    <div class="rating-bar" aria-hidden="true"><span style="width:${(r.score / 5) * 100}%"></span></div>
-    ${r.more.map((m) => `<p class="rating-more">${esc(m)}</p>`).join('')}`;
+const ratingHtml = (v) =>
+  v.rating.score == null
+    ? `<p>${esc(v.ratingText)}</p>`
+    : `<p><strong class="score">${v.rating.score.toFixed(1)}</strong> out of 5 ${esc(v.rating.lead)}</p>${v.rating.more.map((m) => `<p class="note">${esc(m)}</p>`).join('')}`;
+
+// The buying notes for a vendor's problem. Only approved notes show, unless a
+// private review copy sets show_drafts in guidance.json; there they are tagged.
+function notesFor(v) {
+  const n = atlas.subs.find((s) => s.name === v.sub)?.notes;
+  if (!n || (n.status !== 'approved' && !atlas.showDrafts)) return null;
+  return { draft: n.status !== 'approved', rows: [['Before you buy', n.before], ['What to test in a pilot', n.pilot], ['When to look elsewhere', n.elsewhere]].filter((r) => r[1]) };
 }
 
 function renderDossier() {
   const v = atlas.byId.get(state.vendorId);
-  if (!v) return;
   const lift = atlas.lifts[v.liftIndex];
-  const guard = v.guardrails
-    .map((g) => `<div class="guardrail"><p class="guardrail-model">Pricing model to watch: ${esc(g.model)}</p><p>${esc(g.check)}</p></div>`)
-    .join('');
-  els.dossier.setAttribute('aria-label', `${v.name} dossier`);
+  const notes = notesFor(v);
+  const sec = (title, inner, cls = '') => `<section class="d-sec ${cls}"><h3>${title}</h3>${inner}</section>`;
+  els.dossier.setAttribute('aria-label', `${v.name} profile`);
   els.dossier.innerHTML = `
-    <div class="dossier-scroll" tabindex="-1" role="group" aria-labelledby="dossier-name">
+    <div class="dossier-nav">
+      <button type="button" class="ctl" data-act="prev" aria-label="Previous vendor in ${esc(v.fn)}" aria-keyshortcuts="ArrowLeft" title="Previous vendor (left arrow key)">${ICON.prev}</button>
+      <button type="button" class="ctl" data-act="next" aria-label="Next vendor in ${esc(v.fn)}" aria-keyshortcuts="ArrowRight" title="Next vendor (right arrow key)">${ICON.next}</button>
+      <button type="button" class="ctl copy" data-act="copy" aria-label="Copy link to ${esc(v.name)}"><span class="copy-icon">${ICON.link}</span><span class="copy-word">Copy link</span></button>
+      <span class="sr copy-status" role="status"></span>
+      ${saveBtn(v, 'ctl')}
+      <button type="button" class="ctl ctl-close" data-act="close" aria-label="Close profile">${ICON.close}</button>
+    </div>
+    <div class="dossier-scroll" tabindex="0" role="group" aria-labelledby="dossier-name">
       <header class="dossier-head">
-        <div class="dossier-nav">
-          <button type="button" class="ctl" data-act="prev" aria-label="Previous vendor in ${esc(v.fn)}" aria-keyshortcuts="ArrowLeft" title="Previous vendor (left arrow key)">${ICON.prev}</button>
-          <button type="button" class="ctl" data-act="next" aria-label="Next vendor in ${esc(v.fn)}" aria-keyshortcuts="ArrowRight" title="Next vendor (right arrow key)">${ICON.next}</button>
-          <button type="button" class="copy save-text" data-act="copy" aria-label="Copy link to ${esc(v.name)}"><span class="copy-icon">${ICON.link}</span><span class="copy-word">Copy link</span></button>
-          <span class="sr copy-status" role="status"></span>
-          ${saveBtn(v, 'save-text')}
-          <button type="button" class="ctl ctl-close" data-act="close" aria-label="Close dossier">${ICON.close}</button>
-        </div>
-        <p class="crumbs"><button type="button" class="crumb" data-act="fn">${esc(v.fn)}</button><span aria-hidden="true">/</span><span>${esc(v.sub)}</span></p>
+        <p class="eyebrow">${esc(v.fn)}</p>
         <div class="dossier-title">${markHtml(v)}<h2 id="dossier-name">${esc(v.name)}</h2></div>
-        <p class="dossier-meta">${esc(v.type)}${v.sizes.length ? `, built for ${esc(listAnd(v.sizes))}` : ''}.${v.url ? ` <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.domain)}${ICON.ext}</a>` : ''}</p>
+        <p class="problem">${esc(v.problem)}</p>
+        <p class="note">${esc(v.sub)}${v.sizes.length ? `. Built for ${esc(listAnd(v.sizes))} companies` : ''}. ${v.url ? extLink(v.url, v.domain) : ''}</p>
+        ${v.ownership ? `<p class="flag"><strong>Ownership change.</strong> ${esc(v.ownership)} ${v.ownershipUrl ? extLink(v.ownershipUrl, 'Source') : ''}</p>` : ''}
       </header>
-
-      <section class="d-sec d-proof">
-        <h3>Verified customer proof</h3>
-        <div class="d-body">${v.proofs.map((p, i) => proofHtml(p, i === 0)).join('')}</div>
-      </section>
-
-      <section class="d-sec">
-        <h3>Problem solved</h3>
-        <div class="d-body"><p class="problem">${esc(v.problem)}</p></div>
-      </section>
-
-      <section class="d-sec">
-        <h3>No-dev-team lift</h3>
-        <div class="d-body lift-row">
-          ${liftGauge(v)}
-          <div>
-            <p class="lift-name">${esc(v.lift)}</p>
-            ${lift?.gloss ? `<p class="lift-gloss">${esc(lift.gloss)}</p>` : ''}
-            <p class="ttv"><span>Time to value</span> ${esc(v.ttv.main)}</p>
-            ${v.ttv.note ? `<p class="ttv-note">${esc(v.ttv.note.charAt(0).toUpperCase() + v.ttv.note.slice(1))}</p>` : ''}
-          </div>
-        </div>
-      </section>
-
-      <section class="d-sec">
-        <h3>Public rating and maturity</h3>
-        <div class="d-body">
-          ${ratingHtml(v)}
-          <p class="maturity">${esc(v.maturity)}</p>
-        </div>
-      </section>
-
-      <section class="d-sec d-watch">
-        <h3>Advisor’s watch-out</h3>
-        <div class="d-body"><p>${esc(v.watchout)}</p></div>
-      </section>
-
-      <section class="d-sec">
-        <h3>Pricing</h3>
-        <div class="d-body"><p>${esc(v.pricing)}</p>${guard}${atlas.guardrails.length ? `<p class="d-more"><button type="button" class="quiet-link" data-act="pricing">Read the pricing guardrails briefing</button></p>` : ''}</div>
-      </section>
-
+      ${sec('Reported customer results', `${v.proofs.map(proofHtml).join('')}<p class="note">Published by the vendor or its partners unless the label says otherwise. Use these results to decide what to test in your own pilot.</p>`, 'd-proof')}
+      ${sec('What to watch for', `<p>${esc(v.watchout)}</p>`, 'd-watch')}
+      ${notes ? notes.rows.map(([t, x]) => sec(t, `${notes.draft ? '<p class="tag">Draft for Liat to approve</p>' : ''}<p>${esc(x)}</p>`, 'd-advice')).join('') : ''}
+      ${sec(
+        'Implementation effort',
+        `<div class="lift-row">${liftGauge(v)}<div><p class="lift-name">${esc(v.lift)}</p><p>${esc(lift?.gloss || '')}</p><p>Typically live in ${esc(time(v))}.</p></div></div>
+         <p class="note">${v.ttv.note ? `${esc(v.ttv.note.charAt(0).toUpperCase() + v.ttv.note.slice(1))}. ` : ''}This is an estimate. Ask the vendor for the last three launches at companies your size.</p>`,
+      )}
+      ${sec(
+        'Pricing',
+        `<p>${esc(v.pricing)}</p>
+         ${v.pricingCheck ? '<p class="flag">This price is being rechecked. Confirm it with the vendor.</p>' : ''}
+         ${v.pricingUrl ? `<p class="source">${extLink(v.pricingUrl, `Check pricing at ${domain(v.pricingUrl)}`)}</p>` : ''}
+         ${v.guardrails.map((g) => `<p class="guardrail"><strong>${esc(g.model)}.</strong> ${esc(g.check)}</p>`).join('')}
+         <button type="button" class="link" data-act="pricing">What to watch for in contracts</button>`,
+      )}
+      ${sec('Questions to ask', `<ul class="questions">${questionsFor(v).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}
+      ${sec('Public rating', `${ratingHtml(v)}${v.ratingUrl ? `<p class="source">${extLink(v.ratingUrl, `Check the rating at ${domain(v.ratingUrl)}`)}</p>` : ''}<p>${esc(v.maturity)}</p><p class="note">Profile last reviewed ${esc(v.reviewed)}.</p>`)}
       <footer class="dossier-foot">
-        <button type="button" class="btn btn-ink" data-act="similar">Compare with similar vendors</button>
-        ${state.view === 'finder' ? '<button type="button" class="btn btn-line" data-act="locate">Show on the map</button>' : ''}
+        <button type="button" class="btn btn-main" data-act="similar">Compare similar vendors</button>
+        <button type="button" class="btn btn-line" data-act="locate">Show on the map</button>
       </footer>
     </div>`;
 }
 
-// While a dossier covers the page, what lies beneath leaves the tab order.
-function syncScrim() {
-  const on = Boolean(state.vendorId) && (state.view === 'finder' || isNarrow());
-  els.scrim.hidden = !on;
-  for (const el of [$('map'), $('map-bar'), els.compare]) el.inert = on;
-  els.index.inert = on || indexTucked();
-  for (const el of document.querySelectorAll('.masthead, .finder, .colophon')) el.inert = on && isNarrow();
-}
-
-const trackDossier = (via) => {
-  const v = atlas.byId.get(state.vendorId);
-  if (v) track('dossier_opened', { vendor_id: v.id, vendor: v.name, function: v.fn, via });
-};
+const domain = (url) => new URL(url).hostname.replace(/^www\./, '');
 
 function openVendor(id, opts = {}) {
   const v = atlas.byId.get(id);
   if (!v) return;
   hidePreview();
-  const swapping = Boolean(state.vendorId) && state.vendorId !== id;
+  if (!state.vendorId) opener = document.activeElement;
   state.vendorId = id;
   renderDossier();
-  if (swapping && !reduceMotion.matches) {
-    els.dossier.classList.remove('is-swap');
-    void els.dossier.offsetWidth;
-    els.dossier.classList.add('is-swap');
-  }
   show(els.dossier);
-  syncScrim();
-  if (state.view === 'atlas') {
-    if (state.focusFn !== v.fn) {
-      state.focusFn = v.fn;
-      show(els.index);
-    }
-    renderIndex();
-    syncMap();
-  }
-  setHash(currentHash());
-  trackDossier(opts.via || state.view);
-  if (opts.focus !== false) els.dossier.querySelector(opts.focus || '.dossier-scroll')?.focus({ preventScroll: true });
+  // The profile covers the page, so the page behind it leaves the tab order.
+  els.scrim.hidden = false;
+  app.inert = true;
+  document.documentElement.classList.add('is-covered');
+  syncHash();
+  track('profile_opened', { function: v.fn, via: opts.via || state.view });
+  if (opts.focus !== false) els.dossier.querySelector(opts.focus || '.dossier-scroll').focus({ preventScroll: true });
 }
 
-function closeDossierOnly() {
-  state.vendorId = null;
-  hide(els.dossier);
-  syncScrim();
-  setHash(currentHash());
-}
-
-function closeVendor() {
+function closeVendor({ refocus = true } = {}) {
   const id = state.vendorId;
   if (!id) return;
-  closeDossierOnly();
-  if (state.view === 'atlas') {
-    renderIndex();
-    syncMap();
-    if (!isNarrow()) map.focusPlace(id);
-  } else {
-    [...els.compare.querySelectorAll('.cmp-name')].find((b) => b.dataset.id === id)?.focus({ preventScroll: true });
-  }
+  state.vendorId = null;
+  hide(els.dossier);
+  els.scrim.hidden = true;
+  app.inert = false;
+  document.documentElement.classList.remove('is-covered');
+  syncHash();
+  if (!refocus) return;
+  const back = opener?.isConnected && opener !== document.body ? opener : document.querySelector(`[data-act="dossier"][data-id="${CSS.escape(id)}"], .index-row[data-id="${CSS.escape(id)}"]`);
+  back?.focus({ preventScroll: true });
 }
 
 function stepVendor(dir) {
   const v = atlas.byId.get(state.vendorId);
-  if (!v) return;
   const peers = atlas.functions.find((f) => f.name === v.fn).subs.flatMap((s) => s.vendors);
-  const i = peers.indexOf(v);
-  // Stepping redraws the dossier; keep the reader on the arrow they pressed.
-  const on = document.activeElement?.closest?.('.dossier-nav [data-act="prev"], .dossier-nav [data-act="next"]');
-  openVendor(peers[(i + dir + peers.length) % peers.length].id, { via: 'step', focus: on ? `[data-act="${on.dataset.act}"]` : '' });
+  // Stepping redraws the profile; keep the reader on the arrow they pressed.
+  const on = document.activeElement?.closest?.('[data-act="prev"], [data-act="next"]');
+  openVendor(peers[(peers.indexOf(v) + dir + peers.length) % peers.length].id, { via: 'step', focus: on ? `[data-act="${on.dataset.act}"]` : '' });
 }
 
-// ---- Copy link -------------------------------------------------------------------
+function showOnMap(id) {
+  const v = atlas.byId.get(id);
+  closeVendor({ refocus: false });
+  if (!matches(v, state.q)) Object.assign(state.q, emptyQuery());
+  if (state.view !== 'atlas') setView('atlas');
+  openFunction(v.fn);
+  state.placeId = id;
+  syncMap();
+  scrollToTool();
+}
+
+// ---- Copying links -----------------------------------------------------------------
 
 async function copyText(text) {
   try {
@@ -737,57 +563,48 @@ async function copyText(text) {
   }
 }
 
-let copyTimer = 0;
-async function copyLink(btn) {
-  const url = `${location.href.split('#')[0]}#${encodeURIComponent(state.vendorId)}`;
+const pageUrl = (hash) => `${location.href.split('#')[0]}#${hash}`;
+
+const timers = new WeakMap();
+async function copyLink(btn, url, status) {
   const ok = await copyText(url);
-  if (!btn.isConnected) return;
+  if (!btn.isConnected) return ok;
+  const word = btn.querySelector('.copy-word');
+  const icon = btn.querySelector('.copy-icon');
+  btn.dataset.label ||= word.textContent;
+  clearTimeout(timers.get(btn));
   const say = ok ? 'Link copied' : 'Copy it from the address bar';
-  clearTimeout(copyTimer);
   btn.classList.toggle('is-done', ok);
-  btn.classList.toggle('is-stuck', !ok);
-  btn.dataset.note = say;
-  btn.querySelector('.copy-icon').innerHTML = ok ? ICON.check : ICON.link;
-  btn.querySelector('.copy-word').textContent = ok ? say : 'Copy link';
-  els.dossier.querySelector('.copy-status').textContent = say;
-  copyTimer = setTimeout(() => {
-    btn.classList.remove('is-done', 'is-stuck');
-    btn.querySelector('.copy-icon').innerHTML = ICON.link;
-    btn.querySelector('.copy-word').textContent = 'Copy link';
-    const status = els.dossier.querySelector('.copy-status');
+  word.textContent = say;
+  icon.innerHTML = ok ? ICON.check : ICON.link;
+  if (status) status.textContent = say;
+  timers.set(btn, setTimeout(() => {
+    btn.classList.remove('is-done');
+    word.textContent = btn.dataset.label;
+    icon.innerHTML = ICON.link;
     if (status) status.textContent = '';
-  }, ok ? 2000 : 4000);
+  }, ok ? 2000 : 4000));
+  return ok;
 }
 
-// ---- Map sync --------------------------------------------------------------------
-
-// Below 1500px there is not room for index, map and dossier side by side.
-const indexTucked = () => Boolean(state.vendorId) && !isNarrow() && innerWidth < 1500;
+// ---- Map sync ------------------------------------------------------------------------
 
 function mapInsets() {
-  const bar = $('map-bar');
   const r = { top: 0, right: 0, bottom: 0, left: 0 };
-  if (isNarrow()) {
-    r.bottom = state.focusFn ? els.index.offsetHeight : bar.offsetHeight;
-  } else {
-    r.bottom = bar.offsetHeight;
-    if (state.focusFn && !indexTucked()) r.left = els.index.offsetWidth + 16;
-    if (state.vendorId) r.right = els.dossier.offsetWidth;
-  }
+  if (!isNarrow() && state.focusFn) r.left = els.index.offsetWidth + 16;
   return r;
 }
 
 function syncMap(opts = {}) {
   if (!map || state.view !== 'atlas') return;
   app.dataset.focus = state.focusFn ? 'island' : 'overview';
-  app.dataset.dossier = state.vendorId ? 'open' : 'closed';
+  $('zoom-home').hidden = !state.focusFn || !isNarrow();
   map.setFocus(state.focusFn);
-  map.setSelected(state.vendorId);
-  const scene = state.vendorId && !isNarrow() ? { type: 'vendor', id: state.vendorId } : state.focusFn ? { type: 'island', id: state.focusFn } : { type: 'overview' };
-  map.flyTo(scene, mapInsets(), opts);
+  map.setSelected(state.placeId);
+  map.flyTo(state.focusFn ? { type: 'island', id: state.focusFn } : { type: 'overview' }, mapInsets(), opts);
 }
 
-// ---- Hover preview -----------------------------------------------------------------
+// ---- Hover preview -------------------------------------------------------------------
 
 function showPreview(id) {
   if (!id || !canHover.matches || map.dots || state.view !== 'atlas') return hidePreview();
@@ -797,160 +614,156 @@ function showPreview(id) {
   const p = v.proofs[0];
   const pv = els.preview;
   pv.innerHTML = `
-    <div class="pv-head">${markHtml(v)}<div><p class="pv-name">${esc(v.name)}</p>
-    <p class="pv-sub">${esc(v.sub)}, ${esc(v.lift)}${saved.has(v.id) ? ', on your shortlist' : ''}</p></div></div>
+    <div class="pv-head">${markHtml(v)}<div><p class="pv-name">${esc(v.name)}</p><p class="note">${esc(v.lift)}, ${esc(time(v))}</p></div></div>
     <p class="pv-proof"><strong>${esc(p.customer)}</strong> ${esc(p.outcome)}</p>
-    <p class="pv-src">${p.attribution ? `${esc(p.attribution)}, s` : 'S'}ource at ${esc(p.domain)}${v.proofs.length > 1 ? `, plus ${v.proofs.length - 1} more proof ${v.proofs.length > 2 ? 'points' : 'point'}` : ''}</p>`;
+    <p class="note">${p.attribution ? `${esc(p.attribution)} result` : 'Reported result'} at ${esc(p.domain)}</p>`;
   pv.hidden = false;
-  pv.classList.remove('is-open');
   const w = pv.offsetWidth;
   const h = pv.offsetHeight;
-  const sw = stage.clientWidth;
-  const above = pos.y - h - 22 > 8;
-  const left = Math.min(Math.max(10, pos.x - w / 2), sw - w - 10);
-  pv.style.left = `${left}px`;
-  pv.style.top = `${above ? pos.y - h - 20 : pos.y + 22}px`;
-  pv.style.transformOrigin = `${pos.x - left}px ${above ? '100%' : '0%'}`;
-  void pv.offsetWidth;
-  pv.classList.add('is-open');
+  const above = pos.y - h - 24 > 8;
+  pv.style.left = `${Math.min(Math.max(8, pos.x - w / 2), stage.clientWidth - w - 8)}px`;
+  pv.style.top = `${above ? pos.y - h - 24 : Math.min(pos.y + 24, stage.clientHeight - h - 8)}px`;
   map.setHot(id);
 }
 
 function hidePreview() {
   els.preview.hidden = true;
-  els.preview.classList.remove('is-open');
   map?.setHot(null);
 }
 
-// ---- Side-by-side comparison --------------------------------------------------------
+// ---- Side-by-side comparison ------------------------------------------------------------
 
-const CMP_ROWS = ['Customer proof', 'Problem solved', 'Lift and time to value', 'Public rating and maturity', 'Pricing', 'Advisor’s watch-out'];
+const CMP_ROWS = ['Reported result', 'What it solves', 'Implementation', 'What to watch for', 'Pricing', 'Public rating'];
 
-const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-const numberWord = (n) => NUMBER_WORDS[n] || String(n);
-
-// The switch between the sentence's matches and the saved shortlist.
-function modeTabs() {
-  const tab = (mode, label, extra = '') =>
-    `<button type="button" class="mode-tab" data-act="mode" data-mode="${mode}" aria-pressed="${state.mode === mode}">${label}${extra}</button>`;
-  return `<div class="mode" role="group" aria-label="What to compare">${tab('matches', 'Best matches')}${tab('saved', 'Your shortlist', `<span class="mode-n" data-saved-count>${saved.size}</span>`)}</div>`;
-}
-
-// One vendor as a comparison column. `rank` and `fit` belong to the matches;
-// a shortlist column says which function the vendor serves instead.
-function columnHtml(v, { rank = 0, fit = '', near = false } = {}) {
+function columnHtml(v, { rank = 0, bookmark = true } = {}) {
   const p = v.proofs[0];
-  const cell = (i, inner, cls = '') => `<div class="cmp-cell ${cls}" data-label="${esc(CMP_ROWS[i])}">${inner}</div>`;
+  const cell = (i, inner, cls = '') => `<div class="cmp-cell ${cls}"><p class="cmp-label">${CMP_ROWS[i]}</p>${inner}</div>`;
   return `
-      <article class="cmp-col${near ? ' is-near' : ''}" style="view-transition-name: cmp-${esc(v.id)}">
-        <header class="cmp-head">
-          <div class="cmp-top">${rank ? `<span class="cmp-rank">${rank}</span>` : `<span class="cmp-fn">${esc(v.fn)}</span>`}${saveBtn(v, 'save-text')}</div>
-          <div class="cmp-title">${markHtml(v)}<h3><button type="button" class="cmp-name" data-act="dossier" data-id="${esc(v.id)}">${esc(v.name)}</button></h3></div>
-          <p class="cmp-sub">${esc(v.sub)}</p>
-          ${fit}
-        </header>
-        ${cell(
-          0,
-          `<p class="cmp-customer">${esc(p.customer)}</p>
-           <p class="cmp-outcome">${esc(p.outcome)}</p>
-           <p class="proof-source">${p.attribution ? `<span class="tag">${esc(p.attribution)}</span>` : ''}<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.domain)}${ICON.ext}</a></p>
-           ${v.proofs.length > 1 ? `<p class="cmp-more">Also proven at ${esc(listAnd(v.proofs.slice(1).map((x) => x.customer)))}</p>` : ''}`,
-          'cmp-proof',
-        )}
-        ${cell(1, `<p>${esc(v.problem)}</p>`)}
-        ${cell(2, `<p class="cmp-strong"><span class="swatch band-${Math.min(v.liftIndex, 4)}"></span>${esc(v.lift)}</p><p>Live in ${esc(v.ttv.main.replace(/^Under/, 'under'))}</p>`)}
-        ${cell(3, `${v.rating.score != null ? `<p class="cmp-strong"><span class="score">${v.rating.score.toFixed(1)}</span><span class="score-of">/5</span> <span class="rating-lead">${esc(v.rating.lead)}</span></p>` : `<p>${esc(v.ratingText)}</p>`}<p class="cmp-quiet">${esc(v.maturity)}</p>`)}
-        ${cell(4, `<p>${esc(v.pricing)}</p>`)}
-        ${cell(5, `<p>${esc(v.watchout)}</p>`, 'cmp-watch')}
-        <footer class="cmp-foot">
-          <button type="button" class="btn btn-ink" data-act="dossier" data-id="${esc(v.id)}">Open the dossier</button>
-          <button type="button" class="btn btn-line" data-act="locate" data-id="${esc(v.id)}">Show on the map</button>
-        </footer>
-      </article>`;
+    <article class="cmp-col">
+      <header class="cmp-head">
+        <div class="cmp-top"><span class="note">${rank ? `Match ${rank}` : esc(v.fn)}</span>${bookmark ? saveBtn(v, 'save-text') : ''}</div>
+        <div class="cmp-title">${markHtml(v)}<h3>${esc(v.name)}</h3></div>
+        <p class="note">${esc(v.sub)}</p>
+      </header>
+      ${cell(
+        0,
+        `<p class="cmp-customer">${esc(p.customer)}</p><p>${esc(p.outcome)}</p>
+         <p class="proof-source">${p.attribution ? `<span class="tag">${esc(p.attribution)}</span>` : ''}${extLink(p.url, p.domain)}</p>`,
+        'cmp-proof',
+      )}
+      ${cell(1, `<p>${esc(v.problem)}</p>`)}
+      ${cell(2, `<p><strong>${esc(v.lift)}</strong></p><p>Typically live in ${esc(time(v))}</p>`)}
+      ${cell(3, `<p>${esc(v.watchout)}</p>`)}
+      ${cell(4, `<p>${esc(v.pricing)}</p>${v.pricingCheck ? '<p class="note">This price is being rechecked.</p>' : ''}`)}
+      ${cell(5, v.rating.score == null ? `<p>${esc(v.ratingText)}</p>` : `<p><strong>${v.rating.score.toFixed(1)}</strong> out of 5 ${esc(v.rating.lead)}</p>`)}
+      <footer class="cmp-foot"><button type="button" class="btn btn-line" data-act="dossier" data-id="${esc(v.id)}" aria-label="Open profile: ${esc(v.name)}">Open profile</button></footer>
+    </article>`;
 }
 
-function gridHtml(cols, n, label) {
+const gridHtml = (vs, opts) => `
+  <div class="compare-grid" style="--cols:${vs.length}" tabindex="0" role="group" aria-label="${vs.length === 1 ? esc(vs[0].name) : `${vs.length} vendors compared`}">
+    ${vs.map((v, i) => columnHtml(v, opts(i))).join('')}
+  </div>`;
+
+// Results from different customers are not a league table. Say so, and say
+// why when two of them only look alike.
+function cautionHtml(vs) {
+  if (vs.length < 2) return '';
   return `
-      <div class="compare-grid${n > 5 ? ' is-wide' : ''}" style="--cols:${n}" tabindex="0" role="group" aria-label="${esc(label)}">
-        <div class="cmp-labels" aria-hidden="true"><span></span>${CMP_ROWS.map((r) => `<span>${esc(r)}</span>`).join('')}<span></span></div>
-        ${cols}
-      </div>`;
+    <aside class="caution">
+      <p><strong>Don’t rank vendors on these results alone.</strong> Each one was measured differently, at a different company.</p>
+      ${mixedMeasures(vs) ? '<p>Containment and deflection count the conversations that never reached a person. Resolution counts the problems solved. A 61% containment rate may be worse than a 51% resolution rate. Ask what happened to the customers who never got an answer.</p>' : ''}
+    </aside>`;
 }
+
+// "Before buying another platform, check what you already pay for."
+function ownedHtml() {
+  const own = atlas.software.find((s) => s.name === state.q.own);
+  if (!own) return '';
+  const v = own.vendor;
+  const fits = v.sub === state.q.sub;
+  const near = !fits && v.fn === state.q.fn;
+  if (!fits && !near)
+    return `<aside class="caution"><p><strong>You already use ${esc(own.name)}.</strong> The Atlas doesn’t list a ${esc(own.name)} product for this problem. Ask your account manager before you assume there isn’t one.</p></aside>`;
+  return `
+    <aside class="caution">
+      <p><strong>You already use ${esc(own.name)}.</strong> Before you buy another platform, check whether you’re already paying for ${esc(v.name)}, or could add it to your contract${near ? `. It covers ${esc(v.sub)}, so confirm that it fits this problem` : ''}.</p>
+      <button type="button" class="link" data-act="dossier" data-id="${esc(v.id)}">See the ${esc(v.name)} profile</button>
+    </aside>`;
+}
+
+const cardsHtml = (cards) =>
+  `<div class="pick-grid">${cards.map((c) => `<button type="button" class="pick" ${c.attr}><span class="pick-title">${esc(c.title)}</span><span class="pick-text">${esc(c.text)}</span><span class="pick-n">${esc(c.n)}</span></button>`).join('')}</div>`;
 
 function renderCompare() {
   if (state.mode === 'saved') return renderSaved();
   const q = state.q;
-  if (!hasQuery(q)) {
+
+  // Two short steps, department then problem, before anything is compared.
+  if (!q.fn) {
     els.compare.innerHTML = `
-      <div class="compare-empty">
-        ${modeTabs()}
-        <h2>Start with the function you run</h2>
-        <p>Pick one below, or fill in any blank above. You will get the three to five strongest options side by side, each with its customer proof and its watch-out.</p>
-        <div class="fn-grid">
-          ${atlas.functions
-            .map(
-              (f) => `
-            <button type="button" class="fn-card" data-fn="${esc(f.name)}">
-              <span class="fn-name">${esc(f.name)}</span>
-              <span class="fn-subs">${esc(listAnd(f.subs.map((s) => s.name)))}</span>
-              <span class="fn-count">${plural(f.vendors.length, 'vendor')}</span>
-            </button>`,
-            )
-            .join('')}
-        </div>
-      </div>`;
+      <h2>Which department needs help?</h2>
+      ${cardsHtml(atlas.functions.map((f) => ({ attr: `data-fn="${esc(f.name)}"`, title: f.name, text: listAnd(f.subs.map((s) => s.name)), n: plural(f.vendors.filter((v) => matches(v, q)).length, 'vendor') })))}`;
+    return;
+  }
+  if (!q.sub) {
+    const fn = atlas.functions.find((f) => f.name === q.fn);
+    els.compare.innerHTML = `
+      <button type="button" class="link" data-act="restart">${ICON.back}<span>All departments</span></button>
+      <h2>What do you need help with in ${esc(fn.name)}?</h2>
+      ${cardsHtml(fn.subs.map((s) => ({ attr: `data-sub="${esc(s.name)}"`, title: s.goal, text: s.name, n: plural(s.vendors.filter((v) => matches(v, q)).length, 'vendor') })))}`;
     return;
   }
 
-  const { items, strictCount } = list;
-  const n = items.length;
-  let heading;
-  let note = '';
-  if (strictCount === 0) {
-    heading = `No vendor matches every blank. These ${n} come closest.`;
-    note = 'Each card says where it departs from what you asked for.';
-  } else if (strictCount < n) {
-    heading = `${plural(strictCount, 'exact match', 'exact matches')}, plus the ${n - strictCount} closest alternatives`;
-    note = 'Alternatives say where they depart from what you asked for.';
-  } else {
-    heading = `The ${n} strongest matches, best first`;
-    if (strictCount > n) note = `${strictCount} vendors match every blank. These ${n} carry the strongest public ratings.`;
-  }
-
-  const cols = items
-    .map((it, i) =>
-      columnHtml(it.vendor, {
-        rank: i + 1,
-        near: !it.strict,
-        fit: it.strict
-          ? '<p class="fit fit-yes">Matches every blank</p>'
-          : it.notes.map((t) => `<p class="fit fit-near">${esc(t)}</p>`).join('') || '<p class="fit fit-near">Closest alternative</p>',
-      }),
-    )
+  const { items, total, relax } = list;
+  const heading =
+    total === 0
+      ? 'No vendor in this edition meets all of that'
+      : total === 1
+        ? 'One vendor in this edition matches your requirements'
+        : total > items.length
+          ? `${numberWord(items.length)} of ${total} matching vendors`
+          : `${numberWord(total)} vendors in this edition match your requirements`;
+  const relaxHtml = relax
+    .map((r) => `<button type="button" class="btn btn-line" data-act="relax" data-key="${r.key}">Include ${r.key === 'lift' ? 'any implementation effort' : 'any company size'} (${plural(r.count, 'vendor')})</button>`)
     .join('');
-
   els.compare.innerHTML = `
-    <div class="compare-inner">
-      ${modeTabs()}
-      <header class="compare-head">
-        <h2>${esc(heading)}</h2>
-        ${note ? `<p>${esc(note)}</p>` : ''}
-      </header>
-      ${gridHtml(cols, n, `${n} vendors compared`)}
-    </div>`;
+    <button type="button" class="link" data-act="back-fn">${ICON.back}<span>Other ${esc(q.fn)} problems</span></button>
+    <h2>${esc(heading)}</h2>
+    <p class="lead">${esc(goalOf(q.sub))}.${total > 1 ? ' Highest public ratings first.' : ''}</p>
+    ${ownedHtml()}
+    ${cautionHtml(items)}
+    ${items.length ? gridHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
+    ${
+      total < 3
+        ? `<aside class="gap card">
+            <h3>Evaluating a vendor you don’t see here?</h3>
+            <p>I’m still researching ${esc(q.sub)}, so this isn’t the whole market. I can help you assess the vendor you’re considering.</p>
+            <p class="acts">${ctaLink('finder_gap', 'Discuss a vendor decision')}${relaxHtml}</p>
+          </aside>`
+        : ''
+    }`;
 }
 
-// The one advisory line, shown under the shortlist and the pricing briefing.
-const adviceHtml = (placement) =>
-  `<p class="advice">Evaluating 2–3 of these for your team? <a href="https://liatbenzur.com/contact-lbz-advisory/" target="_blank" rel="noopener" data-cta="${placement}">Book a <span class="keep">30-minute</span> vendor-selection sanity check <span aria-hidden="true">→</span></a></p>`;
+// ---- The advisory invitation ---------------------------------------------------------------
 
-// ---- Export the shortlist ------------------------------------------------------------
+const ctaLink = (placement, label, names = []) =>
+  `<a class="btn btn-main" href="${esc(contactUrl(placement, names))}" target="_blank" rel="noopener" data-cta="${placement}">${label} <span aria-hidden="true">→</span></a>`;
 
-// Chrome, Safari and Firefox all offer "Save as PDF" from the print dialog.
+const reviewHtml = () => `
+  <aside class="card advice">
+    <h3>Before you commit to a vendor</h3>
+    <p>A good demo can make almost anything look easy. I help leadership teams challenge the business case and uncover implementation costs before they sign.</p>
+    <label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>
+    <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}<span class="note">30-minute introductory conversation.</span></p>
+  </aside>`;
+
+// ---- The shortlist ----------------------------------------------------------------------------
+
 function exportBrief() {
-  const ids = saved.ids();
-  if (!ids.length) return;
-  track('shortlist_exported', { count: ids.length, vendor_ids: ids });
+  const n = (state.shared || saved.ids()).length;
+  if (!n) return;
+  track('shortlist_exported', { count: n });
   window.print();
 }
 
@@ -958,11 +771,11 @@ function exportBrief() {
 function wirePrint() {
   let title = '';
   addEventListener('beforeprint', () => {
-    const brief = state.view === 'finder' && state.mode === 'saved' && saved.size > 0;
+    const brief = state.view === 'finder' && state.mode === 'saved' && Boolean(els.printSheet.innerHTML);
     document.documentElement.classList.toggle('print-brief', brief);
     if (!brief || title) return;
     title = document.title;
-    document.title = 'Executive AI Vendor Shortlist'; // the suggested PDF file name
+    document.title = 'AI Vendor Buying Brief'; // the suggested PDF file name
   });
   addEventListener('afterprint', () => {
     if (title) document.title = title;
@@ -970,294 +783,234 @@ function wirePrint() {
   });
 }
 
-// The shortlist, side by side: where a field of saved vendors gets narrowed
-// to the three to five finalists worth a meeting.
 function renderSaved() {
-  const vs = saved.ids().map((id) => atlas.byId.get(id));
+  const shared = state.shared;
+  const vs = (shared || saved.ids()).map((id) => atlas.byId.get(id));
   const n = vs.length;
-  els.printSheet.innerHTML = n ? briefHtml(vs, atlas.meta) : '';
-  const undo = lastCleared ? `<button type="button" class="quiet-link" data-act="undo-clear">Undo, and restore ${plural(lastCleared.length, 'vendor')}</button>` : '';
+  const q = state.q;
+  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: q.sub && vs.some((v) => v.sub === q.sub) ? goalOf(q.sub) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
 
   if (!n) {
     els.compare.innerHTML = `
-      <div class="compare-inner saved-view">
-        ${modeTabs()}
-        <header class="saved-head">
-          <h2>Your shortlist is empty</h2>
-          <p>${lastCleared ? 'Shortlist cleared.' : 'Mark any vendor with the bookmark on its card or dossier. It is kept in this browser, ready to compare when the meeting starts.'}</p>
-          <p class="saved-acts">
-            ${undo}
-            <button type="button" class="btn btn-ink" data-act="mode" data-mode="matches">Find vendors by problem</button>
-            <button type="button" class="btn btn-line" data-act="go-map">Browse the map</button>
-          </p>
-        </header>
-      </div>`;
+      <h2>Your shortlist is empty</h2>
+      <p class="lead">${lastCleared ? 'Shortlist cleared.' : 'Select the bookmark on any vendor to add it here. Your shortlist stays in this browser until you share it.'}</p>
+      <p class="acts">
+        ${lastCleared ? `<button type="button" class="btn btn-main" data-act="undo-clear">Undo</button>` : ''}
+        <button type="button" class="btn ${lastCleared ? 'btn-line' : 'btn-main'}" data-act="find">Find vendors for my business</button>
+      </p>`;
     return;
   }
 
-  let heading;
-  let note;
-  if (n < 3) {
-    heading = `${numberWord(n)} ${n === 1 ? 'vendor' : 'vendors'} on your shortlist`;
-    note = `Add ${n === 1 ? 'two' : 'one'} more for a full slate. Three to five finalists make a decision meeting.`;
-  } else if (n <= 5) {
-    heading = `${numberWord(n)} finalists, side by side`;
-    note = 'A full slate. Remove a vendor with its bookmark to narrow the field further.';
-  } else {
-    heading = `${numberWord(n)} vendors on your shortlist`;
-    note = `Remove ${numberWord(n - 5).toLowerCase()} to get down to five finalists. Scroll sideways to see them all.`;
-  }
-  const fns = new Set(vs.map((v) => v.fn)).size;
-
+  const heading = shared ? `A shortlist of ${n} shared with you` : `${numberWord(n)} ${n === 1 ? 'vendor' : 'vendors'} on your shortlist`;
+  const lead = shared
+    ? 'Your own shortlist hasn’t changed.'
+    : n === 1
+      ? 'Add at least one more to compare them side by side.'
+      : n > 4
+        ? 'Scroll sideways to see them all. Remove a vendor with its bookmark.'
+        : 'Remove a vendor with its bookmark.';
   els.compare.innerHTML = `
-    <div class="compare-inner saved-view">
-      ${modeTabs()}
-      <header class="saved-head">
-        <h2>${esc(heading)}</h2>
-        <p>${esc(note)}</p>
-        <p class="saved-acts">
-          <button type="button" class="btn btn-ink" data-act="export">Export Brief (PDF / Print)</button>
-          <span class="saved-meta">Across ${plural(fns, 'function')}, saved in this browser.</span>
-          <button type="button" class="quiet-link" data-act="clear">Clear the shortlist</button>
-        </p>
-      </header>
-      ${gridHtml(vs.map((v) => columnHtml(v)).join(''), n, `${n} shortlisted vendors compared`)}
-      ${adviceHtml('shortlist')}
-    </div>`;
+    <h2>${esc(heading)}</h2>
+    <p class="lead">${esc(lead)}</p>
+    <p class="acts">
+      ${shared ? '<button type="button" class="btn btn-main" data-act="adopt">Add these to my shortlist</button>' : ''}
+      <button type="button" class="btn ${shared ? 'btn-line' : 'btn-main'}" data-act="share"><span class="copy-icon">${ICON.link}</span><span class="copy-word">Share this shortlist</span></button>
+      <button type="button" class="btn btn-line" data-act="export">Export buying brief (PDF)</button>
+      ${shared ? '<button type="button" class="link" data-act="own-list">See my own shortlist</button>' : '<button type="button" class="link" data-act="clear">Clear shortlist</button>'}
+      <span class="sr" id="share-status" role="status"></span>
+    </p>
+    ${cautionHtml(vs)}
+    ${gridHtml(vs, () => ({ bookmark: true }))}
+    ${n > 1 ? reviewHtml() : ''}`;
 }
 
-// ---- About -----------------------------------------------------------------------------
+// ---- How I selected these vendors ----------------------------------------------------------------
 
 function renderAbout() {
-  const m = atlas.meta;
   $('about-inner').innerHTML = `
-    <header class="about-head">
-      <button type="button" class="ctl ctl-close" data-act="about-close" aria-label="Close">${ICON.close}</button>
-      <h2 id="about-title">How vendors are verified</h2>
-      <p class="about-edition">${esc([m.edition, m.updated ? `updated ${m.updated}` : ''].filter(Boolean).join(', '))}</p>
-    </header>
-    ${m.subtitle ? `<p class="about-sub">${esc(m.subtitle)}</p>` : ''}
-    ${m.method ? `<p>${esc(m.method)}</p>` : ''}
-    <p class="about-count">${atlas.vendors.length} vendors, ${atlas.proofCount} sourced customer proof points, ${atlas.functions.length} functions.${atlas.skipped.length ? ` ${plural(atlas.skipped.length, 'row')} in the data had no sourced proof point and ${atlas.skipped.length === 1 ? 'is' : 'are'} left off the map: ${esc(atlas.skipped.join(', '))}.` : ''}</p>
+    <header class="panel-head"><h2 id="about-title">How I selected these vendors</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
+    <p>I include vendors with publicly documented customer outcomes. Most results are published by the vendors themselves. Use them to decide what to investigate in your own pilot.</p>
+    <p>This edition has ${atlas.vendors.length} vendors and ${atlas.proofCount} customer examples. It was last updated in ${esc(atlas.meta.updated)}.</p>
+    <h3>What the sources can and can’t tell you</h3>
+    <p>A link shows that someone published the claim. It doesn’t show that anyone checked it independently. Ratings, prices and timelines change often, so confirm them with the vendor.</p>
+    <h3>How matches are ordered</h3>
+    <p>You only see vendors that meet every answer you give. They appear with the highest public rating first. If two are close, the one with more reviews comes first. The software you already use doesn’t change the order.</p>
     <h3>How to read the map</h3>
-    <p>Each island is a business function and each sector of an island is a sub-category. Vendors sit higher up the island the more work they take to adopt.</p>
+    <p>Each island is a department and each part of an island is a type of problem. The higher a vendor sits, the more work it usually takes to adopt.</p>
     <ul class="about-lifts">
-      ${atlas.lifts.map((l) => `<li><span class="swatch band-${Math.min(l.index, 4)}"></span><span><strong>${esc(l.terrain)}: ${esc(l.name)}.</strong> ${esc(l.gloss)}${l.typical ? ` Live in ${esc(l.typical)} across this atlas.` : ''}</span></li>`).join('')}
+      ${atlas.lifts.map((l) => `<li><span class="swatch band-${Math.min(l.index, 4)}"></span><span><strong>${esc(l.name)}.</strong> ${esc(l.gloss)}</span></li>`).join('')}
     </ul>
-    ${
-      atlas.guardrails.length
-        ? `<h3>Pricing guardrails</h3>
-           <p>${numberWord(atlas.guardrails.length)} commercial models turn up across these vendors, each with its own trap. <button type="button" class="quiet-link" data-act="about-pricing">Read the pricing guardrails briefing</button></p>`
-        : ''
-    }`;
+    <h3>See something out of date?</h3>
+    <p><a href="mailto:liat@lbzadvisory.com?subject=Executive%20AI%20Vendor%20Atlas">Tell me about it</a> and I’ll review it.</p>`;
 }
 
-// ---- Pricing guardrails briefing --------------------------------------------------------------
+// ---- Contracts -------------------------------------------------------------------------------------
 
 function renderPricing() {
-  const gs = atlas.guardrails;
-  const m = atlas.meta;
-  $('pricing-open').hidden = !gs.length;
   $('pricing-inner').innerHTML = `
-    <header class="brief-head">
-      <button type="button" class="ctl ctl-close" data-act="pricing-close" aria-label="Close">${ICON.close}</button>
-      <p class="brief-edition">${esc(m.edition)}</p>
-      <h2 id="pricing-title">Pricing guardrails</h2>
-      <p class="brief-deck">${numberWord(gs.length)} commercial ${gs.length === 1 ? 'model' : 'models'} you will be quoted across this atlas: why each one appeals, and the check to settle before you sign.</p>
-    </header>
-    <ol class="brief-list">
-      ${gs
+    <header class="panel-head"><h2 id="pricing-title">What could this AI contract cost you?</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
+    <p>The price per unit is easy to compare. The definition of a unit is where the money goes.</p>
+    ${calculatorHtml()}
+    <h3>What to settle before you sign</h3>
+    <ol class="guard-list">
+      ${atlas.guardrails
         .map(
-          (g, i) => `
-        <li class="brief-item">
-          <span class="brief-n" aria-hidden="true">${i + 1}</span>
-          <h3>${esc(g.model)}</h3>
-          <dl>
-            <div class="brief-benefit"><dt>Primary benefit</dt><dd>${esc(g.benefit)}</dd></div>
-            <div class="brief-check"><dt>Advisor check</dt><dd>${esc(g.check)}</dd></div>
-          </dl>
-          ${
-            g.members.length
-              ? `<p class="brief-who-label">Representative vendors</p>
-                 <ul class="brief-who">
-                   ${g.members
-                     .map((x) =>
-                       x.vendor
-                         ? `<li><button type="button" class="who-chip" data-act="pricing-vendor" data-id="${esc(x.vendor.id)}">${markHtml(x.vendor)}<span>${esc(x.name)}</span></button></li>`
-                         : `<li><span class="who-chip is-plain">${esc(x.name)}</span></li>`,
-                     )
-                     .join('')}
-                 </ul>`
-              : ''
-          }
+          (g) => `
+        <li class="guard">
+          <h4>${esc(g.model)}</h4>
+          <p class="guard-benefit"><strong>Why it appeals:</strong> <span>${esc(g.benefit)}</span></p>
+          <p class="guard-check"><strong>What to check:</strong> <span>${esc(g.check)}</span></p>
+          <ul class="who">
+            ${g.members.map((x) => `<li>${x.vendor ? `<button type="button" class="pill" data-act="pricing-vendor" data-id="${esc(x.vendor.id)}">${markHtml(x.vendor)}<span>${esc(x.name)}</span></button>` : `<span class="pill">${esc(x.name)}</span>`}</li>`).join('')}
+          </ul>
         </li>`,
         )
         .join('')}
     </ol>
-    <p class="brief-foot">Each vendor’s own pricing model is on its dossier. Quotes move every quarter, so treat these as questions to put in writing, not as price lists.</p>
-    ${adviceHtml('pricing_guardrails')}`;
+    <aside class="card advice">
+      <h3>Already have a quote?</h3>
+      <p>Bring me the proposal. I’ll help you find what’s missing from the price.</p>
+      <p class="acts">${ctaLink('contracts', 'Discuss a vendor decision')}</p>
+    </aside>`;
+  wireCalculator($('pricing-inner'), () => track('calculator_used'));
 }
 
-function openPricing() {
-  if (els.pricing.open || !atlas.guardrails.length) return;
-  closeMenu();
-  if (els.about.open) els.about.close();
+function openPricing(via) {
+  if (els.pricing.open) return;
   els.pricing.showModal();
   els.pricing.scrollTop = 0;
-  setHash('pricing');
+  syncHash();
+  track('pricing_opened', { via });
 }
 
-// ---- Events ------------------------------------------------------------------------------
+// ---- Events --------------------------------------------------------------------------------------------
 
 function wire() {
-  for (const t of document.querySelectorAll('.view-tab'))
-    t.addEventListener('click', () => {
-      if (t.dataset.view === 'finder' && state.view === 'finder') return setMode('matches');
-      if (state.view !== t.dataset.view) setView(t.dataset.view, { mode: 'matches' });
-    });
+  $('tab-atlas').addEventListener('click', () => setView('atlas'));
+  $('tab-finder').addEventListener('click', () => setView('finder', { mode: 'matches' }));
+  $('hero-find').addEventListener('click', () => {
+    setView('finder', { mode: 'matches' });
+    scrollToTool();
+  });
+  $('hero-map').addEventListener('click', () => {
+    setView('atlas');
+    scrollToTool();
+  });
+  els.savedOpen.addEventListener('click', () => {
+    state.shared = null;
+    setView('finder', { mode: 'saved' });
+    scrollToTool();
+  });
+  els.filters.addEventListener('submit', (e) => e.preventDefault());
+  els.filters.addEventListener('change', (e) => {
+    const slot = e.target.dataset.slot;
+    if (slot) setQuery({ [slot]: e.target.value });
+  });
+  els.reset.addEventListener('click', () => {
+    setQuery(emptyQuery());
+    $('f-fn').focus({ preventScroll: true });
+  });
+  els.cta.addEventListener('click', () => {
+    setView('finder', { mode: 'matches' });
+    scrollToTool();
+  });
 
-  els.sentence.addEventListener('click', (e) => {
-    const b = e.target.closest('.blank');
-    if (!b) return;
-    if (menuSlot === b.dataset.slot) closeMenu();
-    else {
-      closeMenu();
-      openMenu(b);
-    }
-  });
-  els.sentence.addEventListener('keydown', (e) => {
-    const b = e.target.closest('.blank');
-    if (b && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
-      e.preventDefault();
-      b.click();
-    }
-  });
-  els.menu.addEventListener('click', (e) => {
-    const o = e.target.closest('.menu-option');
-    if (!o) return;
-    const opt = els.menu.options_[Number(o.dataset.i)];
-    const slot = menuSlot;
-    closeMenu();
-    setQuery(opt.patch);
-    els.sentence.querySelector(`[data-slot="${slot}"]`)?.focus();
-  });
-  els.menu.addEventListener('keydown', (e) => {
-    const opts = [...els.menu.querySelectorAll('.menu-option')];
-    const i = opts.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      opts[(i + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length]?.focus();
-    } else if (e.key === 'Home' || e.key === 'End') {
-      e.preventDefault();
-      opts[e.key === 'Home' ? 0 : opts.length - 1]?.focus();
-    } else if (e.key === 'Tab') closeMenu();
-  });
-  document.addEventListener('pointerdown', (e) => {
-    if (!els.menu.hidden && !e.target.closest('.menu') && !e.target.closest('.blank')) closeMenu();
-  });
-  addEventListener('resize', () => closeMenu());
-
-  els.cta.addEventListener('click', () => setView(els.cta.dataset.kind === 'map' ? 'atlas' : 'finder', { mode: 'matches' }));
-  els.savedOpen.addEventListener('click', () => setMode('saved'));
-  // Every bookmark on the page, wherever it was drawn.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act="save"]');
     if (b) toggleSaved(b.dataset.id);
     const cta = e.target.closest('[data-cta]');
-    if (cta) track('advisory_cta_clicked', { placement: cta.dataset.cta });
+    if (cta) track('advisory_cta_clicked', { placement: cta.dataset.cta, with_shortlist: cta.href.includes('lab_scenario') });
   });
+  document.querySelector('.next [data-cta]').href = contactUrl('page');
   wirePrint();
-  els.reset.addEventListener('click', () => {
-    const hadFn = Boolean(state.q.fn);
-    Object.assign(state.q, emptyQuery());
-    const run = () => applyQuery({ fly: true, fnChanged: hadFn });
-    if (state.view === 'finder') withTransition(run);
-    else run();
-  });
-
-  els.key.addEventListener('click', (e) => {
-    const chip = e.target.closest('.lift-chip');
-    if (chip) setQuery({ lift: state.q.lift === chip.dataset.lift ? '' : chip.dataset.lift });
-  });
 
   $('zoom-in').addEventListener('click', () => map.step(1));
   $('zoom-out').addEventListener('click', () => map.step(-1));
-  $('zoom-home').addEventListener('click', () => closeFunction());
+  $('zoom-home').addEventListener('click', () => (state.q.fn ? setQuery({ fn: '', sub: '' }) : closeFunction()));
 
   els.index.addEventListener('click', (e) => {
     const row = e.target.closest('.index-row');
     if (row) return openVendor(row.dataset.id);
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'overview') closeFunction();
-    if (act === 'compare-fn') {
-      Object.assign(state.q, { fn: state.focusFn, sub: state.q.fn === state.focusFn ? state.q.sub : '' });
-      applyQuery({ fly: false });
-      setView('finder', { mode: 'matches' });
-    }
+    if (e.target.closest('[data-act="overview"]')) $('zoom-home').click();
   });
   els.index.addEventListener('pointerover', (e) => {
     if (!canHover.matches) return;
-    const row = e.target.closest('.index-row');
-    const sub = e.target.closest('.index-sub');
-    map.setHotSector(state.focusFn, sub ? sub.dataset.sub : null);
-    if (row) showPreview(row.dataset.id);
-    else hidePreview();
+    map.setHotSector(state.focusFn, e.target.closest('.index-sub')?.dataset.sub || null);
+    map.setHot(e.target.closest('.index-row')?.dataset.id || null);
   });
   els.index.addEventListener('pointerleave', () => {
     map.setHotSector(null, null);
-    hidePreview();
+    map.setHot(null);
   });
 
   els.dossier.addEventListener('click', (e) => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
+    const b = e.target.closest('[data-act]');
     const v = atlas.byId.get(state.vendorId);
-    if (!act || !v) return;
+    if (!b || !v) return;
+    const act = b.dataset.act;
     if (act === 'close') closeVendor();
     if (act === 'prev') stepVendor(-1);
     if (act === 'next') stepVendor(1);
-    if (act === 'fn') {
-      closeDossierOnly();
-      openFunction(v.fn);
-    }
-    if (act === 'locate') {
-      const id = v.id;
-      closeDossierOnly();
-      setView('atlas', { instant: true });
-      openVendor(id);
-    }
+    if (act === 'locate') showOnMap(v.id);
+    if (act === 'pricing') openPricing('profile');
+    if (act === 'copy') copyLink(b, pageUrl(v.id), els.dossier.querySelector('.copy-status'));
     if (act === 'similar') {
-      closeDossierOnly();
-      Object.assign(state.q, { fn: v.fn, sub: v.sub, lift: '', size: '' });
-      applyQuery({ fly: false });
-      if (state.view !== 'finder') setView('finder', { mode: 'matches' });
-      else setMode('matches');
+      closeVendor({ refocus: false });
+      Object.assign(state.q, emptyQuery(), { fn: v.fn, sub: v.sub, own: state.q.own });
+      setView('finder', { mode: 'matches' });
+      scrollToTool();
     }
-    if (act === 'pricing') openPricing();
-    if (act === 'copy') copyLink(e.target.closest('.copy'));
   });
   els.scrim.addEventListener('click', () => closeVendor());
 
-  els.compare.addEventListener('click', (e) => {
-    const fnCard = e.target.closest('.fn-card');
-    if (fnCard) return setQuery({ fn: fnCard.dataset.fn, sub: '' });
+  els.compare.addEventListener('change', (e) => {
+    if (e.target.id !== 'share-names') return;
+    const ids = state.shared || saved.ids();
+    els.compare.querySelector('[data-cta="shortlist"]').href = contactUrl('shortlist', e.target.checked ? ids.map((id) => atlas.byId.get(id).name) : []);
+  });
+  els.compare.addEventListener('click', async (e) => {
+    const pick = e.target.closest('.pick');
+    if (pick) {
+      setQuery(pick.dataset.fn ? { fn: pick.dataset.fn, sub: '' } : { sub: pick.dataset.sub });
+      return nextStep();
+    }
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    if (b.dataset.act === 'mode') setMode(b.dataset.mode);
-    if (b.dataset.act === 'go-map') setView('atlas');
-    if (b.dataset.act === 'export') exportBrief();
-    if (b.dataset.act === 'clear') {
+    const act = b.dataset.act;
+    if (act === 'dossier') openVendor(b.dataset.id);
+    if (act === 'restart') setQuery({ fn: '', sub: '' });
+    if (act === 'back-fn') setQuery({ sub: '' });
+    if (act === 'relax') setQuery({ [b.dataset.key]: '' });
+    if (act === 'find') setView('finder', { mode: 'matches' });
+    if (['restart', 'back-fn', 'relax', 'find'].includes(act)) nextStep();
+    if (act === 'export') exportBrief();
+    if (act === 'share') {
+      const ids = state.shared || saved.ids();
+      if (await copyLink(b, pageUrl(`shortlist=${ids.join(',')}`), $('share-status'))) track('shortlist_shared', { count: ids.length });
+    }
+    if (act === 'clear') {
       lastCleared = saved.ids();
       saved.replace([]);
+      nextStep();
     }
-    if (b.dataset.act === 'undo-clear' && lastCleared) {
+    if (act === 'undo-clear') {
       const back = lastCleared;
       lastCleared = null;
       saved.replace(back);
+      nextStep();
     }
-    if (b.dataset.act === 'dossier') openVendor(b.dataset.id);
-    if (b.dataset.act === 'locate') {
-      setView('atlas', { instant: true });
-      openVendor(b.dataset.id);
+    if (act === 'adopt') {
+      const ids = [...saved.ids(), ...state.shared];
+      state.shared = null;
+      saved.replace(ids);
+      syncHash();
+      nextStep();
+    }
+    if (act === 'own-list') {
+      state.shared = null;
+      renderCompare();
+      syncHash();
+      nextStep();
     }
   });
   // Left and right arrows page through the comparison when it scrolls sideways.
@@ -1268,59 +1021,52 @@ function wire() {
     grid.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * grid.clientWidth * 0.86, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   });
 
+  for (const d of [els.about, els.pricing])
+    d.addEventListener('click', (e) => {
+      if (e.target === d || e.target.closest('[data-act="panel-close"]')) d.close();
+    });
   $('about-open').addEventListener('click', () => els.about.showModal());
-  els.about.addEventListener('click', (e) => {
-    if (e.target.closest('[data-act="about-pricing"]')) return openPricing();
-    if (e.target === els.about || e.target.closest('[data-act="about-close"]')) els.about.close();
-  });
-
-  $('pricing-open').addEventListener('click', openPricing);
+  $('pricing-open').addEventListener('click', () => openPricing('tool'));
+  $('pricing-card').addEventListener('click', () => openPricing('page'));
   els.pricing.addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-act="pricing-vendor"]');
-    if (chip) {
-      els.pricing.close();
-      return openVendor(chip.dataset.id);
+    const pill = e.target.closest('[data-act="pricing-vendor"]');
+    if (!pill) return;
+    els.pricing.close();
+    openVendor(pill.dataset.id);
+  });
+  els.pricing.addEventListener('close', syncHash);
+
+  addEventListener('keydown', (e) => {
+    if (els.about.open || els.pricing.open) return;
+    if (e.key === 'Escape') {
+      if (state.vendorId) return closeVendor();
+      if (state.focusFn && state.view === 'atlas') $('zoom-home').click();
     }
-    if (e.target === els.pricing || e.target.closest('[data-act="pricing-close"]')) els.pricing.close();
-  });
-  els.pricing.addEventListener('close', () => setHash(currentHash()));
-
-  addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || els.about.open || els.pricing.open) return;
-    if (!els.menu.hidden) return closeMenu(true);
-    if (state.vendorId) return closeVendor();
-    if (state.focusFn && state.view === 'atlas') return closeFunction();
-  });
-
-  // Left and right arrows turn the pages of an open dossier.
-  addEventListener('keydown', (e) => {
+    // Left and right arrows turn the pages of an open profile.
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (!state.vendorId || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (els.about.open || els.pricing.open || !els.menu.hidden) return;
     e.preventDefault();
     stepVendor(e.key === 'ArrowRight' ? 1 : -1);
   });
 
   addEventListener('hashchange', () => {
-    const h = location.hash.slice(1);
-    if (atlas.byId.has(h)) {
-      if (h !== state.vendorId) openVendor(h);
-    } else if (h === 'finder') {
-      setMode('matches');
-    } else if (h === 'shortlist') {
-      setMode('saved');
-    } else if (h === 'pricing') {
-      openPricing();
-    } else if (!h) {
-      if (state.vendorId) closeVendor();
-      if (state.view !== 'atlas') setView('atlas');
-    }
+    const r = readHash();
+    if (r?.vendor) return r.vendor !== state.vendorId && openVendor(r.vendor, { via: 'link' });
+    if (r?.pricing) return openPricing('link');
+    closeVendor();
+    applyRoute(r || { view: 'atlas' });
+    setView(state.view);
   });
 
-  new ResizeObserver(() => {
-    syncScrim();
-    if (state.view === 'atlas') syncMap({ instant: true });
-  }).observe(stage);
+  new ResizeObserver(() => state.view === 'atlas' && syncMap({ instant: true })).observe(stage);
+}
+
+// After a step in the finder, take the reader to its new heading.
+function nextStep() {
+  const h = els.compare.querySelector('h2');
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+  if (h.getBoundingClientRect().top < 0 || h.getBoundingClientRect().top > innerHeight * 0.6) h.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
 }
 
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

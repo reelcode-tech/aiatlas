@@ -20,7 +20,8 @@ const PARTS = [
   ['app', 'd1440', 'every dossier, mark and source link at 1440px'], ['app', 'd1024', 'the same at 1024px'], ['app', 'd390', 'the same at 390px'],
   ['app', 'links', 'deep links and all finder combinations'], ['app', 'short', 'shortlist saving and comparison'], ['app', 'price', 'pricing guardrails panel'], ['app', 'mono', 'monogram when a mark is missing'],
   ['map', 'map', 'label and pin collisions on every island'],
-  ['launch', 'links', 'Copy Link, byline, mailto and advisory links'], ['launch', 'step', 'arrow-key stepping and focus'], ['launch', 'print', 'printed shortlist brief'], ['launch', 'axe', 'accessibility scan and keyboard focus'], ['launch', 'analytics', 'PostHog off by default, four events when on'], ['launch', 'seo', 'search and social tags, favicon, JSON-LD'],
+  ['launch', 'links', 'Copy Link, byline, mailto and advisory links'], ['launch', 'step', 'arrow-key stepping and focus'], ['launch', 'print', 'printed buying brief'], ['launch', 'axe', 'accessibility scan and keyboard focus'], ['launch', 'analytics', 'PostHog off by default, events when on, never a vendor name'], ['launch', 'seo', 'search and social tags, favicon, JSON-LD'],
+  ['design', 'd1280', 'design system on every screen at 1280'], ['design', 'd390', 'design system on every screen at 390'], ['design', 'd1024', 'design system on every screen at 1024'],
   ['app', 'hover', 'hover previews and frame rate (runs alone)'],
 ];
 const only = (val('--only') || '').split(',').filter(Boolean); const todo = PARTS.filter(([s, p]) => !only.length || only.includes(p) || only.includes(`${s}:${p}`));

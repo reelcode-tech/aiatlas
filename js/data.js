@@ -87,7 +87,11 @@ function describeWeeks(lo, hi) {
   return lo <= 0 ? `${fmt(hi)} or less` : `${fmt(lo)} to ${fmt(hi)}`;
 }
 
-export async function loadAtlas(url = 'vendors.json') {
+export async function loadAtlas(url = 'vendors.json', guideUrl = 'guidance.json') {
+  // The wording layer is optional: without it the atlas shows category names.
+  const guide = fetch(guideUrl, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}));
   let res;
   try {
     res = await fetch(url, { cache: 'no-cache' });
@@ -101,10 +105,11 @@ export async function loadAtlas(url = 'vendors.json') {
   } catch {
     throw new Error(`${url} is not valid JSON. Run it through a JSON validator and reload.`);
   }
-  return derive(raw);
+  return derive(raw, await guide);
 }
 
-export function derive(raw) {
+export function derive(raw, guide = {}) {
+  const label = (fn) => guide.department_labels?.[fn] || fn;
   // Accept either { metadata, pricing_guardrails, vendors } or a bare array.
   const meta = (!Array.isArray(raw) && raw.metadata) || {};
   const rows = Array.isArray(raw) ? raw : asList(raw.vendors);
@@ -138,7 +143,7 @@ export function derive(raw) {
       name: text(r.name),
       url: safeUrl(text(r.website_url)),
       domain: domainOf(text(r.website_url)) || text(r.logo_domain),
-      fn: text(r.primary_function),
+      fn: label(text(r.primary_function)),
       sub: text(r.sub_category) || 'General',
       type: text(r.vendor_type),
       maturity: text(r.stage_or_maturity),
@@ -149,7 +154,13 @@ export function derive(raw) {
       weeks: weeksRange(text(r.time_to_value)),
       ratingText: text(r.public_rating),
       rating: parseRating(text(r.public_rating)),
+      ratingUrl: safeUrl(text(r.rating_source_url)),
       pricing: text(r.pricing_model),
+      pricingCheck: r.pricing_under_review === true,
+      ownership: text(r.ownership_note),
+      ownershipUrl: safeUrl(text(r.ownership_source_url)),
+      pricingUrl: safeUrl(text(r.pricing_source_url)),
+      reviewed: formatMonth(text(r.last_reviewed) || text(meta.last_updated)),
       proofs,
       watchout: text(r.advisor_watchout),
       // Optional mark at assets/marks/<id>.png; the monogram stands in without one.
@@ -164,15 +175,21 @@ export function derive(raw) {
   const types = orderBy(vendors.map((v) => v.type), ['AI-Native Specialist', 'Incumbent Giant']);
 
   // Function and sub-category order comes from metadata when it is there.
-  const fnNames = orderBy(vendors.map((v) => v.fn), asList(meta.functions).map((f) => text(f.name)));
+  const fnNames = orderBy(vendors.map((v) => v.fn), asList(meta.functions).map((f) => label(text(f.name))));
   const functions = fnNames.map((name) => {
     const mine = vendors.filter((v) => v.fn === name);
-    const declared = asList(asList(meta.functions).find((f) => text(f.name) === name)?.sub_categories).map(text);
+    const declared = asList(asList(meta.functions).find((f) => label(text(f.name)) === name)?.sub_categories).map(text);
     const subs = orderBy(mine.map((v) => v.sub), declared).map((sub) => ({
       name: sub,
+      slug: slug(sub),
+      goal: text(guide.problems?.[sub]?.goal) || sub,
+      notes: guide.problems?.[sub]?.notes || null,
       vendors: mine.filter((v) => v.sub === sub),
     }));
-    return { name, vendors: mine, subs };
+    // The island's shape is drawn from the name in the data, so a friendlier
+    // label does not redraw the map.
+    const key = Object.entries(guide.department_labels || {}).find(([, shown]) => shown === name)?.[0] || name;
+    return { name, key, vendors: mine, subs };
   });
 
   for (const v of vendors) {
@@ -209,6 +226,11 @@ export function derive(raw) {
       method: text(meta.methodology_note),
     },
     vendors,
+    showDrafts: guide.show_drafts === true,
+    subs: functions.flatMap((f) => f.subs.map((x) => ({ ...x, fn: f.name }))),
+    software: asList(guide.software)
+      .map((x) => ({ name: text(x.name), vendor: vendors.find((v) => v.id === x.vendor) }))
+      .filter((x) => x.name && x.vendor),
     byId: new Map(vendors.map((v) => [v.id, v])),
     functions,
     lifts: liftInfo,
@@ -249,12 +271,19 @@ function formatMonth(v) {
   return `${names[Number(m[2]) - 1] || ''} ${m[1]}`.trim();
 }
 
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 // ---- Finder -----------------------------------------------------------
 
-export const emptyQuery = () => ({ fn: '', sub: '', lift: '', size: '' });
+export const emptyQuery = () => ({ fn: '', sub: '', lift: '', size: '', own: '' });
 export const hasQuery = (q) => Boolean(q.fn || q.sub || q.lift || q.size);
 
-// Strict test used to narrow the map.
+// The one test for a match, on the map and in the finder. The software a
+// company already owns is a prompt to check first, so it never filters.
 export function matches(v, q) {
   return (
     (!q.fn || v.fn === q.fn) &&
@@ -264,39 +293,52 @@ export function matches(v, q) {
   );
 }
 
-// Ranked shortlist for the side-by-side view: strict matches first, then the
-// nearest options, each carrying an honest note on where it departs from the ask.
-export function shortlist(atlas, q, max = 5, min = 3) {
-  const wantLift = q.lift ? atlas.lifts.findIndex((l) => l.name === q.lift) : -1;
-  const pool = atlas.vendors.filter((v) => !q.fn || v.fn === q.fn);
-  const scored = pool.map((v) => {
-    const notes = [];
-    let score = 0;
-    if (q.sub) {
-      if (v.sub === q.sub) score += 100;
-      else notes.push(`A neighbouring category: ${v.sub}`);
-    }
-    if (wantLift >= 0) {
-      const d = v.liftIndex - wantLift;
-      if (d === 0) score += 40;
-      else if (d < 0) {
-        score += 26;
-        notes.push(`Lighter lift than you asked for (${v.lift})`);
-      } else {
-        score += Math.max(0, 14 - 10 * (d - 1));
-        notes.push(`Heavier lift than you asked for (${v.lift})`);
-      }
-    }
-    if (q.size) {
-      if (v.sizes.includes(q.size)) score += 30;
-      else notes.push(`Built for ${v.sizes.join(' and ')}, not ${q.size}`);
-    }
-    // Public rating leads; review volume only breaks near-ties.
-    score += (v.rating.score || 4) * 6 + Math.min(3, Math.log10(v.rating.reviews + 1));
-    return { vendor: v, score, notes, strict: matches(v, q) };
-  });
-  scored.sort((a, b) => Number(b.strict) - Number(a.strict) || b.score - a.score || a.vendor.name.localeCompare(b.vendor.name));
-  const strictCount = scored.filter((s) => s.strict).length;
-  const take = Math.min(scored.length, Math.max(min, Math.min(max, strictCount)));
-  return { items: scored.slice(0, take), strictCount, total: scored.length };
+// Ranked matches for the side-by-side view. Only vendors that meet every
+// answer are returned, however few: a card platform is not an alternative to
+// planning software. Public rating leads; review volume breaks near-ties.
+export function shortlist(atlas, q, max = 4) {
+  const score = (v) => (v.rating.score || 4) * 6 + Math.min(3, Math.log10(v.rating.reviews + 1));
+  const all = atlas.vendors.filter((v) => matches(v, q)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  return { items: all.slice(0, max), total: all.length, relax: relaxations(atlas, q, all.length) };
+}
+
+// Which single answer, if dropped, would bring in more vendors that solve the
+// same problem. The problem itself is never relaxed.
+function relaxations(atlas, q, now) {
+  return ['lift', 'size']
+    .filter((k) => q[k])
+    .map((k) => ({ key: k, count: atlas.vendors.filter((v) => matches(v, { ...q, [k]: '' })).length }))
+    .filter((r) => r.count > now);
+}
+
+// ---- Reading results side by side ---------------------------------------
+
+// Containment and resolution look alike and measure different things. Only the
+// first result counts, because that is the one shown side by side.
+export function mixedMeasures(vendors) {
+  const said = vendors.map((v) => v.proofs[0].outcome.toLowerCase());
+  const contained = said.some((t) => /contain(ment|ed)|deflect/.test(t) && !/resol(ution|ved)/.test(t));
+  const resolved = said.some((t) => /resol(ution|ved)/.test(t));
+  return contained && resolved;
+}
+
+// Questions for the vendor, each drawn from a fact on its profile.
+export function questionsFor(v) {
+  const who = v.proofs[0].customer.replace(/\s*\(.*\)$/, '');
+  const effort = [
+    'Which controls, such as single sign-on and audit logs, are only in higher tiers?',
+    'Which of our systems need connecting, and who on our side does that work?',
+    'What will implementation services cost, and how much of our team’s time will you need before launch?',
+  ][Math.min(v.liftIndex, 2)];
+  const model = v.guardrails[0]?.model || '';
+  const price = /outcome|resolution/i.test(model)
+    ? 'What exactly counts as a billable resolution, and will you cap overage charges?'
+    : /credit|consumption/i.test(model)
+      ? 'Can we set a hard monthly spending cap, and what stops when we reach it?'
+      : /seat|platform/i.test(model)
+        ? 'Which features in the demo are paid add-ons, and what does Year 2 cost with them?'
+        : /freemium|tier/i.test(model)
+          ? 'Which paid tier has the controls we need, and what triggers the next one?'
+          : 'What would we pay in Year 2 if our volume doubled?';
+  return [`How was ${who}’s result measured, against what baseline and over how long?`, effort, price];
 }

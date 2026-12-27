@@ -18,7 +18,7 @@ async function open(w, h, hash = '', touch = false) {
 // 1. Proof-first integrity: every vendor, every proof point, exact source URL, in dossier + hover + compare.
 for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, true]]) {
   if (!run('d' + w)) continue;
-  const p = await open(w, h, '', touch);
+  const p = await open(w, h, '#map', touch);
   let n = 0, links = 0;
   for (const v of data.vendors) {
     await p.evaluate((id) => { location.hash = id; }, v.id);
@@ -27,7 +27,7 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
       proofs: [...document.querySelectorAll('.dossier .proof')].map((a) => ({ customer: a.querySelector('.proof-customer').textContent, outcome: a.querySelector('.proof-outcome').textContent, href: a.querySelector('a').getAttribute('href'), target: a.querySelector('a').target, rel: a.querySelector('a').rel, linkText: a.querySelector('a').textContent.trim() })),
       heads: [...document.querySelectorAll('.dossier .d-sec > h3')].map((x) => x.textContent),
       problem: document.querySelector('.dossier .problem').textContent, watch: document.querySelector('.dossier .d-watch p').textContent,
-      lift: document.querySelector('.dossier .lift-name').textContent, site: document.querySelector('.dossier-meta a')?.getAttribute('href'),
+      lift: document.querySelector('.dossier .lift-name').textContent, site: document.querySelector('.dossier-head .problem + .note a')?.getAttribute('href'), rate: [...document.querySelectorAll('.dossier .source a')].map((x) => x.getAttribute('href')), text: document.querySelector('.dossier').innerText,
       overflowX: document.querySelector('.dossier-scroll').scrollWidth - document.querySelector('.dossier-scroll').clientWidth,
       mark: (() => { const m = document.querySelector('.dossier-title .mark'); const i = m?.querySelector('img'); const r = m?.getBoundingClientRect(); return { src: i?.getAttribute('src'), ok: !!i && i.complete && i.naturalWidth > 0, missing: m?.classList.contains('is-missing'), w: r?.width, h: r?.height }; })(),
       save: document.querySelectorAll('.dossier .save[data-act="save"]').length,
@@ -43,7 +43,9 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
       ok(pp.measurable_outcome.replace(/^[^:]{0,40}:\s*/, '').slice(1, 40) === g.outcome.slice(1, 40), `${v.id}: outcome text mismatch: ${g.outcome.slice(0, 50)}`);
       links++;
     });
-    ok(got.heads.join('|') === 'Verified customer proof|Problem solved|No-dev-team lift|Public rating and maturity|Advisor’s watch-out|Pricing', `${v.id}: section order ${got.heads.join('|')}`);
+    ok(got.heads.join('|') === 'Reported customer results|What to watch for|Implementation effort|Pricing|Questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
+    ok(got.rate.join('|') === [v.pricing_source_url, v.rating_source_url].map((u) => new URL(u).href).join('|') && /Profile last reviewed December 2026/.test(got.text), `${v.id}: rating and pricing links ${got.rate}`);
+    ok(/Ownership change/.test(got.text) === Boolean(v.ownership_note) && /being rechecked/.test(got.text) === Boolean(v.pricing_under_review) && !/Draft for Liat/.test(got.text), `${v.id}: notes on ownership, price and drafts`);
     ok(got.problem === v.one_line_problem_solved && got.watch === v.advisor_watchout && got.lift === v.no_dev_team_lift, `${v.id}: field mismatch`);
     ok(got.site === new URL(v.website_url).href, `${v.id}: website ${got.site}`);
     ok(got.overflowX <= 1, `${v.id}: dossier overflows sideways by ${got.overflowX}`);
@@ -64,6 +66,7 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
 
 if (run('hover')) {
   const p = await open(1440, 900);
+  await p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.stage').getBoundingClientRect().top - 40));
   let n = 0;
   for (const v of data.vendors) {
     const dot = p.locator(`.place[data-id="${v.id}"] .place-dot`);
@@ -88,12 +91,14 @@ if (run('hover')) {
   await p.keyboard.press('Escape'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => document.getElementById('app').dataset.focus === 'overview'), 'esc returns to overview');
   // 4. wheel zoom in/out, drag; frame pacing during a flight
-  await p.mouse.move(700, 500);
-  for (let i = 0; i < 12; i++) { await p.mouse.wheel(0, -120); await p.waitForTimeout(30); }
+  // a plain wheel scrolls the page; with Ctrl it zooms the map
+  await p.mouse.move(700, 400); const y0 = await p.evaluate(() => [scrollY, document.getElementById('map').dataset.lod]); await p.mouse.wheel(0, -60); await p.waitForTimeout(400); const y1 = await p.evaluate(() => [scrollY, document.getElementById('map').dataset.lod]);
+  ok(y1[0] < y0[0] && y1[1] === y0[1], `plain wheel scrolls the page ${y0} ${y1}`);
+  await p.keyboard.down('Control'); for (let i = 0; i < 12; i++) { await p.mouse.wheel(0, -120); await p.waitForTimeout(30); } await p.keyboard.up('Control');
   await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.getElementById('map').dataset.lod === '2'), 'wheel zoom reaches detail labels');
-  await p.mouse.down(); await p.mouse.move(600, 430, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
-  for (let i = 0; i < 16; i++) { await p.mouse.wheel(0, 120); await p.waitForTimeout(30); }
+  ok(await p.evaluate(() => document.getElementById('map').dataset.lod === '2'), 'ctrl and wheel zoom to detail labels');
+  await p.mouse.down(); await p.mouse.move(600, 330, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
+  await p.keyboard.down('Control'); for (let i = 0; i < 16; i++) { await p.mouse.wheel(0, 120); await p.waitForTimeout(30); } await p.keyboard.up('Control');
   await p.waitForTimeout(700);
   await p.click('#zoom-in'); await p.click('#zoom-out'); await p.waitForTimeout(600);
   const frames = await p.evaluate(() => new Promise((res) => {
@@ -104,14 +109,13 @@ if (run('hover')) {
   }));
   console.log('flight frame times ms', JSON.stringify(frames));
   ok(frames.max < 60, `long frame ${frames.max}`);
-  // 5. key chip toggles lift filter & sentence
-  await p.keyboard.press('Escape'); await p.waitForTimeout(800);
-  await p.click('.lift-chip >> nth=0'); await p.waitForTimeout(300);
-  const lit = await p.evaluate(() => ({ dim: document.querySelectorAll('.place.is-dim').length, sent: document.getElementById('sentence').innerText, status: document.getElementById('finder-status').innerText }));
-  ok(lit.dim === data.vendors.filter((v) => v.no_dev_team_lift !== 'Plug & Play').length && /Plug & Play/.test(lit.sent), 'lift chip filter: ' + JSON.stringify(lit));
+  // 5. the filters light the map and lead to the comparison
+  await p.keyboard.press('Escape'); await p.waitForTimeout(800); await p.selectOption('#f-lift', 'Plug & Play'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.querySelectorAll('.place.is-dim').length) === data.vendors.filter((v) => v.no_dev_team_lift !== 'Plug & Play').length, 'effort filter dims the rest');
+  await p.click('#finder-reset'); await p.selectOption('#f-sub', 'Autonomous Support Agents'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.getElementById('f-fn').value === 'Customer Support' && document.querySelectorAll('.place.is-ranked').length === 4), 'a problem settles its department and ranks the pins');
   await p.click('#finder-cta'); await p.waitForTimeout(900);
-  const cmp = await p.evaluate(() => ({ cols: document.querySelectorAll('.cmp-col').length, links: [...document.querySelectorAll('.cmp-col .proof-source a')].map((a) => a.href), view: document.getElementById('app').dataset.view, hash: location.hash, sx: document.querySelector('.compare').scrollWidth - document.querySelector('.compare').clientWidth }));
-  ok(cmp.cols >= 3 && cmp.cols <= 5 && cmp.links.length === cmp.cols && cmp.view === 'finder' && cmp.hash === '#finder' && cmp.sx <= 1, 'compare: ' + JSON.stringify(cmp));
+  const cmp = await p.evaluate(() => ({ cols: document.querySelectorAll('.cmp-col').length, view: document.getElementById('app').dataset.view, hash: location.hash }));
+  ok(cmp.cols === 4 && cmp.view === 'finder' && cmp.hash === '#find=autonomous-support-agents', 'compare: ' + JSON.stringify(cmp));
   await p.click('.cmp-col [data-act="dossier"] >> nth=0'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.querySelector('.dossier.is-open') && !document.getElementById('scrim').hidden), 'dossier over finder with scrim');
   await p.click('.dossier [data-act="locate"]'); await p.waitForTimeout(1200);
@@ -120,7 +124,7 @@ if (run('hover')) {
 }
 if (run('links')) {
   const p = await open(1440, 900, '#cx-sierra');
-  ok(await p.evaluate(() => document.querySelector('.dossier.is-open h2')?.textContent === 'Sierra' && document.querySelector('.index.is-open') && document.querySelector('.place.is-selected')?.dataset.id === 'cx-sierra'), 'deep link to vendor');
+  ok(await p.evaluate(() => document.querySelector('.dossier.is-open h2')?.textContent === 'Sierra'), 'deep link to vendor');
   const box = await p.evaluate(() => { const d = document.querySelector('.dossier').getBoundingClientRect(); return { l: d.left, r: d.right, w: innerWidth }; });
   ok(box.r <= box.w + 1 && box.l > 0, 'deep-linked dossier on screen ' + JSON.stringify(box));
   const pm = await open(390, 844, '#cx-sierra', true);
@@ -128,20 +132,29 @@ if (run('links')) {
   await pm.close();
   await p.close();
   const q = await open(390, 844, '#finder', true);
-  ok(await q.evaluate(() => document.getElementById('app').dataset.view === 'finder' && document.querySelectorAll('.fn-card').length === 6), 'deep link to finder');
+  ok(await q.evaluate(() => document.getElementById('app').dataset.view === 'finder' && document.querySelectorAll('.pick').length === 6), 'deep link to finder');
   const combos = await q.evaluate(async () => {
-    const { derive, shortlist } = await import('./js/data.js');
-    const a = derive(await (await fetch('vendors.json')).json());
-    let n = 0, bad = [];
-    for (const f of a.functions) for (const s of ['', ...f.subs.map((x) => x.name)]) for (const l of ['', ...a.lifts.map((x) => x.name)]) for (const z of ['', ...a.sizes]) {
-      const r = shortlist(a, { fn: f.name, sub: s, lift: l, size: z }); n++;
-      if (r.items.length < 3 || r.items.length > 5) bad.push([f.name, s, l, z, r.items.length]);
-      if (r.items.some((it) => !it.strict && !it.notes.length)) bad.push(['no-note', f.name, s, l, z]);
+    const { derive, shortlist } = await import('./js/data.js'); const get = async (f) => (await fetch(f)).json();
+    const raw = await get('vendors.json'); const guide = await get('guidance.json'); const a = derive(raw, guide); const bad = []; let n = 0;
+    for (const s of a.subs) for (const l of ['', ...a.lifts.map((x) => x.name)]) for (const z of ['', ...a.sizes]) {
+      const r = shortlist(a, { fn: s.fn, sub: s.name, lift: l, size: z }); n++;
+      const want = raw.vendors.filter((v) => v.sub_category === s.name && (!l || v.no_dev_team_lift === l) && (!z || v.target_company_size.includes(z))).length;
+      if (r.total !== want || r.items.length !== Math.min(4, want) || r.items.some((v) => v.sub !== s.name || (l && v.lift !== l) || (z && !v.sizes.includes(z)))) bad.push([s.name, l, z, r.total, want]);
+      if (r.items.some((v, i) => i && (r.items[i - 1].rating.score || 4) < (v.rating.score || 4) - 0.5)) bad.push(['order', s.name]);
     }
-    return { n, bad };
+    return { n, bad, goals: a.subs.filter((s) => s.goal === s.name).length, stale: Object.keys(guide.problems).filter((k) => !a.subs.some((s) => s.name === k)), drafts: a.subs.filter((s) => s.notes && s.notes.status !== 'approved').length };
   });
-  console.log('finder combinations checked:', combos.n, 'bad:', JSON.stringify(combos.bad.slice(0, 5)));
-  ok(combos.bad.length === 0, 'finder combos');
+  console.log('finder combinations checked:', combos.n, 'unapproved notes in the public file:', combos.drafts, 'bad:', JSON.stringify(combos.bad.slice(0, 5)));
+  ok(!combos.drafts && !combos.bad.length && !combos.goals && !combos.stale.length, 'finder never pads and every problem has plain wording ' + JSON.stringify(combos));
+  // one honest match, a mixed-measures warning, software already owned, and drafts for the owner only
+  const say = async (hash, own) => { const x = await open(1280, 800, hash); if (own) { await x.selectOption('#f-own', own); await x.waitForTimeout(200); } const t = await x.innerText('.compare'); await x.close(); return t; };
+  const one = await say('#find=fp-a-planning'); ok(/One vendor in this edition matches your requirements/.test(one) && /Evaluating a vendor you don’t see here/.test(one) && /Pigment/.test(one) && !/Brex|Ramp/.test(one), 'one honest match');
+  const mix = await say('#shortlist=cx-sierra,cx-fin'); ok(/A 61% containment rate may be worse than a 51% resolution rate/.test(mix), 'containment and resolution warning'); ok(!/61% containment rate/.test(await say('#shortlist=fin-ramp,fin-bill')), 'no containment warning where it does not apply');
+  ok(/You already use HubSpot/.test(await say('#find=revenue-deal-intelligence', 'HubSpot')), 'software already owned'); ok(/doesn’t list a Notion product/.test(await say('#find=fp-a-planning', 'Notion')), 'owned software that does not fit');
+  // buying notes: approved ones show, drafts do not, and a review copy tags its drafts
+  const notes = async (status, flag) => { const x = await b.newPage(); await x.route('**/guidance.json', async (r) => { const g = JSON.parse(fs.readFileSync((process.env.SRC || new URL('..', import.meta.url).pathname) + '/guidance.json', 'utf8')); g.problems['Autonomous Support Agents'].notes = { status, before: 'NOTE-A', pilot: 'NOTE-B', elsewhere: 'NOTE-C' }; if (flag) g.show_drafts = true; await r.fulfill({ json: g }); }); await x.goto(BASE + '#cx-sierra'); await x.waitForSelector('.dossier.is-open'); const t = await x.innerText('.dossier'); await x.close(); return [/NOTE-A[\s\S]*NOTE-B[\s\S]*NOTE-C/.test(t), /Draft for Liat/.test(t)].join(); };
+  ok(await notes('approved') === 'true,false' && await notes('draft') === 'false,false' && await notes('draft', true) === 'true,true', 'buying notes wait for approval');
+  const ph = await open(390, 844, '', true); ok(await ph.evaluate(() => document.getElementById('app').dataset.view === 'finder'), 'phones open on the finder'); await ph.close();
   await q.close();
 }
 
@@ -155,8 +168,8 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   p.on('pageerror', (e) => errors.push(`${tag} pageerror ${e.message}`));
   const boot = async (hash = '') => { await p.goto('about:blank'); await p.goto(BASE + hash); await p.waitForSelector('#app[data-ready="true"]'); await p.waitForTimeout(800); };
   const st = () => p.evaluate((k) => ({ stored: JSON.parse(localStorage.getItem(k) || '[]'), n: document.getElementById('saved-n').textContent.trim(), flags: [...document.querySelectorAll('.place.is-saved')].map((e) => e.dataset.id).sort(), pressed: document.getElementById('saved-open').getAttribute('aria-pressed'), cols: [...document.querySelectorAll('.cmp-col')].length, hash: location.hash, sx: document.documentElement.scrollWidth - innerWidth }), KEY);
-  await boot();
-  if (touch) await p.tap('.island-title >> nth=1'); else await p.click('.island-title >> nth=1');
+  await boot('#map');
+  await p.click('.island-title >> nth=1');
   await p.waitForTimeout(1100);
   const rows = p.locator('.index.is-open .index-item .save');
   await rows.nth(0).click(); await rows.nth(1).click(); await p.waitForTimeout(250);
@@ -167,8 +180,8 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   await p.click('.dossier .save'); await p.waitForTimeout(250);
   s1 = await st();
   ok(s1.stored.length === 3 && s1.stored[2] === 'leg-harvey' && s1.n === '3', `${tag} saved from the dossier ${JSON.stringify(s1)}`);
-  ok(/Shortlisted/.test(await p.innerText('.dossier .save')), `${tag} dossier button reads Shortlisted`);
-  await boot('');
+  ok(/Shortlisted/.test(await p.textContent('.dossier .save')), `${tag} dossier button reads Shortlisted`);
+  await boot('#map');
   s1 = await st();
   ok(s1.stored.length === 3 && s1.n === '3' && s1.flags.length === 3, `${tag} survives a reload ${JSON.stringify(s1)}`);
   await p.click('#saved-open'); await p.waitForTimeout(700);
@@ -176,10 +189,10 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   ok(s1.cols === 3 && s1.hash === '#shortlist' && s1.pressed === 'true' && s1.sx <= 0, `${tag} compare shortlist view ${JSON.stringify(s1)}`);
   const colInfo = await p.evaluate(() => [...document.querySelectorAll('.cmp-col')].map((c) => ({ mark: (() => { const i = c.querySelector('.cmp-title .mark img'); return !!i && i.complete && i.naturalWidth > 0; })(), link: c.querySelector('.proof-source a')?.href || '', save: c.querySelector('.save')?.getAttribute('aria-pressed') })));
   ok(colInfo.every((c) => c.mark && c.link && c.save === 'true'), `${tag} columns have mark, source and bookmark ${JSON.stringify(colInfo)}`);
-  ok(/Three finalists/.test(await p.innerText('.saved-head')), `${tag} heading for three`);
+  ok(/Three vendors on your shortlist/.test(await p.innerText('.compare h2')), `${tag} heading for three`);
   await p.click('.cmp-col .save >> nth=0'); await p.waitForTimeout(600);
   s1 = await st(); ok(s1.cols === 2 && s1.stored.length === 2 && s1.n === '2', `${tag} remove from compare ${JSON.stringify(s1)}`);
-  await p.click('[data-act="clear"]'); await p.waitForTimeout(500);
+  await p.click('.compare [data-act="clear"]'); await p.waitForTimeout(500);
   s1 = await st(); ok(s1.cols === 0 && s1.stored.length === 0 && s1.n === '0', `${tag} clear ${JSON.stringify(s1)}`);
   await p.click('[data-act="undo-clear"]'); await p.waitForTimeout(500);
   s1 = await st(); ok(s1.cols === 2 && s1.stored.length === 2, `${tag} undo clear ${JSON.stringify(s1)}`);
@@ -187,12 +200,12 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   await p.evaluate((k) => localStorage.setItem(k, JSON.stringify(['fin-ramp', 'mkt-jasper', 'sal-gong', 'cx-sierra', 'leg-harvey', 'ops-glean', 'not-a-vendor'])), KEY);
   await boot('#shortlist');
   s1 = await st();
-  const wide = await p.evaluate(() => ({ wide: !!document.querySelector('.compare-grid.is-wide'), head: document.querySelector('.saved-head').innerText, marks: [...document.querySelectorAll('.cmp-col .mark img')].filter((i) => i.complete && i.naturalWidth > 0).length }));
-  ok(s1.cols === 6 && s1.n === '6' && s1.sx <= 0 && wide.marks === 6 && /Remove one/.test(wide.head), `${tag} six saved, unknown id dropped ${JSON.stringify({ ...s1, ...wide })}`);
+  const wide = await p.evaluate(() => ({ wide: (() => { const g = document.querySelector('.compare-grid'); return g.scrollWidth > g.clientWidth; })(), head: document.querySelector('.compare .lead').innerText, marks: [...document.querySelectorAll('.cmp-col .mark img')].filter((i) => i.complete && i.naturalWidth > 0).length }));
+  ok(s1.cols === 6 && s1.n === '6' && s1.sx <= 0 && wide.marks === 6 && wide.wide && /Scroll sideways/.test(wide.head), `${tag} six saved, unknown id dropped ${JSON.stringify({ ...s1, ...wide })}`);
   // unreadable storage value
   await p.evaluate((k) => localStorage.setItem(k, '{not json'), KEY);
   await boot('#shortlist');
-  s1 = await p.evaluate(() => ({ n: document.getElementById('saved-n').textContent.trim(), empty: /shortlist/i.test(document.querySelector('.saved-head')?.innerText || ''), cols: document.querySelectorAll('.cmp-col').length }));
+  s1 = await p.evaluate(() => ({ n: document.getElementById('saved-n').textContent.trim(), empty: /shortlist/i.test(document.querySelector('.compare h2')?.innerText || ''), cols: document.querySelectorAll('.cmp-col').length }));
   ok(s1.n === '0' && s1.cols === 0 && s1.empty, `${tag} unreadable storage falls back to empty ${JSON.stringify(s1)}`);
   await ctx.close();
 }
@@ -213,13 +226,15 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   if (!run('price')) continue;
   const p = await open(w, h, '', touch); const tag = `[pricing ${w}]`;
   await p.click('#pricing-open'); await p.waitForTimeout(600);
-  const g = await p.evaluate(() => { const d = document.getElementById('pricing'); const r = d.getBoundingClientRect(); return { open: d.open, hash: location.hash, r: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, sx: d.querySelector('.brief-inner').scrollWidth - d.querySelector('.brief-inner').clientWidth, title: d.querySelector('h2').textContent, items: [...d.querySelectorAll('.brief-item')].map((li) => ({ name: li.querySelector('h3').textContent, benefit: li.querySelector('.brief-benefit dd').textContent, check: li.querySelector('.brief-check dd').textContent, who: [...li.querySelectorAll('.who-chip')].map((c) => c.innerText.trim()), linked: li.querySelectorAll('.who-chip[data-act="pricing-vendor"]').length, marks: [...li.querySelectorAll('.who-chip .mark img')].filter((i) => i.complete && i.naturalWidth > 0).length })) }; });
+  const g = await p.evaluate(() => { const d = document.getElementById('pricing'); const r = d.getBoundingClientRect(); return { open: d.open, hash: location.hash, r: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, sx: d.scrollWidth - d.clientWidth, items: [...d.querySelectorAll('.guard')].map((li) => ({ name: li.querySelector('h4').textContent, benefit: li.querySelector('.guard-benefit span').textContent, check: li.querySelector('.guard-check span').textContent, who: [...li.querySelectorAll('.pill > span:last-child')].map((c) => c.textContent), linked: li.querySelectorAll('button.pill').length, marks: li.querySelectorAll('.pill .mark').length })) }; });
+  const bill = () => p.evaluate(() => ['now', 'double', 'lost'].map((k) => document.getElementById('calc-' + k).textContent).join(' '));
+  ok(await bill() === '$720,000 $1,440,000 $72,000', `${tag} calculator example ${await bill()}`); await p.fill('#calc-price', '0.5'); ok(await bill() === '$360,000 $720,000 $36,000', `${tag} calculator updates`); await p.fill('#calc-volume', ''); ok(/^\$0 /.test(await bill()), `${tag} calculator copes with an empty box`);
   ok(g.open && g.hash === '#pricing' && g.r[0] >= 0 && g.r[2] <= g.vw + 1 && g.r[3] <= g.vh + 1 && g.sx <= 1, `${tag} dialog open and on screen ${JSON.stringify({ ...g, items: undefined })}`);
   ok(g.items.length === data.pricing_guardrails.length && g.items.length === 4, `${tag} guardrail count ${g.items.length}`);
   data.pricing_guardrails.forEach((x, i) => { const it = g.items[i] || {};
     ok(it.name === x.commercial_model && it.benefit === x.primary_benefit && it.check === x.advisor_check, `${tag} guardrail ${i + 1} text`);
     ok(JSON.stringify(it.who) === JSON.stringify(x.representative_vendors) && it.linked === x.representative_vendors.length && it.marks === x.representative_vendors.length, `${tag} guardrail ${i + 1} vendors ${JSON.stringify(it)}`); });
-  await p.click('.who-chip[data-act="pricing-vendor"] >> nth=1'); await p.waitForTimeout(900);
+  await p.click('.pill[data-act="pricing-vendor"] >> nth=1'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => !document.getElementById('pricing').open && !!document.querySelector('.dossier.is-open') && location.hash.length > 2 && location.hash !== '#pricing'), `${tag} vendor chip opens its dossier`);
   await p.locator('.dossier [data-act="pricing"]').scrollIntoViewIfNeeded(); await p.click('.dossier [data-act="pricing"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById('pricing').open), `${tag} opens from the dossier`);
@@ -227,11 +242,11 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   ok(await p.evaluate(() => !document.getElementById('pricing').open && !!document.querySelector('.dossier.is-open') && location.hash !== '#pricing'), `${tag} Esc closes the briefing and keeps the dossier`);
   await p.close();
   const q = await open(w, h, '#pricing', touch);
-  ok(await q.evaluate(() => document.getElementById('pricing').open && document.querySelectorAll('.brief-item').length === 4), `${tag} deep link`);
-  await q.click('[data-act="pricing-close"]'); await q.waitForTimeout(400);
-  ok(await q.evaluate(() => !document.getElementById('pricing').open && location.hash === ''), `${tag} close button`);
-  await q.click('#about-open'); await q.waitForTimeout(400); await q.click('[data-act="about-pricing"]'); await q.waitForTimeout(500);
-  ok(await q.evaluate(() => document.getElementById('pricing').open && !document.getElementById('about').open), `${tag} opens from the verification panel`);
+  ok(await q.evaluate(() => document.getElementById('pricing').open && document.querySelectorAll('.guard').length === 4), `${tag} deep link`);
+  await q.click('#pricing [data-act="panel-close"]'); await q.waitForTimeout(400);
+  ok(await q.evaluate(() => !document.getElementById('pricing').open && /^(#map|#finder)?$/.test(location.hash)), `${tag} close button`);
+  await q.click('#about-open'); await q.waitForTimeout(400); const ab = await q.innerText('#about');
+  ok(/publicly documented customer outcomes/.test(ab) && /highest public rating first/.test(ab) && /published by the vendors themselves/.test(ab), `${tag} selection, evidence and ranking are explained`);
   await q.close();
 }
 
@@ -245,7 +260,7 @@ if (run('mono')) {
   await p.goto(BASE + '#fin-northwind'); await p.waitForSelector('#app[data-ready="true"]'); await p.waitForTimeout(1200);
   const f = await p.evaluate(() => { const see = (id) => [...document.querySelectorAll(`.mark[data-mark="${id}"]`)].map((m) => { const i = m.querySelector('img'); const mono = m.querySelector('.mark-mono'); return { missing: m.classList.contains('is-missing'), mono: mono?.textContent, monoShown: mono ? getComputedStyle(mono).display !== 'none' : false, imgShown: i ? getComputedStyle(i).display !== 'none' : false }; }); return { places: document.querySelectorAll('.place').length, name: document.querySelector('.dossier.is-open h2')?.textContent, nw: see('fin-northwind'), sierra: see('cx-sierra'), others: document.querySelectorAll('.mark.is-missing').length }; });
   ok(f.places === data.vendors.length + 1 && f.name === 'Northwind Ledger', `[fallback] new vendor appears ${f.places} ${f.name}`);
-  ok(f.nw.length >= 2 && f.nw.every((m) => m.missing && m.mono === 'NL' && m.monoShown && !m.imgShown), `[fallback] new vendor monogram ${JSON.stringify(f.nw)}`);
+  ok(f.nw.length >= 1 && f.nw.every((m) => m.missing && m.mono === 'NL' && m.monoShown && !m.imgShown), `[fallback] new vendor monogram ${JSON.stringify(f.nw)}`);
   ok(f.sierra.length >= 1 && f.sierra.every((m) => m.missing && m.monoShown && !m.imgShown), `[fallback] failed mark monogram ${JSON.stringify(f.sierra)}`);
   ok(f.others === f.nw.length + f.sierra.length, `[fallback] only those two fall back (${f.others})`);
   await p.screenshot({ path: new URL('./shots/fallback.png', import.meta.url).pathname });

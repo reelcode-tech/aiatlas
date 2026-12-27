@@ -2,6 +2,7 @@ import { createRequire } from 'module'; const { chromium } = createRequire(impor
 const BASE = process.env.BASE || 'http://localhost:8000/index.html'; const b = await chromium.launch(); let bad = 0, n = 0;
 const audit = (p) => p.evaluate(() => {
   const vis = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+  const stage = document.querySelector('.stage').getBoundingClientRect();
   const chain = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
   const items = [];
   for (const el of document.querySelectorAll('.place-label, .island-name, .island-count, .province')) {
@@ -29,12 +30,13 @@ const audit = (p) => p.evaluate(() => {
 });
 
 
-await Promise.all([[1440, 900, false], [1024, 768, false], [390, 844, true]].map(async ([w, h, t]) => {
-  const p = await (await b.newContext({ viewport: { width: w, height: h }, isMobile: t, hasTouch: t })).newPage(); await p.goto(BASE); await p.waitForSelector('#app[data-ready="true"]'); await p.waitForTimeout(1500);
+await Promise.all([[1440, 900, false], [1280, 800, false], [1024, 768, false], [390, 844, true]].map(async ([w, h, t]) => {
+  const p = await (await b.newContext({ viewport: { width: w, height: h }, isMobile: t, hasTouch: t })).newPage(); await p.goto(BASE + '#map'); await p.waitForSelector('#app[data-ready="true"]'); await p.waitForTimeout(1500);
+  const place = () => p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.stage').getBoundingClientRect().top - 60)); await place();
   const look = async (l) => { const r = await audit(p); n++;
     const wrong = await p.evaluate(() => { const vis = [...document.querySelectorAll('.place:not(.is-dim):not(.is-away)')].map((e) => ({ e, r: e.getBoundingClientRect() })); return vis.filter(({ e }) => !e.classList.contains('no-label')).flatMap(({ e, r }) => { const b = e.querySelector('.place-label').getBoundingClientRect(); const d = (q) => Math.hypot(Math.max(b.left - q.left, 0, q.left - b.right), Math.max(b.top - q.top, 0, q.top - b.bottom)); const on = r.left > 0 && r.left < innerWidth && b.width; const near = vis.find((x) => x.e !== e && d(x.r) < d(r)); return on && (near || b.left < 0 || b.right > innerWidth) ? [e.dataset.id + (near ? ' reads as ' + near.e.dataset.id : ' cut off')] : []; }); });
     if (wrong.length) { bad++; console.log(w, l, 'AMBIGUOUS', wrong.join(', ')); } if (r.overlaps.length || r.badMarks || r.sx > 0) { bad++; console.log(w, l, JSON.stringify(r.overlaps), r.badMarks, r.sx); } if (r.hiddenLabels.length) console.log(w, l, 'unlabelled:', r.hiddenLabels.join(', ')); };
   await look('overview');
-  for (let i = 0; i < 6; i++) { await p.evaluate((i) => document.querySelectorAll('.island-title')[i].click(), i); await p.waitForTimeout(1500); await look('island ' + i); if (!t) { await p.evaluate(() => document.querySelector('.index-row').click()); await p.waitForTimeout(1500); await look('dossier ' + i); await p.keyboard.press('Escape'); await p.waitForTimeout(400); } await p.keyboard.press('Escape'); await p.waitForTimeout(900); }
+  for (let i = 0; i < 6; i++) { await p.evaluate((i) => document.querySelectorAll('.island-title')[i].click(), i); await place(); await p.waitForTimeout(1500); await look('island ' + i); await p.keyboard.press('Escape'); await p.waitForTimeout(900); }
 }));
 console.log('SWEEP scenes', n, 'with problems', bad); await b.close();

@@ -70,6 +70,10 @@ const SIDES = {
 const PREFER_E = ['E', 'NE', 'SE', 'EE', 'N', 'S', 'W', 'NW', 'SW', 'WW'];
 const PREFER_W = ['W', 'NW', 'SW', 'WW', 'N', 'S', 'E', 'NE', 'SE', 'EE'];
 
+// Long product names are cut to their first part on a pin; the list, the hover
+// card and the profile carry the whole name.
+const pinName = (name) => (name.length <= 25 ? name : name.replace(/\s*\(.*\)$/, '').split(' & ')[0].replace(/^(Salesforce \S+) Service$/, '$1'));
+
 export function createMap(root, atlas, on) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const L = atlas.lifts.length;
@@ -135,7 +139,7 @@ export function createMap(root, atlas, on) {
     grat.setAttribute('d', gd);
 
     atlas.functions.forEach((fn, i) => {
-      const rand = rng(hash(fn.name));
+      const rand = rng(hash(fn.key || fn.name));
       const col = i % cols;
       const row = Math.floor(i / cols);
       const size = Math.min(1.08, Math.max(0.92, Math.sqrt(fn.vendors.length / avg)));
@@ -259,9 +263,9 @@ export function createMap(root, atlas, on) {
             el.type = 'button';
             el.dataset.id = v.id;
             el.dataset.type = v.type === 'Incumbent Giant' ? 'incumbent' : 'native';
-            el.setAttribute('aria-label', `${v.name} Results at ${v.proofs.map((x) => x.customer).join(', ')}. ${v.sub}. Open dossier`);
+            el.setAttribute('aria-label', `${v.name} Results at ${v.proofs.map((x) => x.customer).join(', ')}. ${v.sub}. Open vendor profile`);
             el.innerHTML = `<span class="place-dot">${markHtml(v)}</span><span class="place-flag"></span><span class="place-rank"></span><span class="place-label"><span class="place-name"></span> <span class="place-proof"></span></span>`;
-            el.querySelector('.place-name').textContent = v.name;
+            el.querySelector('.place-name').textContent = pinName(v.name);
             el.querySelector('.place-proof').textContent = `Results at ${v.proofs.map((x) => x.customer).join(', ')}`;
             const place = {
               v,
@@ -340,12 +344,12 @@ export function createMap(root, atlas, on) {
       y1: Math.max(...islands.map((i) => i.bbox.y1)),
     };
   }
-  const overviewPad = () => (narrow() ? { l: 14, r: 14, t: 40, b: 60 } : { l: 70, r: 70, t: 62, b: 34 });
+  const overviewPad = () => (narrow() ? { l: 16, r: 16, t: 56, b: 72 } : { l: 64, r: 64, t: 72, b: 32 });
   const islandPad = () => {
     if (narrow()) return { l: 26, r: 26, t: 30, b: 26 };
     // Room for sub-category names off the coast, scaled to the free width.
     const side = Math.max(48, Math.min(176, (vw - insets.left - insets.right) * 0.16));
-    return { l: side, r: side, t: 96, b: 58 };
+    return { l: side, r: side, t: 96, b: 64 };
   };
 
   function sceneTarget(scene) {
@@ -749,11 +753,13 @@ export function createMap(root, atlas, on) {
   root.addEventListener(
     'wheel',
     (e) => {
+      // A plain wheel scrolls the page. Ctrl or ⌘, or a trackpad pinch, zooms.
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       on.hover(null);
       const rect = root.getBoundingClientRect();
       const unit = e.deltaMode === 1 ? 16 : 1;
-      const dz = -e.deltaY * unit * (e.ctrlKey ? 0.012 : 0.0022);
+      const dz = -e.deltaY * unit * (Math.abs(e.deltaY) < 40 ? 0.012 : 0.0022);
       zoomAt(e.clientX - rect.left, e.clientY - rect.top, target.z + Math.max(-0.5, Math.min(0.5, dz)));
     },
     { passive: false },
