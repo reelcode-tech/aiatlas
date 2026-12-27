@@ -1330,6 +1330,9 @@ h2:focus,
   max-width: 680px;
 }
 .gap h3 + p,
+.advice > p + p:not(.acts) {
+  margin-top: 8px;
+}
 .advice h3 + p {
   margin-top: 8px;
 }

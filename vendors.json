@@ -613,9 +613,9 @@
         },
         {
           "customer_name": "Go1",
-          "use_case": "Automated marketing guides, RFP responses, and growth campaigns with WRITER.",
-          "measurable_outcome": "Vendor-reported: 75% time reduction on content guides, 50% on RFPs, and 40% on growth campaigns.",
-          "source_url": "https://writer.com/blog/go1-customer-story/"
+          "use_case": "Sped up RFP responses and marketing campaigns with WRITER.",
+          "measurable_outcome": "Vendor-reported: halved the time it takes to complete RFPs, and 40% time savings on marketing campaigns.",
+          "source_url": "https://writer.com/customers/"
         }
       ],
       "advisor_watchout": "Built as a governed enterprise platform rather than an SMB copywriter; unlocking its agentic ROI requires disciplined upfront style-guide and Knowledge Graph curation.",

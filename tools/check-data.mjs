@@ -57,7 +57,8 @@ async function open(url) {
     const home = new URL(r.url).pathname === '/' && new URL(url).pathname !== '/';
     if ([404, 410].includes(r.status) || home) return { state: 'gone', note: home ? 'now leads to the home page' : `answers ${r.status}` };
     if (!r.ok) return { state: 'refused', note: `answers ${r.status}` };
-    return { state: 'open', body };
+    const at = (u) => new URL(u).pathname.replace(/\/$/, '');
+    return { state: 'open', body, moved: at(r.url) !== at(url) ? r.url : '' };
   } catch (e) { return { state: 'refused', note: /ENOTFOUND/.test(e.cause?.code) ? 'address not found' : e.cause?.code || e.name }; }
 }
 const rows = { gone: [], differs: [], byHand: [], fine: 0 };
@@ -72,7 +73,8 @@ if (!args.includes('--offline')) {
     if (p.state === 'refused' || p.body.length < 400) { rows.byHand.push([c, p.note || 'the page needs a browser']); continue; }
     const missing = figures(c.text).filter((f) => !holds(p.body, f));
     if (c.who && !p.body.includes(c.who.toLowerCase().replace(/[‘’]/g, "'").split(/[ (,]/)[0])) missing.unshift(`the name ${c.who}`);
-    if (missing.length) rows.differs.push([c, `not found on the page: ${missing.join(', ')}`]); else rows.fine++;
+    if (missing.length && p.moved) rows.gone.push([c, `now leads to ${p.moved}, without ${missing.join(', ')}`]);
+    else if (missing.length) rows.differs.push([c, `not found on the page: ${missing.join(', ')}`]); else rows.fine++;
   }
 }
 
