@@ -5,7 +5,9 @@ what it is, how it works, what must not change, and how to test it. `README.md`
 is the owner's manual (deployment, analytics, the 60-day data refresh).
 
 - **Live address:** https://aiatlas.liatbenzur.com
-  (`atlas.liatbenzur.com` is meant to redirect to it)
+  (`atlas.liatbenzur.com` is meant to redirect to it). The same site also answers
+  at https://aiatlas-six.vercel.app, so use that if the custom address does not
+  show the Atlas yet.
 - **Owner:** Liat Ben-Zur, LBZ Advisory, https://liatbenzur.com
 - **Hosting:** Vercel, deployed from the `main` branch. A push to `main` goes live.
 
@@ -86,9 +88,17 @@ To test the public site instead:
 npm run test:live
 ```
 
-The live run compares the site with the `vendors.json` in your checkout, so pull
-first. For another address, use `node run.mjs --live https://example.com`. To run
-some parts only, use `node run.mjs --only step,axe`.
+The live run checks that every public file is byte for byte the one in your
+checkout, so pull first. Then it opens all 47 dossiers at each of the three
+widths. For another address, use
+`node run.mjs --live https://aiatlas-six.vercel.app`. To run some parts only, use
+`node run.mjs --only step,axe`.
+
+**Go gently on the public site.** Vercel's bot protection answers many quick
+automated visits with a 403 on some files, and the page then stays blank. That is
+the protection, not a bug; the response carries `x-vercel-mitigated: challenge`.
+Do not try to get around it. Run the full suite on the local copy, and wait a few
+minutes before trying the live site again.
 
 | Part | Checks |
 | --- | --- |

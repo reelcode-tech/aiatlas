@@ -1,6 +1,8 @@
 // Runs every check and exits non-zero if any fails.
+// Behind an HTTPS proxy, set NODE_USE_ENV_PROXY=1 for the live run.
 //   node run.mjs                 tests the files in this repo (starts its own server)
-//   node run.mjs --live          tests https://aiatlas.liatbenzur.com
+//   node run.mjs --live          compares every public file at https://aiatlas.liatbenzur.com
+//                                with this checkout, then visits it a few times
 //   node run.mjs --live <url>    tests another deployed copy
 //   node run.mjs --only step,axe runs just those parts
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn } from 'child_process';
@@ -30,6 +32,19 @@ const one = ([script, part, what]) => new Promise((done) => {
     const ok = code === 0 && (script === 'map' ? /with problems 0\b/.test(out) : /^FAILS 0\b/m.test(out) && /^CONSOLE ERRORS 0\b/m.test(out)); if (!ok) bad++;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${script}:${part}  ${what}  (${Math.round((Date.now() - t) / 1000)}s)`); if (!ok) console.log(out.split('\n').slice(-15).join('\n').slice(0, 3000)); done(); });
 });
-console.log('Testing', base); const alone = todo.filter((x) => x[1] === 'hover'); const queue = todo.filter((x) => x[1] !== 'hover');
-await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift()); })); for (const x of alone) await one(x);
-console.log(bad ? `${bad} of ${todo.length} parts failed. Full output is in tests/logs/.` : `All ${todo.length} parts passed.`); server?.close(); process.exit(bad ? 1 : 0);
+console.log('Testing', base);
+// A deployed copy that serves the same bytes is the same site, so the live run
+// checks that first and then makes a few paced visits. Many quick automated
+// visits set off the host's bot protection, which answers scripts with a 403.
+if (live !== null) {
+  const hidden = new Set([...fs.readFileSync(root + '/.vercelignore', 'utf8').split('\n').filter(Boolean), 'vercel.json', 'node_modules']);
+  const files = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter((e) => !e.name.startsWith('.') && (dir || !hidden.has(e.name))).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const wrong = []; const list = files('');
+  for (const f of list) { const r = await fetch(new URL(f, base), { headers: { 'cache-control': 'no-cache' } }).catch((e) => ({ status: e.message })); if (r.status !== 200 || !Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(path.join(root, f)))) wrong.push(`${f} (${r.status}${r.status === 200 ? ', different content' : ''}${r.headers?.get('x-vercel-mitigated') ? ', bot protection' : ''})`); }
+  if (wrong.length) bad++;
+  console.log(`${wrong.length ? 'FAIL' : 'PASS'}  files  ${list.length - wrong.length} of ${list.length} public files match this checkout${wrong.length ? '\n  ' + wrong.join('\n  ') : ''}`);
+  if (!only.length) todo.splice(0, todo.length, ...PARTS.filter(([s, p]) => s === 'app' && /^d\d/.test(p)));
+}
+const alone = todo.filter((x) => x[1] === 'hover'); const queue = todo.filter((x) => x[1] !== 'hover');
+await Promise.all((live === null ? [0, 1, 2] : [0]).map(async () => { while (queue.length) { await one(queue.shift()); if (live !== null) await new Promise((ok) => setTimeout(ok, 4000)); } })); for (const x of alone) await one(x);
+const total = todo.length + (live === null ? 0 : 1); console.log(bad ? `${bad} of ${total} parts failed. Full output is in tests/logs/.${live === null ? '' : ' If a page never loaded, the host may have challenged automated visits: wait a few minutes, then rerun that part with --only.'}` : `All ${total} part${total === 1 ? "" : "s"} passed.`); server?.close(); process.exit(bad ? 1 : 0);
