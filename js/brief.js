@@ -57,7 +57,7 @@ function candidate(v, i, notes) {
         )}
         ${row('Watch for', esc(v.watchout), 'ps-watch')}
         ${v.guardrails.length ? row('Contract risk', v.guardrails.map((g) => `<p>${esc(g.check)}</p>`).join('')) : ''}
-        ${notes ? row('Before you buy', notes.rows.map(([, x]) => `<p>${esc(x)}</p>`).join('')) : ''}
+        ${notes ? notes.rows.map(([k, x]) => row(esc({ 'What to test in a pilot': 'In a pilot', 'When to look elsewhere': 'Look elsewhere' }[k] || k), esc(x))).join('') : ''}
         ${row('Ask them', `<ul>${questionsFor(v).map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`)}
       </dl>
     </article>`;

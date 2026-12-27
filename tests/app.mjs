@@ -1,6 +1,7 @@
 import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'fs';
 const data = JSON.parse(fs.readFileSync('' + (process.env.SRC || new URL('..', import.meta.url).pathname) + '/vendors.json', 'utf8'));
+const guide = JSON.parse(fs.readFileSync((process.env.SRC || new URL('..', import.meta.url).pathname) + '/guidance.json', 'utf8'));
 const BASE = process.env.BASE || 'http://localhost:8000/index.html';
 const PART = process.env.PART || ''; const run = (n) => !PART || PART.split(',').includes(n);
 const b = await chromium.launch();
@@ -43,9 +44,10 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
       ok(pp.measurable_outcome.replace(/^[^:]{0,40}:\s*/, '').slice(1, 40) === g.outcome.slice(1, 40), `${v.id}: outcome text mismatch: ${g.outcome.slice(0, 50)}`);
       links++;
     });
-    ok(got.heads.join('|') === 'Reported customer results|What to watch for|Implementation effort|Pricing|Questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
+    ok(got.heads.join('|') === 'Reported customer results|What to watch for|Before you buy|What to test in a pilot|When to look elsewhere|Implementation effort|Pricing|Questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
     ok(got.rate.join('|') === [v.pricing_source_url, v.rating_source_url].map((u) => new URL(u).href).join('|') && /Profile last reviewed December 2026/.test(got.text), `${v.id}: rating and pricing links ${got.rate}`);
     ok(/Ownership change/.test(got.text) === Boolean(v.ownership_note) && /being rechecked/.test(got.text) === Boolean(v.pricing_under_review) && !/Draft for Liat/.test(got.text), `${v.id}: notes on ownership, price and drafts`);
+    { const n = guide.problems[v.sub_category].notes; ok([n.before, n.pilot, n.elsewhere].every((x) => got.text.includes(x)), `${v.id}: buying notes for ${v.sub_category}`); }
     ok(got.problem === v.one_line_problem_solved && got.watch === v.advisor_watchout && got.lift === v.no_dev_team_lift, `${v.id}: field mismatch`);
     ok(got.site === new URL(v.website_url).href, `${v.id}: website ${got.site}`);
     ok(got.overflowX <= 1, `${v.id}: dossier overflows sideways by ${got.overflowX}`);

@@ -61,58 +61,166 @@
   ],
   "problems": {
     "Spend & AP Automation": {
-      "goal": "Reduce the time we spend processing invoices"
+      "goal": "Reduce the time we spend processing invoices",
+      "notes": {
+        "status": "approved",
+        "before": "Ask what happens to the invoices the system isn’t sure about. The savings depend on how many your team still has to touch.",
+        "pilot": "Run last quarter’s messiest 200 invoices, not a clean sample. Count how many needed a person, and why.",
+        "elsewhere": "If most of your delay is waiting for managers to approve, faster invoice capture won’t change your close date."
+      }
     },
     "Financial Close & AR": {
-      "goal": "Close the books faster and collect outstanding payments"
+      "goal": "Close the books faster and collect outstanding payments",
+      "notes": {
+        "status": "approved",
+        "before": "Ask who maintains the matching rules after launch. If the answer is the vendor’s services team, add that to the price.",
+        "pilot": "Run one month-end in parallel with your current process. Compare the days saved and the exceptions each one missed.",
+        "elsewhere": "If your close is slow because several systems disagree, fix the source data first."
+      }
     },
     "FP&A & Planning": {
-      "goal": "Improve forecasting without adding analysts"
+      "goal": "Improve forecasting without adding analysts",
+      "notes": {
+        "status": "approved",
+        "before": "Ask who on your team will own the planning model in a year. These tools need someone who understands both the business and the system.",
+        "pilot": "Rebuild last year’s forecast with the data you had then. See whether it lands closer to what actually happened.",
+        "elsewhere": "If leaders don’t trust the current numbers, a new planning platform will inherit the same argument."
+      }
     },
     "AIO/GEO & Search Visibility": {
-      "goal": "Get our company recommended by AI search engines"
+      "goal": "Get our company recommended by AI search engines",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how the vendor measures visibility and how often the answer changes when you ask the same question twice.",
+        "pilot": "Pick 25 questions your buyers really ask. Track whether you appear, and whether those visits turn into conversations.",
+        "elsewhere": "If your site doesn’t answer buyers’ questions today, spend on content before you spend on tracking."
+      }
     },
     "Brand Content & Video Ops": {
-      "goal": "Produce on-brand content and video faster"
+      "goal": "Produce on-brand content and video faster",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how much editing published work still needed at the reference customer. Drafting time is the easy part to save.",
+        "pilot": "Give it one real campaign from brief to approval. Time every step, including review.",
+        "elsewhere": "If your bottleneck is legal or brand approval, producing more drafts will make the line longer."
+      }
     },
     "ABM & Predictive Intent": {
-      "goal": "Find the accounts most likely to buy"
+      "goal": "Find the accounts most likely to buy",
+      "notes": {
+        "status": "approved",
+        "before": "Ask the vendor to explain why an account scored high. If they can’t, your sales team won’t act on it.",
+        "pilot": "Score last year’s accounts without revealing which ones bought. See how many real customers it would have flagged.",
+        "elsewhere": "If you sell to a few hundred known accounts, your sales team may already have a better list."
+      }
     },
     "Revenue & Deal Intelligence": {
-      "goal": "Understand why we're losing deals"
+      "goal": "Understand why we're losing deals",
+      "notes": {
+        "status": "approved",
+        "before": "Ask what share of licensed managers at the reference customer still use it every week after a year.",
+        "pilot": "Analyze 50 recently lost deals. Decide in advance what you would change if the pattern surprises you.",
+        "elsewhere": "If managers don’t have time to coach, better insight into sales calls won’t change the results."
+      }
     },
     "Outbound & Data Enrichment": {
-      "goal": "Give sales reps better prospect lists and outreach"
+      "goal": "Give sales reps better prospect lists and outreach",
+      "notes": {
+        "status": "approved",
+        "before": "Ask for data accuracy in your industry and countries, not the overall number.",
+        "pilot": "Test 200 contacts you can check yourself. Count wrong numbers, old jobs and bounced emails.",
+        "elsewhere": "If reply rates are falling because your message isn’t landing, sending more of it will hurt your reputation."
+      }
     },
     "Inbound AI SDR & CRM Agents": {
-      "goal": "Turn more website visitors into sales meetings"
+      "goal": "Turn more website visitors into sales meetings",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how many of the meetings it booked at the reference customer became real opportunities.",
+        "pilot": "Split your traffic for 60 days. Compare qualified opportunities, not meetings booked.",
+        "elsewhere": "If you have little website traffic, an AI agent will have very few people to talk to."
+      }
     },
     "Autonomous Support Agents": {
-      "goal": "Resolve customer issues without adding headcount"
+      "goal": "Resolve customer issues without adding headcount",
+      "notes": {
+        "status": "approved",
+        "before": "Ask the vendor what happens when a customer stops responding. If that counts as a resolved ticket, you could end up paying for customer frustration.",
+        "pilot": "Give the system your last 100 escalated support conversations. See how many it resolves correctly and how quickly it recognizes when a human needs to take over.",
+        "elsewhere": "If most of your customer issues require exceptions to company policy, automating the conversation may do very little to reduce your workload."
+      }
     },
     "Voice AI & Agent Assist": {
-      "goal": "Answer calls faster and coach agents during them"
+      "goal": "Answer calls faster and coach agents during them",
+      "notes": {
+        "status": "approved",
+        "before": "Listen to 20 unedited calls from a live customer, including the ones that went badly.",
+        "pilot": "Start with one call type. Measure how many callers phone back within a week about the same issue.",
+        "elsewhere": "If callers need decisions that your agents aren’t allowed to make, voice AI will only reach that wall sooner."
+      }
     },
     "Helpdesk & CRM-Native CX": {
-      "goal": "Get more from the help desk we already run"
+      "goal": "Get more from the help desk we already run",
+      "notes": {
+        "status": "approved",
+        "before": "Read your current contract first. You may already have some of this, or have it priced into your next renewal.",
+        "pilot": "Turn on one agent for one queue. Track the usage charges every week, not just the resolution rate.",
+        "elsewhere": "If your customer records are spread across several systems, an agent that sees only one of them will give partial answers."
+      }
     },
     "Legal AI Research & Drafting": {
-      "goal": "Speed up legal research and drafting"
+      "goal": "Speed up legal research and drafting",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how each citation is checked, and who is accountable when one is wrong.",
+        "pilot": "Repeat ten research questions your lawyers have already answered. Compare accuracy first, then time.",
+        "elsewhere": "If you send most complex work to outside counsel, negotiate how they pass on their own AI savings."
+      }
     },
     "Contract Lifecycle (CLM)": {
-      "goal": "Reduce the time it takes to review contracts"
+      "goal": "Reduce the time it takes to review contracts",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how long the last three customers of your size took to go live, and what held them up.",
+        "pilot": "Use one contract type, such as NDAs. Measure the days from request to signature, not just legal’s review time.",
+        "elsewhere": "If you don’t have agreed standard terms yet, write those first. Software can’t settle that debate."
+      }
     },
     "Security & Compliance GRC": {
-      "goal": "Pass security audits with less manual work"
+      "goal": "Pass security audits with less manual work",
+      "notes": {
+        "status": "approved",
+        "before": "Ask your auditor which evidence they will accept from this tool before you buy it.",
+        "pilot": "Connect your real systems and count how many controls still need a screenshot or a manual check.",
+        "elsewhere": "If you need one certificate for one customer, a consultant may cost less than an annual platform."
+      }
     },
     "Enterprise Search & Workspace AI": {
-      "goal": "Help employees find answers buried across our systems"
+      "goal": "Help employees find answers buried across our systems",
+      "notes": {
+        "status": "approved",
+        "before": "Check who can see what today. These tools make every file that was shared too widely easy to find.",
+        "pilot": "Collect 50 real questions from employees. Score the answers for accuracy, and check that nobody saw something they shouldn’t.",
+        "elsewhere": "If your documents are out of date, people will get wrong answers faster."
+      }
     },
     "Workflow & Agentic Automation": {
-      "goal": "Automate repetitive work across departments"
+      "goal": "Automate repetitive work across departments",
+      "notes": {
+        "status": "approved",
+        "before": "Ask what happens when a connected system changes and an automation fails quietly. Find out who gets the alert.",
+        "pilot": "Automate one process that has a clear owner. Track the exceptions as closely as the hours saved.",
+        "elsewhere": "If nobody can describe the process the same way twice, simplify it before you automate it."
+      }
     },
     "Procurement & IT Service Ops": {
-      "goal": "Speed up purchasing and IT requests"
+      "goal": "Speed up purchasing and IT requests",
+      "notes": {
+        "status": "approved",
+        "before": "Ask how much of the reported saving came from the software and how much from new purchasing rules.",
+        "pilot": "Route one request type through it for a quarter. Measure how often people still go around the process.",
+        "elsewhere": "If your approval policy is the bottleneck, change the policy. It costs less."
+      }
     }
   }
 }

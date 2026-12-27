@@ -94,6 +94,7 @@ if (run('print')) {
       for (const g of data.pricing_guardrails) if (g.representative_vendors.includes(v.name)) ok(flow.includes(norm(g.advisor_check)), `${t} ${v.id} guardrail`); }
     for (const x of ['The problem', 'What it costs us today', 'The candidates', 'Contract risk', 'Ask them', 'What the pilot has to prove', 'Open this shortlist in the Atlas', 'review it with Liat']) ok(flow.includes(norm(x)) || (x === 'Contract risk' && !data.pricing_guardrails.some((g) => ids.some((i) => g.representative_vendors.includes(fnName(i))))), `${t} section ${x}`);
     ok(!/DraftforLiat/.test(flow), `${t} no unapproved notes`);
+    for (const i of ids) { const n = JSON.parse(fs.readFileSync(SRC + '/guidance.json', 'utf8')).problems[data.vendors.find((v) => v.id === i).sub_category].notes; ok(flow.includes(norm(n.pilot)), `${t} pilot note for ${i}`); }
     ok(!/Exploretheatlas|Exploremap|Clearshortlist|Bookmark/i.test(flow), `${t} no app chrome in print`);
     console.log(t, `${ids.length} finalists, ${pages.length} pages ${format}`); await p.context().close();
   }
