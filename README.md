@@ -14,7 +14,7 @@ reads `vendors.json` and `guidance.json` when it loads and draws everything
 from them.
 
 ```
-index.html            page shell, search and social tags, PostHog snippet (off)
+index.html            page shell, search and social tags
 styles.css            all styling, on the LBZ design tokens, and the print layout
 vendors.json          the facts: vendors, results, prices, ratings and their links
 guidance.json         the wording: problems in plain language, software people own
@@ -26,10 +26,12 @@ js/map.js             islands, camera, pins, label placement
 js/data.js            reads the two JSON files and matches vendors to answers
 js/marks.js           vendor marks, with a monogram when a PNG is missing
 js/shortlist.js       the saved shortlist (localStorage)
-js/calculator.js      the annual bill calculator
+js/calculator.js      the annual AI support usage calculator
 js/contact.js         links to the LBZ contact form
 js/brief.js           the printed buying brief
-js/analytics.js       the eight analytics events
+js/analytics.js       safe Atlas event dimensions
+js/comparison.js      swipe, keyboard and button navigation
+lbz-measure.js        common measurement contract (live collection disabled)
 website-kit/          copy and pictures for liatbenzur.com (not served)
 robots.txt            lets search engines in and points to the sitemap
 sitemap.xml           the one public address
@@ -80,38 +82,32 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## 3. Turn on PostHog analytics
+## 3. Measurement and privacy
 
-Analytics is off until you do this. Nothing is loaded or sent before then.
+This release does not activate production tracking. It has no analytics SDK,
+network endpoint or analytics storage. The common LBZ runtime accepts an
+explicit opt-in on loopback for synthetic tests only. Production activation
+requires the central owner’s adapter, a separate review, approval, a new build
+and a new checksum. Keep these files together. Do not add a second tracker.
 
-1. In PostHog, copy the project API key (it starts with `phc_`). This key is
-   meant to be public, so it is safe in the page.
-2. In `index.html`, find `POSTHOG START`. Delete that line
-   (`<!-- POSTHOG START`) and the matching `POSTHOG END -->` line.
-3. Replace `phc_YOUR_PROJECT_KEY` with your key. For a project hosted in the EU,
-   also change `api_host` to `https://eu.i.posthog.com`.
-4. Deploy, open a profile, and look for `profile_opened` in PostHog's Activity view.
+Run `node tests/readiness.mjs` to check the business logic offline. The
+`launch:analytics` browser test supplies a synthetic bridge on localhost,
+rejects duplicate activations and distinguishes a print request from a file
+download. The private evidence package records journey definitions and tests.
 
-| Event                  | Sent when                                     | Properties                                   |
-| ---------------------- | --------------------------------------------- | -------------------------------------------- |
-| `finder_used`          | a reader changes an answer                    | the answers and the number of matches        |
-| `profile_opened`       | a profile opens                               | `function`, `via`                            |
-| `shortlist_started`    | a second vendor is shortlisted                | `count`                                      |
-| `shortlist_exported`   | Export buying brief is clicked                | `count`                                      |
-| `shortlist_shared`     | Share this shortlist is clicked               | `count`                                      |
-| `pricing_opened`       | the contracts panel opens                     | where from                                   |
-| `calculator_used`      | the calculator is changed                     | none of the numbers                          |
-| `advisory_cta_clicked` | a link to the contact form is clicked         | `placement`, `with_shortlist`                |
+An Atlas activation requires an explicit business problem choice or profile
+open. Completion requires viewing at least two vendors in the user’s own
+saved comparison after activation. Read-only shared lists, loading links,
+scrolling and printing alone cannot complete the funnel. Sharing is an
+attempt, a successful clipboard write or a manual recovery. Only an opened
+marked link establishes a recipient arrival.
 
-**Vendor choices stay private.** No event names a vendor. The snippet also strips
-everything after `#` from each address, because that part can name a vendor or a
-shortlist, and turns off feature flags, whose request would carry the full
-address. `launch:analytics` fails if a vendor gets through.
-
-Page views are recorded too. Click autocapture and session recording are off.
-PostHog stores a visitor id in the browser by default; if your visitors need a
-consent banner, or you would rather not have one, add `persistence: 'memory'`
-to the options in the snippet so nothing is stored.
+The host must never transmit URLs, arbitrary query strings, profile or
+software names, shortlist contents or calculator values to reporting.
+`lab_scenario` can only reach the contact form after the user selects the
+existing checkbox. Exclude it from analytics even then. The incoming campaign,
+last product and invitation placement have separate meanings. A click is not
+a delivered inquiry.
 
 ## 4. The 60-day refresh
 

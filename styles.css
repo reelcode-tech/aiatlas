@@ -856,7 +856,7 @@ h2:focus,
   background: #fff;
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(27, 36, 40, 0.78), 0 0 0 2.5px var(--card), 0 2px 4px 2px rgba(27, 36, 40, 0.16);
-  transition: scale 0.45s var(--spring), width 0.3s, height 0.3s, left 0.3s, top 0.3s, box-shadow 0.25s, opacity 0.3s, filter 0.3s;
+  transition: scale 0.45s var(--spring), box-shadow 0.25s, opacity 0.3s, filter 0.3s;
 }
 .place[data-type='incumbent'] .place-dot {
   border-radius: 3px;
@@ -1872,6 +1872,81 @@ button.pill:hover {
 
 .print-sheet {
   display: none;
+}
+
+/* Keep the native problem picker and show its complete selection. */
+.problem-select {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.problem-select select,
+#problem-value {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+#problem-value {
+  z-index: 1;
+  align-self: center;
+  margin: 4px 32px 4px 12px;
+  padding-block: 4px;
+  background: var(--white);
+  font-size: 15px;
+  line-height: 1.4;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.problem-select select {
+  height: 100%;
+  text-indent: -9999px;
+}
+.problem-select option, .problem-select optgroup {
+  text-indent: 0;
+}
+.compare-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.compare-nav:not([hidden]) + .compare-grid { margin-top: 8px; }
+.compare-nav button { padding: 8px 12px; }
+.compare-nav [aria-disabled='true'] {
+  border-color: var(--line);
+  color: #595959;
+  background: var(--white);
+  cursor: default;
+}
+.compare-nav span { font-variant-numeric: tabular-nums; text-align: center; }
+.manual-link {
+  display: block;
+  min-width: 0;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.manual-link textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  font-size: 16px;
+  color: var(--ink);
+  border: 1px solid var(--field);
+  border-radius: 4px;
+}
+.dossier .manual-link { margin: 8px 16px; }
+.calc-error, #calc-message { color: var(--cta); font-size: 16px; }
+.calc input[aria-invalid='true'] { border-color: var(--cta); }
+.calc-out div { flex-wrap: wrap; row-gap: 4px; }
+.calc-out dd { max-width: 100%; margin-left: auto; overflow-wrap: anywhere; }
+@media (max-width: 599px) {
+  .compare-grid:not([style='--cols:1']) {
+    grid-template-columns: repeat(var(--cols), min(296px, 100%));
+  }
+  .cmp-col { padding: 16px; }
+  .calc-fields .field input { font-size: 16px; }
+  .calc-out div:first-child dd { font-size: 24px; }
 }
 @media print {
   @page {

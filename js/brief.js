@@ -30,13 +30,18 @@ function compareTable(vs) {
     </table>`;
 }
 
-function effortGap(vs) {
-  const by = [...vs].sort((a, b) => a.liftIndex - b.liftIndex);
-  const low = by[0];
-  const high = by[by.length - 1];
+export function effortGap(vs) {
+  if (!vs.length) return '';
+  const ranked = [...vs].sort((a, b) => a.liftIndex - b.liftIndex || a.name.localeCompare(b.name, 'en'));
+  const low = ranked[0], high = ranked[ranked.length - 1];
   if (vs.length === 1) return `${low.name} is rated ${low.lift} and is typically live in ${lower(low.ttv.main)}.`;
   if (low.liftIndex === high.liftIndex) return `All of these are rated ${low.lift}, so effort alone won’t separate them. Compare how much of your team’s time each one needs.`;
-  return `${low.name} is likely to ask the least of your team (${low.lift}, ${lower(low.ttv.main)}). ${high.name} is likely to ask the most (${high.lift}, ${lower(high.ttv.main)}). Price the difference before you compare license fees.`;
+  const level = (item, rank) => {
+    const names = ranked.filter((v) => v.liftIndex === item.liftIndex).map((v) => v.name);
+    const who = new Intl.ListFormat('en').format(names);
+    return `${who} ${names.length === 1 ? 'has' : 'tie for'} the ${rank} implementation effort rating (${item.lift}).`;
+  };
+  return `${level(low, 'lowest')} ${level(high, 'highest')} Ask each vendor how much staff time you’ll need before you compare license fees.`;
 }
 
 function candidate(v, i, notes) {

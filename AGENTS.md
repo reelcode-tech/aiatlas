@@ -77,8 +77,7 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
     commercial relationship with any listed vendor, and used to work at Microsoft. Liat confirmed this on December
     27, 2026. Ask again before adding a vendor, and at each refresh.
 
-Never commit API keys. The PostHog project key is the one exception; it is
-designed to be public.
+Never commit API keys or install a separate tracker. Grok owns the common measurement adapter.
 
 ## Testing
 
@@ -126,7 +125,7 @@ minutes before trying the live site again.
 | `launch:links`, `launch:step` | Copy Link, sharing, byline and advisory links; arrow keys and focus |
 | `launch:print` | the brief holds only saved vendors, with header and footer on every page |
 | `launch:axe` | axe-core on nine views at each width, plus a keyboard pass |
-| `launch:analytics` | PostHog is off by default; all eight events arrive when it is on, and none names a vendor |
+| `launch:analytics` | disabled without a central adapter, source retention, exclusions, synthetic consent and interaction semantics |
 | `launch:seo` | search and social tags, favicon, structured data |
 
 Two helpers are not part of the suite. With a server on port 8000,
@@ -163,7 +162,7 @@ whether something looks wrong.
 - **There is one page.** Crawlers that do not run JavaScript see the summary, the
   structured data and `vendors.json`, but not a page per vendor.
 - **Shortlists live in one browser** and do not follow a reader to another device.
-- **The PostHog snippet is off** until someone adds a project key.
+- **Live tracking is disabled.** The common runtime only supports synthetic local checks in this release.
 - **The structured data has no license,** because the owner has not chosen terms.
 - **CoCounsel's price is marked for recheck** (`pricing_under_review`). Its
   in-house page listed $340.85 a month, but a later review could not find it there.

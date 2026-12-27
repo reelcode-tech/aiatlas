@@ -5,7 +5,8 @@ import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
 import { contactUrl } from './contact.js';
 import { calculatorHtml, wireCalculator } from './calculator.js';
-import { track } from './analytics.js';
+import { track, watchAdvisory, sharedLink, filterDetail } from './analytics.js';
+import { attachComparison } from './comparison.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -55,6 +56,14 @@ let atlas;
 let map;
 let saved;
 let lastCleared = null;
+// Count a saved comparison only after a recorded problem or profile action.
+// Reset the funnel on a consent boundary. No backfill of pre-consent actions.
+let activated = false;
+function activate(event, props) {
+  if (!track(event, props)) return;
+  activated = true;
+  track('experience_start');
+}
 let list = { items: [], total: 0, relax: [] };
 let opener = null;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,6 +115,7 @@ async function start(restored = {}) {
   renderAbout();
   renderPricing();
   wire();
+  watchAdvisory(document);
   saved.onChange(refreshSaved);
   refreshSaved();
 
@@ -118,7 +128,17 @@ async function start(restored = {}) {
   if (route?.vendor) state.vendorId = route.vendor;
   if (state.q.fn && state.view === 'atlas') state.focusFn = state.q.fn;
 
+  // A deep link shows a result immediately. Opening it alone is not engagement.
   setView(state.view, { mode: state.mode });
+  const entry = () => track('atlas_entry', { mode: state.view === 'atlas' ? 'map' : 'finder' });
+  entry();
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) { activated = false; entry(); }
+  });
+  window.addEventListener('lbz:consent', () => {
+    if (window.LBZ?.health?.().state !== 'active') activated = false;
+    entry();
+  });
   if (state.vendorId) openVendor(state.vendorId, { via: 'link', focus: false });
   map.resize();
   syncMap({ instant: true });
@@ -197,10 +217,14 @@ function syncHash() {
 
 // ---- Views -------------------------------------------------------------------
 
+const currentMode = () => state.view === 'atlas' ? 'map' : state.mode === 'saved' ? 'shortlist' : 'finder';
+
 function setView(view, { mode = state.mode } = {}) {
+  const prev = currentMode();
   state.view = view;
   state.mode = view === 'finder' ? mode : 'matches';
   if (state.mode !== 'saved') state.shared = null;
+  if (prev !== currentMode() && app.dataset.ready === 'true') track('view_selected', { mode: currentMode() });
   app.dataset.view = view;
   app.dataset.mode = state.mode;
   const savedView = view === 'finder' && state.mode === 'saved';
@@ -209,6 +233,10 @@ function setView(view, { mode = state.mode } = {}) {
   els.savedOpen.setAttribute('aria-pressed', String(savedView));
   els.sheet.hidden = view !== 'atlas';
   els.compare.hidden = view !== 'finder';
+  if (els.compare.hidden) {
+    stopCompare?.();
+    stopCompare = null;
+  }
   els.filters.hidden = savedView;
   $('filter-foot').hidden = savedView;
   hidePreview();
@@ -252,15 +280,17 @@ function refreshSaved() {
   if (state.view === 'finder' && state.mode === 'saved') renderCompare();
 }
 
-let started = false;
 function toggleSaved(id) {
   if (!atlas.byId.has(id)) return;
   lastCleared = null;
-  saved.toggle(id);
-  if (saved.size >= 2 && !started) {
-    started = true;
-    track('shortlist_started', { count: saved.size });
-  }
+  const added = saved.toggle(id);
+  track('shortlist_changed', { count: saved.size, action: added ? 'add' : 'remove' });
+}
+
+function replaceSaved(ids, action) {
+  const before = saved.size;
+  saved.replace(ids);
+  if (saved.size !== before) track('shortlist_changed', { count: saved.size, action });
 }
 
 // ---- Filters -------------------------------------------------------------------
@@ -273,22 +303,32 @@ function renderFilters() {
   const opt = (value, label, on) => `<option value="${esc(value)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
   const set = (slot, inner) => (els.filters.querySelector(`[data-slot="${slot}"]`).innerHTML = inner);
   set('fn', opt('', 'Any department', !q.fn) + atlas.functions.map((f) => opt(f.name, f.name, q.fn === f.name)).join(''));
-  const subs = (f) => f.subs.map((s) => opt(s.name, s.goal === s.name ? s.name : `${s.goal} (${s.name})`, q.sub === s.name)).join('');
+  const subs = (f) => f.subs.map((s) => opt(s.name, s.goal, q.sub === s.name)).join('');
   const fns = atlas.functions.filter((f) => !q.fn || f.name === q.fn);
   set('sub', opt('', 'Choose a problem', !q.sub) + (fns.length === 1 ? subs(fns[0]) : fns.map((f) => `<optgroup label="${esc(f.name)}">${subs(f)}</optgroup>`).join('')));
+  $('problem-value').textContent = q.sub ? goalOf(q.sub) : 'Choose a problem';
   set('lift', opt('', 'Any effort', !q.lift) + atlas.lifts.map((l) => opt(l.name, l.name, q.lift === l.name)).join(''));
   set('size', opt('', 'Any size', !q.size) + atlas.sizes.map((s) => opt(s, s === 'SMB' ? 'Small business' : s, q.size === s)).join(''));
   set('own', opt('', 'None selected', !q.own) + atlas.software.map((s) => opt(s.name, s.name, q.own === s.name)).join(''));
 }
 
 function setQuery(patch) {
+  const previous = { ...state.q };
   const before = state.q.fn;
   Object.assign(state.q, patch);
   // A problem belongs to one department, so choosing it settles both.
   const s = atlas.subs.find((x) => x.name === state.q.sub);
   if (s && patch.sub) state.q.fn = s.fn;
   if (s && 'fn' in patch && state.q.fn !== s.fn) state.q.sub = '';
-  if (hasQuery(state.q)) track('finder_used', { function: state.q.fn, problem: state.q.sub, effort: state.q.lift, size: state.q.size, matches: countWith({}) });
+  const keys = Object.keys(patch);
+  const key = keys.length > 1 && keys.every((k) => !patch[k]) ? 'reset' : keys[0];
+  if (keys.some((k) => previous[k] !== state.q[k])) {
+    const detail = filterDetail(key, state.q[key], s);
+    const matches = countWith({});
+    track('filter_applied', { ...detail, match_count: matches });
+    if (key === 'sub' && state.q.sub) activate('problem_selected', { problem: detail.value });
+    if (!matches) track('zero_results', { filter: detail.filter });
+  }
   applyQuery();
   if (state.view === 'atlas' && before !== state.q.fn) {
     if (state.q.fn) openFunction(state.q.fn);
@@ -499,7 +539,7 @@ function openVendor(id, opts = {}) {
   app.inert = true;
   document.documentElement.classList.add('is-covered');
   syncHash();
-  track('profile_opened', { function: v.fn, via: opts.via || state.view });
+  if (opts.via !== 'link') activate('dossier_opened', { placement: opts.via || currentMode() });
   if (opts.focus !== false) els.dossier.querySelector(opts.focus || '.dossier-scroll').focus({ preventScroll: true });
 }
 
@@ -538,53 +578,55 @@ function showOnMap(id) {
 
 // ---- Copying links -----------------------------------------------------------------
 
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Older browsers and pages without clipboard permission.
-    const back = document.activeElement;
-    const box = document.createElement('textarea');
-    box.value = text;
-    box.setAttribute('readonly', '');
-    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-    document.body.append(box);
-    box.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      /* reported below */
-    }
-    box.remove();
-    back?.focus?.({ preventScroll: true });
-    return ok;
-  }
-}
-
-const pageUrl = (hash) => `${location.href.split('#')[0]}#${hash}`;
-
+// Strip incoming campaigns and site parameters. Only an explicit share
+// carries the requested profile or shortlist, in the local fragment.
+const pageUrl = (hash) => `${location.origin}${location.pathname}#${hash}`;
 const timers = new WeakMap();
 async function copyLink(btn, url, status) {
-  const ok = await copyText(url);
-  if (!btn.isConnected) return ok;
+  if (btn.dataset.copying) return;
+  btn.dataset.copying = 'true';
+  const props = { kind: 'share', placement: btn.dataset.act === 'copy' ? 'profile' : 'shortlist' };
+  track('share_initiated', props);
+  const link = sharedLink(url);
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(link);
+    ok = true;
+  } catch { /* offer the actual link below, including when access is denied */ }
+  delete btn.dataset.copying;
+  if (ok) track('copy_succeeded', props);
+  if (!btn.isConnected) return;
   const word = btn.querySelector('.copy-word');
   const icon = btn.querySelector('.copy-icon');
   btn.dataset.label ||= word.textContent;
   clearTimeout(timers.get(btn));
-  const say = ok ? 'Link copied' : 'Copy it from the address bar';
+  const bar = status.parentElement;
+  if (bar.nextElementSibling?.matches('.manual-link')) bar.nextElementSibling.remove();
+  const say = ok ? 'Link copied' : 'Copy the link below';
   btn.classList.toggle('is-done', ok);
   word.textContent = say;
   icon.innerHTML = ok ? ICON.check : ICON.link;
-  if (status) status.textContent = say;
+  status.textContent = say;
+  if (!ok) {
+    const label = document.createElement('label');
+    label.className = 'manual-link';
+    label.textContent = 'Your browser blocked copying. Select and copy this link.';
+    const box = document.createElement('textarea');
+    box.readOnly = true;
+    box.rows = 3;
+    box.value = link;
+    label.append(box);
+    bar.after(label);
+    box.focus();
+    box.select();
+    track('copy_manual', props);
+  }
   timers.set(btn, setTimeout(() => {
     btn.classList.remove('is-done');
     word.textContent = btn.dataset.label;
     icon.innerHTML = ICON.link;
-    if (status) status.textContent = '';
+    status.textContent = '';
   }, ok ? 2000 : 4000));
-  return ok;
 }
 
 // ---- Map sync ------------------------------------------------------------------------
@@ -670,10 +712,10 @@ const gridHtml = (vs, opts) => `
 function cautionHtml(vs) {
   if (vs.length < 2) return '';
   return `
-    <aside class="caution">
+    <div class="caution" role="note">
       <p><strong>Don’t rank vendors on these results alone.</strong> Each one was measured differently, at a different company.</p>
       ${mixedMeasures(vs) ? '<p>Containment and deflection count the conversations that never reached a person. Resolution counts the problems solved. A 61% containment rate may be worse than a 51% resolution rate. Ask what happened to the customers who never got an answer.</p>' : ''}
-    </aside>`;
+    </div>`;
 }
 
 // "Before buying another platform, check what you already pay for."
@@ -684,18 +726,40 @@ function ownedHtml() {
   const fits = v.sub === state.q.sub;
   const near = !fits && v.fn === state.q.fn;
   if (!fits && !near)
-    return `<aside class="caution"><p><strong>You already use ${esc(own.name)}.</strong> The Atlas doesn’t list a ${esc(own.name)} product for this problem. Ask your account manager before you assume there isn’t one.</p></aside>`;
+    return `<div class="caution" role="note"><p><strong>You already use ${esc(own.name)}.</strong> The Atlas doesn’t list a ${esc(own.name)} product for this problem. Ask your account manager before you assume there isn’t one.</p></div>`;
   return `
-    <aside class="caution">
+    <div class="caution" role="note">
       <p><strong>You already use ${esc(own.name)}.</strong> Before you buy another platform, check whether you’re already paying for ${esc(v.name)}, or could add it to your contract${near ? `. It covers ${esc(v.sub)}, so confirm that it fits this problem` : ''}.</p>
       <button type="button" class="link" data-act="dossier" data-id="${esc(v.id)}">See the ${esc(v.name)} profile</button>
-    </aside>`;
+    </div>`;
 }
 
 const cardsHtml = (cards) =>
   `<div class="pick-grid">${cards.map((c) => `<button type="button" class="pick" ${c.attr}><span class="pick-title">${esc(c.title)}</span><span class="pick-text">${esc(c.text)}</span><span class="pick-n">${esc(c.n)}</span></button>`).join('')}</div>`;
 
+let stopCompare;
 function renderCompare() {
+  stopCompare?.();
+  paintCompare();
+  watchAdvisory(els.compare);
+  const grid = els.compare.querySelector('.compare-grid');
+  const placement = currentMode();
+  stopCompare = attachComparison(grid, () => {
+    track('comparison_navigated', { placement });
+  });
+}
+
+// Count deliberate comparisons, not language changes, redraws, imports
+// from another tab or the initial rendering of a link sent by a colleague.
+function compareIntent() {
+  if (els.compare.hidden) return;
+  const count = els.compare.querySelectorAll('.cmp-col').length;
+  if (count < 2) return;
+  track('comparison_opened', { count, placement: currentMode() });
+  if (activated && currentMode() === 'shortlist' && !state.shared) track('experience_complete', { stage: 'comparison' });
+}
+
+function paintCompare() {
   if (state.mode === 'saved') return renderSaved();
   const q = state.q;
 
@@ -736,11 +800,11 @@ function renderCompare() {
     ${items.length ? gridHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
     ${
       total < 3
-        ? `<aside class="gap card">
+        ? `<div class="gap card">
             <h3>Evaluating a vendor you don’t see here?</h3>
             <p>I’m still researching ${esc(q.sub)}, so this isn’t the whole market. I can help you assess the vendor you’re considering.</p>
             <p class="acts">${ctaLink('finder_gap', 'Discuss a vendor decision')}${relaxHtml}</p>
-          </aside>`
+          </div>`
         : ''
     }`;
 }
@@ -751,19 +815,19 @@ const ctaLink = (placement, label, names = []) =>
   `<a class="btn btn-main" href="${esc(contactUrl(placement, names))}" target="_blank" rel="noopener" data-cta="${placement}">${label} <span aria-hidden="true">→</span></a>`;
 
 const reviewHtml = () => `
-  <aside class="card advice">
+  <div class="card advice">
     <h3>Before you commit to a vendor</h3>
     <p>A good demo can make almost anything look easy. I help leadership teams challenge the business case and uncover implementation costs before they sign.</p>
     <label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>
     <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}<span class="note">30-minute introductory conversation.</span></p>
-  </aside>`;
+  </div>`;
 
 // ---- The shortlist ----------------------------------------------------------------------------
 
 function exportBrief() {
   const n = (state.shared || saved.ids()).length;
   if (!n) return;
-  track('shortlist_exported', { count: n });
+  track('brief_export_requested', { count: n, format: 'print' });
   window.print();
 }
 
@@ -869,12 +933,12 @@ function renderPricing() {
         )
         .join('')}
     </ol>
-    <aside class="card advice">
+    <div class="card advice">
       <h3>Already have a quote?</h3>
       <p>Bring me the proposal. I’ll help you find what’s missing from the price.</p>
       <p class="acts">${ctaLink('contracts', 'Discuss a vendor decision')}</p>
-    </aside>`;
-  wireCalculator($('pricing-inner'), () => track('calculator_used'));
+    </div>`;
+  wireCalculator($('pricing-inner'), () => track('calculator_used'), () => track('calculator_invalid'));
 }
 
 function openPricing(via) {
@@ -882,12 +946,15 @@ function openPricing(via) {
   els.pricing.showModal();
   els.pricing.scrollTop = 0;
   syncHash();
-  track('pricing_opened', { via });
+  if (via !== 'link') track('guardrail_opened', { placement: via });
 }
 
 // ---- Events --------------------------------------------------------------------------------------------
 
 function wire() {
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#saved-open,#finder-cta,#hero-find,#tab-finder,.pick,[data-act="similar"],[data-act="relax"],[data-act="own-list"]')) compareIntent();
+  });
   $('tab-atlas').addEventListener('click', () => setView('atlas'));
   $('tab-finder').addEventListener('click', () => setView('finder', { mode: 'matches' }));
   $('hero-find').addEventListener('click', () => {
@@ -906,7 +973,7 @@ function wire() {
   els.filters.addEventListener('submit', (e) => e.preventDefault());
   els.filters.addEventListener('change', (e) => {
     const slot = e.target.dataset.slot;
-    if (slot) setQuery({ [slot]: e.target.value });
+    if (slot) { setQuery({ [slot]: e.target.value }); compareIntent(); }
   });
   els.reset.addEventListener('click', () => {
     setQuery(emptyQuery());
@@ -920,8 +987,6 @@ function wire() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act="save"]');
     if (b) toggleSaved(b.dataset.id);
-    const cta = e.target.closest('[data-cta]');
-    if (cta) track('advisory_cta_clicked', { placement: cta.dataset.cta, with_shortlist: cta.href.includes('lab_scenario') });
   });
   document.querySelector('.next [data-cta]').href = contactUrl('page');
   wirePrint();
@@ -958,7 +1023,9 @@ function wire() {
     if (act === 'copy') copyLink(b, pageUrl(v.id), els.dossier.querySelector('.copy-status'));
     if (act === 'similar') {
       closeVendor({ refocus: false });
-      Object.assign(state.q, emptyQuery(), { fn: v.fn, sub: v.sub, own: state.q.own });
+      const own = state.q.own;
+      Object.assign(state.q, emptyQuery(), { own });
+      setQuery({ sub: v.sub });
       setView('finder', { mode: 'matches' });
       scrollToTool();
     }
@@ -988,23 +1055,24 @@ function wire() {
     if (act === 'export') exportBrief();
     if (act === 'share') {
       const ids = state.shared || saved.ids();
-      if (await copyLink(b, pageUrl(`shortlist=${ids.join(',')}`), $('share-status'))) track('shortlist_shared', { count: ids.length });
+      await copyLink(b, pageUrl(`shortlist=${ids.join(',')}`), $('share-status'));
     }
     if (act === 'clear') {
       lastCleared = saved.ids();
-      saved.replace([]);
+      replaceSaved([], 'clear');
       nextStep();
     }
     if (act === 'undo-clear') {
       const back = lastCleared;
       lastCleared = null;
-      saved.replace(back);
+      replaceSaved(back, 'undo');
       nextStep();
     }
     if (act === 'adopt') {
       const ids = [...saved.ids(), ...state.shared];
       state.shared = null;
-      saved.replace(ids);
+      replaceSaved(ids, 'adopt');
+      compareIntent();
       syncHash();
       nextStep();
     }
@@ -1014,13 +1082,6 @@ function wire() {
       syncHash();
       nextStep();
     }
-  });
-  // Left and right arrows page through the comparison when it scrolls sideways.
-  els.compare.addEventListener('keydown', (e) => {
-    const grid = e.target.closest('.compare-grid');
-    if (!grid || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || grid.scrollWidth <= grid.clientWidth) return;
-    e.preventDefault();
-    grid.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * grid.clientWidth * 0.86, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   });
 
   for (const d of [els.about, els.pricing])
@@ -1034,7 +1095,7 @@ function wire() {
     const pill = e.target.closest('[data-act="pricing-vendor"]');
     if (!pill) return;
     els.pricing.close();
-    openVendor(pill.dataset.id);
+    openVendor(pill.dataset.id, { via: 'pricing' });
   });
   els.pricing.addEventListener('close', syncHash);
 

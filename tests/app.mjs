@@ -231,7 +231,14 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   await p.click('#pricing-open'); await p.waitForTimeout(600);
   const g = await p.evaluate(() => { const d = document.getElementById('pricing'); const r = d.getBoundingClientRect(); return { open: d.open, hash: location.hash, r: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], vw: innerWidth, vh: innerHeight, sx: d.scrollWidth - d.clientWidth, items: [...d.querySelectorAll('.guard')].map((li) => ({ name: li.querySelector('h4').textContent, benefit: li.querySelector('.guard-benefit span').textContent, check: li.querySelector('.guard-check span').textContent, who: [...li.querySelectorAll('.pill > span:last-child')].map((c) => c.textContent), linked: li.querySelectorAll('button.pill').length, marks: li.querySelectorAll('.pill .mark').length })) }; });
   const bill = () => p.evaluate(() => ['now', 'double', 'lost'].map((k) => document.getElementById('calc-' + k).textContent).join(' '));
-  ok(await bill() === '$720,000 $1,440,000 $72,000', `${tag} calculator example ${await bill()}`); await p.fill('#calc-price', '0.5'); ok(await bill() === '$360,000 $720,000 $36,000', `${tag} calculator updates`); await p.fill('#calc-volume', ''); ok(/^\$0 /.test(await bill()), `${tag} calculator copes with an empty box`);
+  ok(await bill() === '$720,000 $1,440,000 $72,000', `${tag} calculator example ${await bill()}`); await p.fill('#calc-price', '0.5'); ok(await bill() === '$360,000 $720,000 $36,000', `${tag} calculator updates`); await p.fill('#calc-volume', '');
+  ok(!(await bill()).trim() && await p.isVisible('#calc-volume-error') && await p.isHidden('.calc-out'), `${tag} empty volume pauses the estimate`);
+  await p.fill('#calc-volume','100000'); await p.fill('#calc-rate','101');
+  ok(!(await bill()).trim() && await p.isVisible('#calc-rate-error'), `${tag} high percentage rejected`);
+  await p.fill('#calc-rate','60'); await p.fill('#calc-price','-1');
+  ok(!(await bill()).trim() && await p.isVisible('#calc-price-error'), `${tag} negative price rejected`);
+  await p.fill('#calc-price','1');
+  ok(await bill() === '$720,000 $1,440,000 $72,000', `${tag} valid values restore estimate`);
   ok(g.open && g.hash === '#pricing' && g.r[0] >= 0 && g.r[2] <= g.vw + 1 && g.r[3] <= g.vh + 1 && g.sx <= 1, `${tag} dialog open and on screen ${JSON.stringify({ ...g, items: undefined })}`);
   ok(g.items.length === data.pricing_guardrails.length && g.items.length === 4, `${tag} guardrail count ${g.items.length}`);
   data.pricing_guardrails.forEach((x, i) => { const it = g.items[i] || {};

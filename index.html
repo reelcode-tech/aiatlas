@@ -89,29 +89,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600&family=Inter:wght@400..700&family=Inter+Tight:wght@500..600&family=Jost:wght@500..700&display=swap">
 <link rel="stylesheet" href="styles.css">
 
-<!-- ANALYTICS (off by default)
-     To switch on PostHog: delete the "POSTHOG START" and "POSTHOG END" lines
-     below and put your own project key in place of phc_YOUR_PROJECT_KEY.
-     EU projects: use https://eu.i.posthog.com as api_host. See README.md. -->
-<!-- POSTHOG START
-<script>
-!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias reset register register_once unregister opt_in_capturing opt_out_capturing has_opted_out_capturing has_opted_in_capturing set_config".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init('phc_YOUR_PROJECT_KEY', {
-  api_host: 'https://us.i.posthog.com',
-  person_profiles: 'identified_only',
-  autocapture: false,
-  disable_session_recording: true,
-  advanced_disable_feature_flags: true,
-  // The part after # can name a vendor or a shortlist, so it is never sent.
-  before_send: function (e) {
-    [e && e.properties, e && e.$set, e && e.$set_once].forEach(function (o) {
-      for (var k in o) if (typeof o[k] === 'string') o[k] = o[k].replace(/(https?:[^#\s]*)#\S*/g, '$1');
-    });
-    return e;
-  }
-});
-</script>
-POSTHOG END -->
+
 </head>
 <body>
 <a class="skip" href="#tool">Skip to the vendor tool</a>
@@ -165,7 +143,7 @@ POSTHOG END -->
 
         <form class="filters" id="filters" aria-label="Narrow the vendors">
           <div class="field"><label for="f-fn">My department</label><select id="f-fn" data-slot="fn"></select></div>
-          <div class="field"><label for="f-sub">What I need help with</label><select id="f-sub" data-slot="sub"></select></div>
+          <div class="field"><label for="f-sub">What I need help with</label><div class="problem-select"><select id="f-sub" data-slot="sub"></select><span id="problem-value" aria-hidden="true"></span></div></div>
           <div class="field"><label for="f-lift">Implementation effort</label><select id="f-lift" data-slot="lift"></select></div>
           <div class="field"><label for="f-size">Company size</label><select id="f-size" data-slot="size"></select></div>
           <div class="field"><label for="f-own">Software we already use</label><select id="f-own" data-slot="own"></select></div>
@@ -187,7 +165,7 @@ POSTHOG END -->
             </div>
             <div class="preview" id="preview" role="status" hidden></div>
           </div>
-          <aside class="index" id="index" aria-label="Vendors in this department" hidden></aside>
+          <section class="index" id="index" aria-label="Vendors in this department" hidden></section>
         </div>
 
         <section class="compare" id="compare" aria-label="Vendor comparison" hidden></section>
@@ -241,6 +219,7 @@ POSTHOG END -->
   <div class="panel-inner" id="pricing-inner"></div>
 </dialog>
 
+<script defer src="lbz-measure.js" data-lbz-product="atlas"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -408,7 +408,7 @@ export function createMap(root, atlas, on) {
 
   function tick(now) {
     raf = 0;
-    const dt = Math.min(0.034, (now - lastT) / 1000) || 0.016;
+    const dt = now > lastT ? Math.min(0.034, (now - lastT) / 1000) : 0.016;
     lastT = now;
     // A slightly under-damped spring: settles in about half a second with a
     // whisper of overshoot, like an instrument needle coming to rest.
@@ -424,7 +424,9 @@ export function createMap(root, atlas, on) {
     }
     if (!moving) Object.assign(cam, target, { vx: 0, vy: 0, vz: 0 });
     render();
-    if (moving) wake();
+    // Keep the previous rAF timestamp. Sampling performance.now() after
+    // every render used to subtract the paint work from the next spring step.
+    if (moving && !paused && !raf) raf = requestAnimationFrame(tick);
   }
 
   const project = (wx, wy, c = cam) => {
@@ -440,16 +442,17 @@ export function createMap(root, atlas, on) {
 
   function render() {
     const k = Math.exp(cam.z);
-    world.setAttribute('transform', `translate(${(vw / 2 - cam.x * k).toFixed(2)} ${(vh / 2 - cam.y * k).toFixed(2)}) scale(${k.toFixed(4)})`);
+    const ox = vw / 2 - cam.x * k, oy = vh / 2 - cam.y * k;
+    world.setAttribute('transform', `translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${k.toFixed(4)})`);
     for (const p of places) {
-      const [x, y] = project(p.wx, p.wy);
+      const x = ox + p.wx * k, y = oy + p.wy * k;
       p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
     }
     for (const isl of islands) {
-      const [x, y] = project(isl.cx, isl.top);
+      const x = ox + isl.cx * k, y = oy + isl.top * k;
       isl.title.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-100%)`;
       for (const pr of isl.provinces) {
-        const [px, py] = project(pr.wx, pr.wy);
+        const px = ox + pr.wx * k, py = oy + pr.wy * k;
         pr.el.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
       }
     }
@@ -576,8 +579,11 @@ export function createMap(root, atlas, on) {
           let cost = 0;
           for (const b of taken) if (b.owner !== p) cost += overlap(rect, b);
           // A name must read as its own pin's: nearer to it than to any other.
-          const own = reach(rect, p);
-          if (live.some((o) => o !== p && reach(rect, o) < own + 1)) cost += 80;
+          // Use the label box itself for distance. The asymmetric collision
+          // padding above made diagonal labels look closer to the wrong pin.
+          const textBox = { x: p.tx + dx, y: p.ty + dy, w, h };
+          const own = reach(textBox, p);
+          if (live.some((o) => o !== p && reach(textBox, o) < own + 1)) cost += 80;
           if (rect.x < 0 || rect.x + rect.w > vw) cost += 80;
           const hard = cost;
           for (const c of coast) if (overlap(rect, c)) cost += 9;

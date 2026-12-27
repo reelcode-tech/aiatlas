@@ -203,8 +203,8 @@
       "proof_points": [
         {
           "customer_name": "Countsy",
-          "use_case": "Automated invoice ingestion, GL coding, and approvals on NetSuite across 36,000 annual invoices.",
-          "measurable_outcome": "Vendor-reported: 78% autonomous invoice processing, 84% faster processing (<2 min/invoice), and 95% accuracy with <2-week client setups.",
+          "use_case": "Automated invoice entry and coding in NetSuite across 36,000 annual invoices.",
+          "measurable_outcome": "Vendor-reported: 78% of invoices needed no human input. Coding accuracy reached 95%. Countsy reported an average under two minutes per invoice, down from four to five.",
           "source_url": "https://www.vic.ai/resources/case-studies/countsy-case-study"
         },
         {
@@ -386,8 +386,8 @@
       "proof_points": [
         {
           "customer_name": "Prodigy Education",
-          "use_case": "Automated planning-cycle data preparation and cross-functional financial modeling.",
-          "measurable_outcome": "Vendor-reported: cut manual data work 86%, eliminating 2–3 days of effort per planning cycle.",
+          "use_case": "Automated data preparation for financial planning.",
+          "measurable_outcome": "Vendor-reported: Prodigy cut manual data consolidation time by 86%. The work previously took the team two to three days per planning cycle.",
           "source_url": "https://www.pigment.com/customer-stories/prodigy-education"
         },
         {
@@ -1323,9 +1323,9 @@
       "pricing_model": "Per-seat subscription (7-day free trial; team-scaled plans)",
       "proof_points": [
         {
-          "customer_name": "Panasonic",
-          "use_case": "Used Spellbook Associate within legal operations to assemble and review formal RFP documentation.",
-          "measurable_outcome": "Vendor-reported: saved 3 weeks building a formal RFP process.",
+          "customer_name": "Panasonic Automotive",
+          "use_case": "Created a process for selecting outside law firms, including the request for proposals and scoring criteria.",
+          "measurable_outcome": "Vendor-reported: the team built the process in four days. It expected the work to take about three weeks.",
           "source_url": "https://spellbook.com/stories/panasonic"
         },
         {
@@ -1610,8 +1610,8 @@
       "proof_points": [
         {
           "customer_name": "Regal Rexnord",
-          "use_case": "Deployed enterprise AI agents with Microsoft Copilot Studio across business teams.",
-          "measurable_outcome": "Vendor-reported: first enterprise-wide agent live in 1 month; business users build bounded agents in under 30 minutes.",
+          "use_case": "Moved its employee policy assistant, RRX GPT, to Copilot Studio.",
+          "measurable_outcome": "Vendor-reported: Regal deployed the replacement in one month. It later handled more than 2,000 employee inquiries a month.",
           "source_url": "https://www.microsoft.com/en/customers/story/26197-regal-rexnord-microsoft-copilot-studio/"
         },
         {

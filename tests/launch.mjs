@@ -46,11 +46,14 @@ if (run('links')) for (const [w, h, touch] of SIZES) {
   await p.click('.compare [data-act="clear"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => !document.querySelector('.compare .advice') && !document.querySelector('[data-act="export"]') && !document.getElementById('print-sheet').innerHTML), `${t} empty shortlist offers no export`);
   await p.click('#pricing-open'); await p.waitForTimeout(500); k = contact(await p.evaluate(() => document.querySelector('#pricing .advice a').href)); ok(k.ask === 'AI vendor evaluation' && !k.names, `${t} contracts advisory`);
   await p.context().close();
-  // clipboard API refused: the fallback still copies; both refused: say so
+  // A blocked clipboard shows the exact link without claiming success.
   const r = await open(w, h, touch, '#cx-sierra', { perms: false, init: () => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } }) });
-  await r.click('.copy'); await r.waitForTimeout(150); ok(await r.evaluate(() => document.querySelector('.copy').classList.contains('is-done')), `${t} copy fallback`);
-  await r.evaluate(() => { document.execCommand = () => false; }); await r.click('.copy'); await r.waitForTimeout(150);
-  ok(await r.evaluate(() => document.querySelector('.copy').classList.contains('is-done') === false && /address bar/.test(document.querySelector('.copy-status').textContent)), `${t} copy failure is reported`);
+  await r.click('.copy'); await r.waitForTimeout(150);
+  ok(await r.evaluate((url) => {
+    const fallback = document.querySelector('.manual-link textarea');
+    return !document.querySelector('.copy').classList.contains('is-done') && fallback?.value===url &&
+      fallback.readOnly && document.activeElement===fallback && /below/.test(document.querySelector('.copy-status').textContent);
+  }, BASE + '#cx-sierra'), `${t} exact selectable recovery on denied permission`);
   await r.context().close(); console.log(t, 'done');
 }
 
@@ -101,7 +104,7 @@ if (run('print')) {
 }
 
 if (run('axe')) {
-  const axe = fs.readFileSync(here + 'node_modules/axe-core/axe.min.js', 'utf8');
+  const axe = fs.readFileSync(process.env.ATLAS_AXE_FILE || here + 'node_modules/axe-core/axe.min.js', 'utf8');
   await Promise.all(SIZES.map(async ([w, h, touch]) => {
     const p = await open(w, h, touch, '', { save: ['cx-sierra', 'leg-harvey', 'mkt-writer'] }); const res = {};
     const scan = async (label) => { await p.waitForTimeout(900); await p.evaluate(axe); const r = await p.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })); res[label] = r.passes.length; for (const v of r.violations) fails.push(`[axe ${w} ${label}] ${v.impact} ${v.id} x${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' | ' + (n.any[0]?.message || n.all[0]?.message || '')).join(' ;; ').slice(0, 420)}`); };
@@ -119,26 +122,34 @@ if (run('axe')) {
 }
 
 if (run('analytics')) {
-  const arr = fs.readFileSync(here + 'node_modules/posthog-js/dist/array.js', 'utf8');
-  // off by default: nothing is requested, nothing is defined
-  const reqs = []; const off = await open(1440, 900, false, '#cx-sierra', { html: async (p) => p.on('request', (r) => reqs.push(r.url())) });
-  ok(await off.evaluate(() => !window.posthog) && !reqs.some((u) => /posthog/.test(u)), '[analytics] off by default'); await off.context().close();
-  // uncommented exactly as the README says, against the real PostHog library
-  const sent = []; let asset = '';
-  const p = await open(1440, 900, false, '#cx-sierra', { save: ['cx-sierra', 'leg-harvey'], init: () => { window.print = () => {}; Object.defineProperty(navigator, 'webdriver', { get: () => false }); }, html: async (p) => {
-    await p.route('**/index.html*', async (r) => { const t = fs.readFileSync(SRC + '/index.html', 'utf8'); const lines = t.split('\n'); const keep = lines.filter((l) => l !== '<!-- POSTHOG START' && l !== 'POSTHOG END -->'); ok(lines.length - keep.length === 2, '[analytics] exactly two marker lines'); await r.fulfill({ contentType: 'text/html', body: keep.join('\n').replace('phc_YOUR_PROJECT_KEY\', {', 'phc_test\', { opt_out_useragent_filter: true, request_batching: false, disable_compression: true,') }); });
-    await p.route(/posthog\.com/, (r) => { const u = r.request().url(); if (/array\.js/.test(u) && !/config/.test(u)) { asset = u; return r.fulfill({ contentType: 'text/javascript', body: arr, headers: { 'access-control-allow-origin': '*' } }); } const d = r.request().postData(); if (d) sent.push(d); return r.fulfill({ contentType: /\.js/.test(u) ? 'text/javascript' : 'application/json', body: /\.js/.test(u) ? '' : '{}', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); });
-    await p.route(/liatbenzur\.com/, (r) => r.fulfill({ body: 'ok', contentType: 'text/html' })); } });
-  await p.waitForTimeout(500); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); await p.click('.dossier .save'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
-  await p.click('#saved-open'); await p.waitForTimeout(500); await p.click('[data-act="export"]'); await p.click('[data-act="share"]'); await p.check('#share-names'); await p.click('.compare .advice a'); await p.waitForTimeout(300);
-  await p.click('#pricing-open'); await p.fill('#calc-price', '2'); await p.keyboard.press('Escape'); await p.click('#tab-finder'); await p.waitForTimeout(300); await p.selectOption('#f-fn', { index: 1 }); await p.waitForTimeout(1500);
-  const text = sent.map((s) => { try { return decodeURIComponent(s); } catch { return s; } }).join('\n');
-  for (const e of ['$pageview', 'profile_opened', 'finder_used', 'shortlist_started', 'shortlist_exported', 'shortlist_shared', 'pricing_opened', 'calculator_used', 'advisory_cta_clicked']) ok(text.includes(`"event":"${e}"`), `[analytics] ${e} not sent`);
-  const ours = sent.flatMap((s) => { try { const j = JSON.parse(s); return [j].flat().flatMap((x) => x.batch || x); } catch { return []; } }).filter((e) => /^(profile|finder|shortlist|pricing|calculator|advisory)/.test(e.event || '')).map((e) => JSON.stringify(Object.fromEntries(Object.entries(e.properties).filter(([k]) => !k.startsWith('$'))))).join(' ');
-  ok(ours.length > 50 && !data.vendors.some((v) => ours.includes(v.id) || ours.includes(`"${v.name}"`)), `[analytics] our events carry no vendor: ${ours.slice(0, 300)}`);
-  ok(!data.vendors.some((v) => text.includes(v.id)), `[analytics] a vendor id left the page: ${data.vendors.filter((v) => text.includes(v.id)).map((v) => v.id)}`);
-  ok(asset === 'https://us-assets.i.posthog.com/static/array.js', `[analytics] asset ${asset}`);
-  console.log('[analytics] events reaching PostHog:', [...new Set([...text.matchAll(/"event":"([^"]+)"/g)].map((m) => m[1]))].join(', ')); await p.context().close();
+  const off = await open(1440, 900, false, '#cx-sierra');
+  ok(await off.evaluate(() => !window.posthog && window.LBZ.health().state==='disabled'), '[analytics] no delivery bridge by default');
+  await off.context().close();
+  if (!['127.0.0.1','localhost','[::1]'].includes(new URL(BASE).hostname)) throw new Error('Synthetic analytics check is local only.');
+  const p = await open(390, 844, true, '?utm_source=linkedin&utm_medium=organic_social&utm_campaign=vendor-costs-27q1&utm_content=finder#finder', {
+    init: () => {
+      window.records=[]; window.print=()=>{};
+      window.LBZBridge={version:1, context:()=>({classification:'test',consent:'granted',internal:false,bot:false,new_session:true,visitor_type:'new'}),emit:r=>{window.records.push(r);return true}};
+      document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
+    }
+  });
+  await p.selectOption('#f-sub','Autonomous Support Agents');
+  await p.click('#compare [data-act="dossier"]');
+  await p.click('#dossier [data-act="close"]');
+  await p.waitForTimeout(400);
+  await p.locator('#compare .save').nth(0).click(); await p.locator('#compare .save').nth(1).click();
+  await p.click('#saved-open');await p.click('[data-act="export"]');
+  await p.click('[data-act="share"]');await p.waitForSelector('.is-done');
+  await p.check('#share-names');await p.click('[data-cta="shortlist"]');await p.click('#pricing-card');
+  await p.fill('#calc-volume','1123345');await p.fill('#calc-rate','101');await p.locator('#calc-rate').blur();
+  const rows=await p.evaluate(()=>window.records);
+  for (const event of ['eligible_arrival','atlas_entry','experience_start','problem_selected','brief_export_requested','experience_complete','copy_succeeded','share_initiated','guardrail_opened','calculator_invalid','calculator_used','cta_click','dossier_opened'])
+    ok(rows.filter(r=>r.event_name===event).length===1, '[analytics] once '+event);
+  ok(rows.filter(r=>r.event_name==='shortlist_changed').length===2,'[analytics] two additions');
+  ok(rows.every(r=>r.classification==='test'&&r.original_source==='linkedin'&&r.original_campaign==='vendor-costs-27q1'),'[analytics] source remains fixed');
+  const text=JSON.stringify(rows);
+  ok(!data.vendors.some(v=>text.includes(v.id)||text.includes('"'+v.name+'"'))&&!/lab_scenario|1123345|https?:|shortlist=/.test(text),'[analytics] no vendors, inputs or URLs');
+  await p.context().close();
 }
 
 if (run('seo')) {
