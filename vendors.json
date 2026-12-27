@@ -373,7 +373,7 @@
       "primary_function": "Finance & Accounting",
       "sub_category": "FP&A & Planning",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Late-stage ($100M+ ARR; pending ~$3B SAP acquisition closing H1 2027)",
+      "stage_or_maturity": "Late-stage ($100M+ ARR; SAP in exclusive talks to acquire)",
       "one_line_problem_solved": "Replaces brittle spreadsheets with elastic, AI-agent-assisted financial, workforce, and scenario modeling.",
       "target_company_size": [
         "Mid-Market",
@@ -397,7 +397,7 @@
           "source_url": "https://www.pigment.com/customer-stories/docker"
         }
       ],
-      "advisor_watchout": "SAP's pending ~$3B acquisition (expected H1 2027) creates medium-term packaging uncertainty for non-SAP mid-market buyers, and initial model design still requires strong FP&A systems ownership.",
+      "advisor_watchout": "SAP is in exclusive talks to buy Pigment, which creates medium-term packaging uncertainty for mid-market buyers who don't use SAP. Initial model design still requires strong FP&A systems ownership.",
       "rating_source_url": "https://www.g2.com/products/pigment-2024-01-19/reviews",
       "pricing_source_url": "https://kb.pigment.com/docs/pigment-license-types",
       "ownership_note": "SAP entered exclusive talks to buy Pigment on December 22, 2026. The deal is not final.",
