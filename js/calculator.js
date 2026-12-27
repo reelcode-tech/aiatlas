@@ -1,4 +1,4 @@
-// "What could this contract cost you?": usage pricing, worked through.
+// What an AI support vendor that bills per resolved conversation costs in a year.
 
 const money = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
@@ -7,17 +7,17 @@ export function annualCost({ volume, rate, price }) {
 }
 
 const FIELDS = [
-  { id: 'volume', label: 'Conversations a month', value: 100000, min: 0, max: 100000000, step: 1000 },
-  { id: 'rate', label: 'Billed as resolved (%)', value: 60, min: 0, max: 100, step: 1 },
-  { id: 'price', label: 'Price for each ($)', value: 1, min: 0, max: 1000, step: 0.01 },
+  { id: 'volume', label: 'Conversations a month', value: 100000, min: 0, max: 100000000, step: 'any', error: 'Enter a number from 0 to 100,000,000.' },
+  { id: 'rate', label: 'Billed as resolved (%)', value: 60, min: 0, max: 100, step: 'any', error: 'Enter a percentage from 0 to 100.' },
+  { id: 'price', label: 'Price for each ($)', value: 1, min: 0, max: 1000, step: 'any', error: 'Enter a price from $0 to $1,000.' },
 ];
 
 export const calculatorHtml = () => `
   <section class="calc" aria-labelledby="calc-title">
-    <h3 id="calc-title">Work out the annual bill</h3>
-    <p>These are example numbers. Replace them with the ones in your quote.</p>
+    <h3 id="calc-title">Estimate the cost of AI customer support</h3>
+    <p>For vendors that charge for each conversation they resolve. These are example numbers, so replace them with the ones in your quote.</p>
     <div class="calc-fields">
-      ${FIELDS.map((f) => `<div class="field"><label for="calc-${f.id}">${f.label}</label><input id="calc-${f.id}" type="number" inputmode="decimal" value="${f.value}" min="${f.min}" max="${f.max}" step="${f.step}"></div>`).join('')}
+      ${FIELDS.map((f) => `<div class="field"><label for="calc-${f.id}">${f.label}</label><input id="calc-${f.id}" type="number" inputmode="decimal" value="${f.value}" min="${f.min}" max="${f.max}" step="${f.step}" aria-describedby="calc-${f.id}-error"><p class="field-error" id="calc-${f.id}-error" role="alert"></p></div>`).join('')}
     </div>
     <dl class="calc-out" aria-live="polite">
       <div><dt>Annual vendor charges</dt><dd id="calc-now"></dd></div>
@@ -29,12 +29,26 @@ export const calculatorHtml = () => `
 
 export function wireCalculator(root, onUse = () => {}) {
   const input = (id) => root.querySelector(`#calc-${id}`);
+  const show = (id, text) => (root.querySelector(`#calc-${id}`).textContent = text);
+  // A number that can't be right gets a message and no total. Quietly fixing it
+  // would print a bill for a figure the reader never typed.
   const draw = () => {
-    const v = Object.fromEntries(FIELDS.map((f) => [f.id, Math.min(f.max, Math.max(f.min, Number(input(f.id).value) || 0))]));
+    const v = {};
+    let ok = true;
+    for (const f of FIELDS) {
+      const el = input(f.id);
+      const n = el.value.trim() === '' ? NaN : Number(el.value);
+      const good = n >= f.min && n <= f.max;
+      el.setAttribute('aria-invalid', String(!good));
+      const error = good ? '' : f.error;
+      if (root.querySelector(`#calc-${f.id}-error`).textContent !== error) show(`${f.id}-error`, error);
+      v[f.id] = n;
+      ok &&= good;
+    }
     const year = annualCost(v);
-    root.querySelector('#calc-now').textContent = money(year);
-    root.querySelector('#calc-double').textContent = money(year * 2);
-    root.querySelector('#calc-lost').textContent = money(year * 0.1);
+    show('now', ok ? money(year) : '—');
+    show('double', ok ? money(year * 2) : '—');
+    show('lost', ok ? money(year * 0.1) : '—');
   };
   let used = false;
   root.addEventListener('input', (e) => {

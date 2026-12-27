@@ -204,7 +204,7 @@
         {
           "customer_name": "Countsy",
           "use_case": "Automated invoice ingestion, GL coding, and approvals on NetSuite across 36,000 annual invoices.",
-          "measurable_outcome": "Vendor-reported: 78% autonomous invoice processing, 84% faster processing (<2 min/invoice), and 95% accuracy with <2-week client setups.",
+          "measurable_outcome": "Vendor-reported: 78% of invoices processed autonomously, 84% faster processing (under 2 minutes per invoice), up to 95% accuracy on invoice coding, and new clients set up within two weeks.",
           "source_url": "https://www.vic.ai/resources/case-studies/countsy-case-study"
         },
         {
@@ -387,7 +387,7 @@
         {
           "customer_name": "Prodigy Education",
           "use_case": "Automated planning-cycle data preparation and cross-functional financial modeling.",
-          "measurable_outcome": "Vendor-reported: cut manual data work 86%, eliminating 2–3 days of effort per planning cycle.",
+          "measurable_outcome": "Vendor-reported: cut manual data consolidation time by 86%. That work had taken the entire team 2–3 days each planning cycle.",
           "source_url": "https://www.pigment.com/customer-stories/prodigy-education"
         },
         {
@@ -1325,7 +1325,7 @@
         {
           "customer_name": "Panasonic",
           "use_case": "Used Spellbook Associate within legal operations to assemble and review formal RFP documentation.",
-          "measurable_outcome": "Vendor-reported: saved 3 weeks building a formal RFP process.",
+          "measurable_outcome": "Vendor-reported: completed an estimated three weeks of work in four days while building a formal RFP process.",
           "source_url": "https://spellbook.com/stories/panasonic"
         },
         {
@@ -1611,7 +1611,7 @@
         {
           "customer_name": "Regal Rexnord",
           "use_case": "Deployed enterprise AI agents with Microsoft Copilot Studio across business teams.",
-          "measurable_outcome": "Vendor-reported: first enterprise-wide agent live in 1 month; business users build bounded agents in under 30 minutes.",
+          "measurable_outcome": "Vendor-reported: first enterprise-wide agent live in 1 month. IT demonstrated to business users that an agent can be built in under 30 minutes.",
           "source_url": "https://www.microsoft.com/en/customers/story/26197-regal-rexnord-microsoft-copilot-studio/"
         },
         {

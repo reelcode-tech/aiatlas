@@ -3,6 +3,7 @@ import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
+import { differences, gaps, problemNotes } from './insight.js';
 import { contactUrl } from './contact.js';
 import { calculatorHtml, wireCalculator } from './calculator.js';
 import { track } from './analytics.js';
@@ -276,6 +277,7 @@ function renderFilters() {
   const subs = (f) => f.subs.map((s) => opt(s.name, s.goal === s.name ? s.name : `${s.goal} (${s.name})`, q.sub === s.name)).join('');
   const fns = atlas.functions.filter((f) => !q.fn || f.name === q.fn);
   set('sub', opt('', 'Choose a problem', !q.sub) + (fns.length === 1 ? subs(fns[0]) : fns.map((f) => `<optgroup label="${esc(f.name)}">${subs(f)}</optgroup>`).join('')));
+  $('f-sub-full').textContent = q.sub ? goalOf(q.sub) : 'Choose a problem';
   set('lift', opt('', 'Any effort', !q.lift) + atlas.lifts.map((l) => opt(l.name, l.name, q.lift === l.name)).join(''));
   set('size', opt('', 'Any size', !q.size) + atlas.sizes.map((s) => opt(s, s === 'SMB' ? 'Small business' : s, q.size === s)).join(''));
   set('own', opt('', 'None selected', !q.own) + atlas.software.map((s) => opt(s.name, s.name, q.own === s.name)).join(''));
@@ -433,8 +435,22 @@ const ratingHtml = (v) =>
 function notesFor(v) {
   const n = atlas.subs.find((s) => s.name === v.sub)?.notes;
   if (!n || (n.status !== 'approved' && !atlas.showDrafts)) return null;
-  return { draft: n.status !== 'approved', rows: [['Before you buy', n.before], ['What to test in a pilot', n.pilot], ['When to look elsewhere', n.elsewhere]].filter((r) => r[1]) };
+  return {
+    draft: n.status !== 'approved',
+    ask: n.ask || '',
+    askLabel: n.ask_label || 'Ask the vendor',
+    why: n.why || '',
+    rows: [['What to test in a pilot', n.pilot], ['When to look elsewhere', n.elsewhere]].filter((r) => r[1]),
+  };
 }
+
+const DRAFT = '<p class="tag">Draft for Liat to approve</p>';
+
+// The question for the vendor: the one thing to take away from every problem.
+const askHtml = (n, { sub = '' } = {}) =>
+  n?.ask
+    ? `<section class="ask"><h3 class="eyebrow">${esc(n.askLabel)}</h3>${sub ? `<p class="note">${esc(goalOf(sub))}</p>` : ''}${n.draft ? DRAFT : ''}<p class="ask-q">${esc(n.ask)}</p>${n.why ? `<p class="ask-why">${esc(n.why)}</p>` : ''}</section>`
+    : '';
 
 function renderDossier() {
   const v = atlas.byId.get(state.vendorId);
@@ -459,9 +475,10 @@ function renderDossier() {
         <p class="note">${esc(v.sub)}${v.sizes.length ? `. Built for ${esc(listAnd(v.sizes))} companies` : ''}. ${v.url ? extLink(v.url, v.domain) : ''}</p>
         ${v.ownership ? `<p class="flag"><strong>Ownership change.</strong> ${esc(v.ownership)} ${v.ownershipUrl ? extLink(v.ownershipUrl, 'Source') : ''}</p>` : ''}
       </header>
+      ${askHtml(notes)}
       ${sec('Reported customer results', `${v.proofs.map(proofHtml).join('')}<p class="note">Published by the vendor or its partners unless the label says otherwise. Use these results to decide what to test in your own pilot.</p>`, 'd-proof')}
       ${sec('What to watch for', `<p>${esc(v.watchout)}</p>`, 'd-watch')}
-      ${notes ? notes.rows.map(([t, x]) => sec(t, `${notes.draft ? '<p class="tag">Draft for Liat to approve</p>' : ''}<p>${esc(x)}</p>`, 'd-advice')).join('') : ''}
+      ${notes ? notes.rows.map(([t, x]) => sec(t, `${notes.draft ? DRAFT : ''}<p>${esc(x)}</p>`, 'd-advice')).join('') : ''}
       ${sec(
         'Implementation effort',
         `<div class="lift-row">${liftGauge(v)}<div><p class="lift-name">${esc(v.lift)}</p><p>${esc(lift?.gloss || '')}</p><p>Typically live in ${esc(time(v))}.</p></div></div>
@@ -475,7 +492,7 @@ function renderDossier() {
          ${v.guardrails.map((g) => `<p class="guardrail"><strong>${esc(g.model)}.</strong> ${esc(g.check)}</p>`).join('')}
          <button type="button" class="link" data-act="pricing">What to watch for in contracts</button>`,
       )}
-      ${sec('Questions to ask', `<ul class="questions">${questionsFor(v).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}
+      ${sec('More questions to ask', `<ul class="questions">${questionsFor(v).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}
       ${sec('Public rating', `${ratingHtml(v)}${v.ratingUrl ? `<p class="source">${extLink(v.ratingUrl, `Check the rating at ${domain(v.ratingUrl)}`)}</p>` : ''}<p>${esc(v.maturity)}</p><p class="note">Profile last reviewed ${esc(v.reviewed)}.</p>`)}
       <footer class="dossier-foot">
         <button type="button" class="btn btn-main" data-act="similar">Compare similar vendors</button>
@@ -660,6 +677,62 @@ function columnHtml(v, { rank = 0, bookmark = true } = {}) {
     </article>`;
 }
 
+// On a phone the cards show one at a time. The table above them compares every
+// vendor at a glance, and the bar says which card you are on and moves you.
+const summaryHtml = (vs) => `
+  <table class="cmp-sum">
+    <caption>At a glance</caption>
+    <thead><tr><th scope="col">Vendor</th><th scope="col">Effort</th><th scope="col">Rating</th></tr></thead>
+    <tbody>${vs
+      .map(
+        (v, i) =>
+          `<tr><th scope="row"><button type="button" class="link" data-act="jump" data-i="${i}">${esc(v.name)}</button></th><td>${esc(v.lift)}<span>${esc(time(v))}</span></td><td>${v.rating.score == null ? 'None' : v.rating.score.toFixed(1)}</td></tr>`,
+      )
+      .join('')}</tbody>
+  </table>
+  <div class="cmp-nav" role="group" aria-label="Move between vendors">
+    <button type="button" class="ctl" data-act="card-prev" aria-label="Previous vendor">${ICON.prev}</button>
+    <p aria-live="polite"><strong id="cmp-now">${esc(vs[0].name)}</strong><span id="cmp-pos">1 of ${vs.length}</span></p>
+    <button type="button" class="ctl" data-act="card-next" aria-label="Next vendor">${ICON.next}</button>
+  </div>`;
+
+const compareHtml = (vs, opts) => `<div class="cmp">${vs.length > 1 ? summaryHtml(vs) : ''}${gridHtml(vs, opts)}</div>`;
+
+const cardAt = (grid) => {
+  const cols = [...grid.children];
+  const off = (c) => Math.abs(c.offsetLeft - cols[0].offsetLeft - grid.scrollLeft);
+  return cols.reduce((best, c, i) => (off(c) < off(cols[best]) ? i : best), 0);
+};
+
+function markCard() {
+  const grid = els.compare.querySelector('.compare-grid');
+  if (!grid || !$('cmp-now')) return;
+  const i = cardAt(grid);
+  const n = grid.children.length;
+  const pos = `${i + 1} of ${n}`;
+  if ($('cmp-pos').textContent === pos && els.compare.querySelector('[data-act="card-prev"]').hasAttribute('aria-disabled')) return;
+  $('cmp-now').textContent = grid.children[i].querySelector('h3').textContent;
+  $('cmp-pos').textContent = pos;
+  els.compare.querySelector('[data-act="card-prev"]').setAttribute('aria-disabled', i === 0);
+  els.compare.querySelector('[data-act="card-next"]').setAttribute('aria-disabled', i === n - 1);
+}
+
+function showCard(i, { focus = false } = {}) {
+  const grid = els.compare.querySelector('.compare-grid');
+  const col = grid?.children[Math.max(0, Math.min(i, grid.children.length - 1))];
+  if (!col) return;
+  const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+  if (focus) {
+    const h = col.querySelector('h3');
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+  }
+  // One scroll at a time: some browsers drop the first when a second starts.
+  if (focus) grid.scrollTo({ left: col.offsetLeft - grid.children[0].offsetLeft });
+  else grid.scrollTo({ left: col.offsetLeft - grid.children[0].offsetLeft, behavior });
+  if (focus) els.compare.querySelector('.cmp-nav').scrollIntoView({ behavior, block: 'start' });
+}
+
 const gridHtml = (vs, opts) => `
   <div class="compare-grid" style="--cols:${vs.length}" tabindex="0" role="group" aria-label="${vs.length === 1 ? esc(vs[0].name) : `${vs.length} vendors compared`}">
     ${vs.map((v, i) => columnHtml(v, opts(i))).join('')}
@@ -695,7 +768,17 @@ function ownedHtml() {
 const cardsHtml = (cards) =>
   `<div class="pick-grid">${cards.map((c) => `<button type="button" class="pick" ${c.attr}><span class="pick-title">${esc(c.title)}</span><span class="pick-text">${esc(c.text)}</span><span class="pick-n">${esc(c.n)}</span></button>`).join('')}</div>`;
 
+// Redrawing (after a bookmark, say) keeps the reader on the card they were on.
 function renderCompare() {
+  const at = els.compare.querySelector('.compare-grid')?.scrollLeft || 0;
+  drawCompare();
+  const grid = els.compare.querySelector('.compare-grid');
+  if (!grid) return;
+  if (at) grid.scrollLeft = at;
+  markCard();
+}
+
+function drawCompare() {
   if (state.mode === 'saved') return renderSaved();
   const q = state.q;
 
@@ -722,18 +805,19 @@ function renderCompare() {
       : total === 1
         ? 'One vendor in this edition matches your requirements'
         : total > items.length
-          ? `${numberWord(items.length)} of ${total} matching vendors`
+          ? `The top ${numberWord(items.length).toLowerCase()} of ${total} matching vendors`
           : `${numberWord(total)} vendors in this edition match your requirements`;
   const relaxHtml = relax
     .map((r) => `<button type="button" class="btn btn-line" data-act="relax" data-key="${r.key}">Include ${r.key === 'lift' ? 'any implementation effort' : 'any company size'} (${plural(r.count, 'vendor')})</button>`)
     .join('');
   els.compare.innerHTML = `
     <button type="button" class="link" data-act="back-fn">${ICON.back}<span>Other ${esc(q.fn)} problems</span></button>
-    <h2>${esc(heading)}</h2>
-    <p class="lead">${esc(goalOf(q.sub))}.${total > 1 ? ' Highest public ratings first.' : ''}</p>
+    <h2>${esc(goalOf(q.sub))}</h2>
+    <p class="lead">${esc(heading)}.${total > 1 ? ' Highest public ratings first.' : ''}</p>
+    ${askHtml(problemNotes([{ sub: q.sub }], notesFor)[0])}
     ${ownedHtml()}
     ${cautionHtml(items)}
-    ${items.length ? gridHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
+    ${items.length ? compareHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
     ${
       total < 3
         ? `<aside class="gap card">
@@ -752,11 +836,24 @@ const ctaLink = (placement, label, names = []) =>
 
 const reviewHtml = () => `
   <aside class="card advice">
-    <h3>Before you commit to a vendor</h3>
-    <p>A good demo can make almost anything look easy. I help leadership teams challenge the business case and uncover implementation costs before they sign.</p>
+    <h3>Have two proposals you can’t compare?</h3>
+    <p>Bring them to a 30-minute conversation. We’ll identify the assumptions most likely to change your decision.</p>
     <label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>
-    <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}<span class="note">30-minute introductory conversation.</span></p>
+    <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}</p>
   </aside>`;
+
+// What the comparison comes down to, in words.
+function verdictHtml(vs) {
+  const list = (rows) => `<dl>${rows.map(([t, x]) => `<div><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
+  const apart = differences(vs);
+  const asks = problemNotes(vs, notesFor);
+  return `
+    <div class="verdict${apart.length ? '' : ' is-one'}">
+      ${apart.length ? `<section class="card"><h3>What separates them</h3>${list(apart)}</section>` : ''}
+      <section class="card"><h3>What you still don’t know</h3>${list(gaps(vs))}</section>
+    </div>
+    <div class="asks">${asks.map((n) => askHtml(n, { sub: asks.length > 1 ? n.sub : '' })).join('')}</div>`;
+}
 
 // ---- The shortlist ----------------------------------------------------------------------------
 
@@ -788,7 +885,7 @@ function renderSaved() {
   const vs = (shared || saved.ids()).map((id) => atlas.byId.get(id));
   const n = vs.length;
   const q = state.q;
-  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: q.sub && vs.some((v) => v.sub === q.sub) ? goalOf(q.sub) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
+  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: vs.every((v) => v.sub === vs[0].sub) ? goalOf(vs[0].sub) : q.sub && vs.some((v) => v.sub === q.sub) ? goalOf(q.sub) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
 
   if (!n) {
     els.compare.innerHTML = `
@@ -820,7 +917,8 @@ function renderSaved() {
       <span class="sr" id="share-status" role="status"></span>
     </p>
     ${cautionHtml(vs)}
-    ${gridHtml(vs, () => ({ bookmark: true }))}
+    ${compareHtml(vs, () => ({ bookmark: true }))}
+    ${verdictHtml(vs)}
     ${n > 1 ? reviewHtml() : ''}`;
 }
 
@@ -852,8 +950,7 @@ function renderPricing() {
   $('pricing-inner').innerHTML = `
     <header class="panel-head"><h2 id="pricing-title">What could this AI contract cost you?</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
     <p>The price per unit is easy to compare. The definition of a unit is where the money goes.</p>
-    ${calculatorHtml()}
-    <h3>What to settle before you sign</h3>
+    <h3 id="guard-title">What to settle before you sign</h3>
     <ol class="guard-list">
       ${atlas.guardrails
         .map(
@@ -869,6 +966,7 @@ function renderPricing() {
         )
         .join('')}
     </ol>
+    ${calculatorHtml()}
     <aside class="card advice">
       <h3>Already have a quote?</h3>
       <p>Bring me the proposal. I’ll help you find what’s missing from the price.</p>
@@ -877,8 +975,16 @@ function renderPricing() {
   wireCalculator($('pricing-inner'), () => track('calculator_used'));
 }
 
+const SUPPORT = 'Customer Support';
+
 function openPricing(via) {
   if (els.pricing.open) return;
+  // The calculator prices support conversations, so it leads only for a reader
+  // who is looking at customer support.
+  const fn = atlas.byId.get(state.vendorId)?.fn || state.q.fn;
+  const calc = els.pricing.querySelector('.calc');
+  if (fn === SUPPORT) $('guard-title').before(calc);
+  else els.pricing.querySelector('.advice').before(calc);
   els.pricing.showModal();
   els.pricing.scrollTop = 0;
   syncHash();
@@ -965,6 +1071,8 @@ function wire() {
   });
   els.scrim.addEventListener('click', () => closeVendor());
 
+  // Scrolling doesn't bubble, so listen on the way down.
+  els.compare.addEventListener('scroll', markCard, { capture: true, passive: true });
   els.compare.addEventListener('change', (e) => {
     if (e.target.id !== 'share-names') return;
     const ids = state.shared || saved.ids();
@@ -980,6 +1088,8 @@ function wire() {
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'dossier') openVendor(b.dataset.id);
+    if (act === 'jump') return showCard(Number(b.dataset.i), { focus: true });
+    if (act === 'card-prev' || act === 'card-next') return showCard(cardAt(els.compare.querySelector('.compare-grid')) + (act === 'card-next' ? 1 : -1));
     if (act === 'restart') setQuery({ fn: '', sub: '' });
     if (act === 'back-fn') setQuery({ sub: '' });
     if (act === 'relax') setQuery({ [b.dataset.key]: '' });

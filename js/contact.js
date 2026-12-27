@@ -1,7 +1,7 @@
 // The advisory link. It opens the contact form on liatbenzur.com and tells it
 // where the reader came from. The names of shortlisted vendors go along only
 // when the reader ticks the box. `lab_inquiry` picks the matching option in
-// the form's "What can I help with?" list, once that option exists there.
+// the form's "What can I help with?" list.
 
 const FORM = 'https://liatbenzur.com/contact-lbz-advisory/';
 

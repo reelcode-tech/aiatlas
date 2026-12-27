@@ -26,9 +26,10 @@ js/map.js             islands, camera, pins, label placement
 js/data.js            reads the two JSON files and matches vendors to answers
 js/marks.js           vendor marks, with a monogram when a PNG is missing
 js/shortlist.js       the saved shortlist (localStorage)
-js/calculator.js      the annual bill calculator
+js/calculator.js      the AI customer support cost estimate
 js/contact.js         links to the LBZ contact form
 js/brief.js           the printed buying brief
+js/insight.js         what separates a shortlist, and what is still unknown
 js/analytics.js       the eight analytics events
 website-kit/          copy and pictures for liatbenzur.com (not served)
 robots.txt            lets search engines in and points to the sitemap
@@ -157,10 +158,12 @@ such as "Resolve customer issues without adding headcount". A new category needs
 one. A problem can also carry buying notes in Liat's voice:
 
 ```json
-"notes": { "status": "approved", "before": "...", "pilot": "...", "elsewhere": "..." }
+"notes": { "status": "approved", "ask": "...", "why": "...", "pilot": "...", "elsewhere": "..." }
 ```
 
-They appear on every profile for that problem and in the buying brief. Add only
+`ask` is the one question to put to the vendor, and every problem needs one.
+`why` is optional, and so is `ask_label`, for a question meant for someone else.
+They appear with the matches, on every profile and in the buying brief. Add only
 notes that Liat has approved. The file is public, so drafts do not belong in it.
 
 If you change or add a business function, also edit the description in the

@@ -463,6 +463,10 @@ h2:focus,
   text-overflow: ellipsis;
   cursor: pointer;
 }
+/* the whole problem, however long. On phones it covers the clipped text. */
+.wide-pick span {
+  display: none;
+}
 .field select:hover,
 .field input:hover {
   border-color: var(--ink);
@@ -1357,6 +1361,61 @@ h2:focus,
   margin-top: 24px;
 }
 
+/* the question to ask, on every problem */
+.ask {
+  max-width: 720px;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.ask-q {
+  margin-top: 8px;
+  font: 600 24px/1.25 var(--head);
+  text-wrap: pretty;
+}
+.ask-why {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.dossier .ask {
+  background: var(--alt);
+}
+.asks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.asks .ask {
+  margin-top: 0;
+}
+.verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.verdict.is-one {
+  grid-template-columns: minmax(0, 720px);
+}
+.verdict h3 {
+  font-size: 24px;
+}
+.verdict dl > div {
+  margin-top: 16px;
+}
+.verdict dt {
+  font-weight: 600;
+}
+
+/* phones: every vendor at a glance, then one card at a time */
+.cmp-sum,
+.cmp-nav {
+  display: none;
+}
+
 /* ---- Before you sign ------------------------------------------------------------------------------------ */
 
 .next {
@@ -1642,6 +1701,18 @@ h2:focus,
   gap: 16px;
   margin-block: 16px;
 }
+.field-error {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--cta-deep);
+}
+.field-error:empty {
+  display: none;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--cta-deep);
+  box-shadow: inset 0 0 0 1px var(--cta-deep);
+}
 .calc-out div {
   display: flex;
   align-items: baseline;
@@ -1751,6 +1822,76 @@ button.pill:hover {
   .foot-end {
     margin-left: 0;
   }
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cmp-sum {
+    display: table;
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cmp-sum caption {
+    padding-bottom: 8px;
+    font: 600 20px/1.2 var(--head);
+    text-align: left;
+  }
+  .cmp-sum th,
+  .cmp-sum td {
+    padding: 4px 8px 4px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .cmp-sum thead th {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .cmp-sum :is(th, td):last-child {
+    padding-right: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp-sum td span {
+    display: block;
+    color: var(--ink-2);
+  }
+  .cmp-sum .link {
+    min-width: 44px;
+    text-align: left;
+  }
+  .cmp-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    padding-block: 8px;
+    background: var(--alt);
+  }
+  .cmp-nav p {
+    min-width: 0;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .cmp-nav span {
+    display: block;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .cmp-nav [aria-disabled='true'] {
+    border-color: var(--line);
+    color: var(--ink-2);
+    cursor: default;
+  }
+  .cmp-nav + .compare-grid {
+    grid-template-columns: repeat(var(--cols), 100%);
+    margin-top: 8px;
+    scroll-snap-type: x mandatory;
+  }
 }
 
 @media (max-width: 599.98px) {
@@ -1813,8 +1954,30 @@ button.pill:hover {
   .card {
     padding: 24px;
   }
-  .compare-grid:not([style='--cols:1']) {
-    grid-template-columns: repeat(var(--cols), 296px);
+  .wide-pick {
+    display: grid;
+  }
+  .wide-pick > * {
+    grid-area: 1 / 1;
+  }
+  .wide-pick select {
+    height: 100%;
+  }
+  .wide-pick span {
+    display: block;
+    align-self: center;
+    margin: 4px 32px 4px 4px;
+    padding: 8px;
+    background: var(--white);
+    font-size: 15px;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .ask {
+    padding: 16px;
+  }
+  .ask-q {
+    font-size: 20px;
   }
   .acts .btn {
     width: 100%;
@@ -1976,6 +2139,15 @@ button.pill:hover {
     gap: 4mm;
     padding: 1.6mm 0;
     border-top: 0.5pt solid #c9c3bc;
+  }
+  .ps-ask + .ps-ask {
+    margin-top: 5mm;
+  }
+  .ps-ask {
+    break-inside: avoid;
+  }
+  .ps-ask dl {
+    margin-top: 2mm;
   }
   .ps-row dt {
     font-weight: 600;
