@@ -357,8 +357,8 @@
         {
           "customer_name": "ResMed",
           "use_case": "Automated global cash application and remittance data aggregation across all business units.",
-          "measurable_outcome": "Vendor-reported: 95% automated cash application, 96% remittance hit rate, 50% less analyst time on aggregation, and a 33-day DSO reduction.",
-          "source_url": "https://www.highradius.com/resources/Blog/cash-application-automation/"
+          "measurable_outcome": "Vendor-reported: 95% automated cash application, 96% cash posting hit rate, 50% less analyst time on data aggregation and a 33-day DSO reduction.",
+          "source_url": "https://www.highradius.com/resources/case-studies/resmed/"
         }
       ],
       "advisor_watchout": "Over-engineered for SMBs; best reserved for high-volume B2B receivables teams willing to invest in multi-ERP integration, as G2 users flag occasional upload delays with mid-market ERPs.",
@@ -505,7 +505,7 @@
         {
           "customer_name": "Navigos Group",
           "use_case": "Deployed Semrush Enterprise AI Optimization to execute targeted AI-search content plays.",
-          "measurable_outcome": "Vendor-reported: +33% boost to AI search visibility.",
+          "measurable_outcome": "Vendor-reported: +33% share of voice in Google's AI Overviews and +30% in ChatGPT.",
           "source_url": "https://enterprise.semrush.com/customer-stories/navigos-group/"
         }
       ],
@@ -924,9 +924,9 @@
       "proof_points": [
         {
           "customer_name": "Sharrow Marine",
-          "use_case": "Deployed HubSpot AI customer matching and triage agents via a 90-day partner rollout.",
+          "use_case": "Deployed HubSpot AI customer matching and triage agents via a partner rollout.",
           "measurable_outcome": "Partner-reported: automated workload equal to 2 full-time roles and drove a 56% MoM sales lift through direct purchase.",
-          "source_url": "https://www.airopsagency.com/case-studies-1"
+          "source_url": "https://www.airopsagency.com/"
         }
       ],
       "advisor_watchout": "Only viable if already running HubSpot CRM; most AI agents require Pro/Enterprise tiers plus variable HubSpot Credits (~$1 per Prospecting Agent lead recommendation) that complicate monthly budgets.",
@@ -1066,7 +1066,7 @@
         {
           "customer_name": "IPSY",
           "use_case": "Unified post-merger support on Kustomer with Ada's ACX agent to resolve subscription and order inquiries.",
-          "measurable_outcome": "Vendor-reported: cut average resolution time by 34 hours, lifted CSAT from 58% to 76%, and delivered $2.7M estimated annual savings (943% ROI).",
+          "measurable_outcome": "Vendor-reported: cut average resolution time by 34 hours, lifted CSAT from 58% to 76% and saved an estimated $2.7M a year.",
           "source_url": "https://www.ada.cx/blog/ai-integrations-in-action-5-customer-service-success-stories/"
         },
         {
@@ -1221,8 +1221,8 @@
         {
           "customer_name": "Wiley",
           "use_case": "Deployed Agentforce autonomous agents on Service Cloud to absorb back-to-school support spikes.",
-          "measurable_outcome": "Vendor-reported: increased self-service resolution efficiency 40%+ and achieved 213% ROI.",
-          "source_url": "https://cxtoday.com/agentforce-case-studies"
+          "measurable_outcome": "Vendor-reported: Agentforce beat Wiley's previous chatbot by over 40% in case resolution in its first weeks. Wiley's wider Service Cloud rollout returned 213%.",
+          "source_url": "https://www.salesforce.com/customer-stories/wiley/"
         }
       ],
       "advisor_watchout": "Not plug-and-play: G2 reviewers flag complex Data Cloud setup, steep add-on credit costs, and limited utility if customer workflows live outside the Salesforce walled garden.",
@@ -1288,7 +1288,7 @@
         {
           "customer_name": "OMNIUX",
           "use_case": "Reviewed client NDAs, venue contracts, and operating agreements grounded in Practical Law.",
-          "measurable_outcome": "Vendor-reported: compressed 2-hour contract reviews to 5–10 minutes and saved $15K–$20K/month in outside counsel fees.",
+          "measurable_outcome": "Vendor-reported: cut one contract review from two and a half hours to 10 minutes. The CFO estimates savings of $15K–$20K a month in legal fees.",
           "source_url": "https://legal.thomsonreuters.com/en/insights/case-studies/how-cocounsel-reduces-legal-costs-and-accelerates-productivity-and-growth"
         },
         {
@@ -1464,8 +1464,8 @@
         {
           "customer_name": "UserEvidence",
           "use_case": "Automated compliance evidence collection and launched a customer-facing Vanta Trust Center.",
-          "measurable_outcome": "Vendor-reported: saved 240+ engineering hours and bypassed full manual security reviews on multiple enterprise deals.",
-          "source_url": "https://www.vanta.com/customers"
+          "measurable_outcome": "Vendor-reported: ready for a SOC 2 audit within a few months, with tens of thousands of dollars saved.",
+          "source_url": "https://www.vanta.com/customers/userevidence"
         },
         {
           "customer_name": "Henchman",
