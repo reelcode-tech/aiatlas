@@ -5,9 +5,8 @@ what it is, how it works, what must not change, and how to test it. `README.md`
 is the owner's manual (deployment, analytics, the 60-day data refresh).
 
 - **Live address:** https://aiatlas.liatbenzur.com
-  (`atlas.liatbenzur.com` is meant to redirect to it). The same site also answers
-  at https://aiatlas-six.vercel.app, so use that if the custom address does not
-  show the Atlas yet.
+  (`atlas.liatbenzur.com` redirects to it, and https://aiatlas-six.vercel.app
+  serves the same site)
 - **Owner:** Liat Ben-Zur, LBZ Advisory, https://liatbenzur.com
 - **Hosting:** Vercel, deployed from the `main` branch. A push to `main` goes live.
 
@@ -90,7 +89,8 @@ npm run test:live
 
 The live run checks that every public file is byte for byte the one in your
 checkout, so pull first. Then it opens all 47 dossiers at each of the three
-widths. For another address, use
+widths, with a 90-second pause before each, so it takes about five minutes. Behind an HTTPS proxy, set
+`NODE_USE_ENV_PROXY=1`. For another address, use
 `node run.mjs --live https://aiatlas-six.vercel.app`. To run some parts only, use
 `node run.mjs --only step,axe`.
 

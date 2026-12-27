@@ -43,8 +43,9 @@ if (live !== null) {
   for (const f of list) { const r = await fetch(new URL(f, base), { headers: { 'cache-control': 'no-cache' } }).catch((e) => ({ status: e.message })); if (r.status !== 200 || !Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(path.join(root, f)))) wrong.push(`${f} (${r.status}${r.status === 200 ? ', different content' : ''}${r.headers?.get('x-vercel-mitigated') ? ', bot protection' : ''})`); }
   if (wrong.length) bad++;
   console.log(`${wrong.length ? 'FAIL' : 'PASS'}  files  ${list.length - wrong.length} of ${list.length} public files match this checkout${wrong.length ? '\n  ' + wrong.join('\n  ') : ''}`);
+  if (!only.length || todo.length) await new Promise((ok) => setTimeout(ok, 90000));
   if (!only.length) todo.splice(0, todo.length, ...PARTS.filter(([s, p]) => s === 'app' && /^d\d/.test(p)));
 }
 const alone = todo.filter((x) => x[1] === 'hover'); const queue = todo.filter((x) => x[1] !== 'hover');
-await Promise.all((live === null ? [0, 1, 2] : [0]).map(async () => { while (queue.length) { await one(queue.shift()); if (live !== null) await new Promise((ok) => setTimeout(ok, 4000)); } })); for (const x of alone) await one(x);
+await Promise.all((live === null ? [0, 1, 2] : [0]).map(async () => { while (queue.length) { await one(queue.shift()); if (live !== null && queue.length) await new Promise((ok) => setTimeout(ok, 90000)); } })); for (const x of alone) await one(x);
 const total = todo.length + (live === null ? 0 : 1); console.log(bad ? `${bad} of ${total} parts failed. Full output is in tests/logs/.${live === null ? '' : ' If a page never loaded, the host may have challenged automated visits: wait a few minutes, then rerun that part with --only.'}` : `All ${total} part${total === 1 ? "" : "s"} passed.`); server?.close(); process.exit(bad ? 1 : 0);
