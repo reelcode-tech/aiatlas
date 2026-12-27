@@ -420,7 +420,7 @@
       "no_dev_team_lift": "Plug & Play",
       "time_to_value": "1–3 weeks",
       "public_rating": "4.5/5 on G2 (1,133 reviews, Dec 2026); 4.7/5 on Gartner Peer Insights",
-      "pricing_model": "Enterprise custom (retired lower $99–$399 self-serve tiers)",
+      "pricing_model": "Enterprise custom, by quote only (self-serve plans retired September 2026)",
       "proof_points": [
         {
           "customer_name": "Plaid",
@@ -437,8 +437,7 @@
       ],
       "advisor_watchout": "Steep enterprise custom pricing and potential data overload without a dedicated AEO owner; like the rest of the GEO category, directional citation scores remain hard to tie directly to closed-won revenue.",
       "rating_source_url": "https://www.g2.com/products/profound/reviews",
-      "pricing_source_url": "https://www.tryprofound.com/pricing",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.tryprofound.com/pricing"
     },
     {
       "id": "mkt-airops",
@@ -780,7 +779,7 @@
       "no_dev_team_lift": "Light IT",
       "time_to_value": "1–3 weeks",
       "public_rating": "4.6/5 on G2 (236 reviews, Dec 2026)",
-      "pricing_model": "Freemium + credit-based monthly tiers (from $167–$185/mo annual)",
+      "pricing_model": "Freemium + credit-based plans (Flex $50/mo; Launch $185/mo, or $167/mo billed annually; Growth from $495/mo)",
       "proof_points": [
         {
           "customer_name": "Oyster",
@@ -797,8 +796,7 @@
       ],
       "advisor_watchout": "Requires a technically minded RevOps operator ('GTM Engineer') to unlock value, and unguarded auto-run tables can burn through expensive enrichment credits rapidly.",
       "rating_source_url": "https://www.g2.com/products/clay-com-clay/reviews",
-      "pricing_source_url": "https://www.clay.com/pricing",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.clay.com/pricing"
     },
     {
       "id": "sal-apollo",
@@ -1137,7 +1135,7 @@
       "no_dev_team_lift": "Moderate Integration",
       "time_to_value": "6–12 weeks",
       "public_rating": "4.3/5 on G2 (46 reviews, Dec 2026)",
-      "pricing_model": "Enterprise custom (no published pricing)",
+      "pricing_model": "Enterprise custom (AWS Marketplace lists Agent Assist at $150,000 for 12 months, for up to 125,000 chats or 100,000 calls)",
       "proof_points": [
         {
           "customer_name": "Cox Communications",
@@ -1155,7 +1153,6 @@
       "advisor_watchout": "Unlisted enterprise pricing and ongoing model-tuning overhead (requiring an internal CX ops admin) make it best suited for large human-staffed contact centers.",
       "rating_source_url": "https://www.g2.com/products/cresta/reviews",
       "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-lmdwown6xoo6q",
-      "pricing_under_review": true,
       "ownership_note": "Salesforce agreed to buy Cresta on November 2, 2026. The deal has not closed.",
       "ownership_source_url": "https://www.salesforce.com/news/stories/salesforce-signs-definitive-agreement-to-acquire-cresta/"
     },
@@ -1213,7 +1210,7 @@
       "no_dev_team_lift": "Moderate Integration",
       "time_to_value": "4–12 weeks",
       "public_rating": "4.4/5 on G2 (7,358 Service reviews; 4.3/5 across 1,738 Agentforce platform reviews, Dec 2026)",
-      "pricing_model": "Per-seat Service Cloud ($175–$550/user/mo) + usage ($2/conversation or $500 per 100K Flex Credits)",
+      "pricing_model": "Per-seat Service Cloud (Core $195, Advanced $395, Max $550/user/mo, billed annually) + usage ($2/conversation or $500 per 100K Flex Credits)",
       "proof_points": [
         {
           "customer_name": "1-800Accountant",
@@ -1230,8 +1227,7 @@
       ],
       "advisor_watchout": "Not plug-and-play: G2 reviewers flag complex Data Cloud setup, steep add-on credit costs, and limited utility if customer workflows live outside the Salesforce walled garden.",
       "rating_source_url": "https://www.g2.com/products/agentforce-service-formerly-salesforce-service-cloud/reviews",
-      "pricing_source_url": "https://www.salesforce.com/service/pricing/",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.salesforce.com/service/pricing/"
     },
     {
       "id": "leg-harvey",
@@ -1287,7 +1283,7 @@
       "no_dev_team_lift": "Plug & Play",
       "time_to_value": "1–2 weeks",
       "public_rating": "4.8/5 on G2 (121 reviews, Dec 2026)",
-      "pricing_model": "Per-seat subscription (custom quote; typically bundled with Westlaw / Practical Law)",
+      "pricing_model": "Subscription (in-house plans listed from $340.85/mo; larger law firms by quote, often with Westlaw or Practical Law)",
       "proof_points": [
         {
           "customer_name": "OMNIUX",
@@ -1573,7 +1569,7 @@
       "no_dev_team_lift": "Plug & Play",
       "time_to_value": "1–2 weeks",
       "public_rating": "Widely adopted SMB/Mid-Market workspace standard (no standalone Notion AI G2 score)",
-      "pricing_model": "Per-seat SaaS + AI add-on ($8–$10/user/mo or bundled in upper tiers)",
+      "pricing_model": "Per-seat SaaS (Business $20/user/mo includes Notion AI) + $10 per 1,000 extra AI credits",
       "proof_points": [
         {
           "customer_name": "Ramp",
@@ -1590,8 +1586,7 @@
       ],
       "advisor_watchout": "Native Notion automations work well inside Notion databases but remain shallow for cross-system enterprise orchestration, and stale wiki pages quickly degrade AI Q&A reliability.",
       "rating_source_url": "https://www.g2.com/products/notion/reviews",
-      "pricing_source_url": "https://www.notion.com/pricing",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.notion.com/pricing"
     },
     {
       "id": "ops-m365-copilot",
@@ -1684,7 +1679,7 @@
       "no_dev_team_lift": "Moderate Integration",
       "time_to_value": "4–8 weeks",
       "public_rating": "4.7/5 on G2 (878 reviews, Dec 2026)",
-      "pricing_model": "Enterprise custom (no self-serve pricing; typically starts at $1,000+/mo)",
+      "pricing_model": "Free plan + self-serve Pro ($75–$1,275/mo by credits); Enterprise by quote",
       "proof_points": [
         {
           "customer_name": "Atlassian",
@@ -1701,8 +1696,7 @@
       ],
       "advisor_watchout": "Pricing escalates steeply as recipe counts and job volumes grow, and its low-code architecture requires a dedicated IT/RevOps systems admin rather than casual business users.",
       "rating_source_url": "https://www.g2.com/products/workato/reviews",
-      "pricing_source_url": "https://www.workato.com/pricing?audience=general",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.workato.com/pricing?audience=general"
     },
     {
       "id": "ops-uipath",
@@ -1793,7 +1787,7 @@
       "no_dev_team_lift": "Moderate Integration",
       "time_to_value": "6–12 weeks (G2 user average: ~3 months)",
       "public_rating": "4.3/5 on G2 for AI Agents (515 reviews); Moveworks 4.4/5 (126 reviews, Dec 2026)",
-      "pricing_model": "Enterprise custom (Pro Plus / Enterprise Plus uplift + Assist consumption entitlements)",
+      "pricing_model": "Enterprise custom (Foundation, Advanced and Prime tiers, each with Now Assist and an Assist allowance)",
       "proof_points": [
         {
           "customer_name": "Unity (via Moveworks)",
@@ -1810,8 +1804,7 @@
       ],
       "advisor_watchout": "Compelling for existing ServiceNow estates but expensive and integration-heavy as a greenfield AI layer; buyers should also clarify Moveworks packaging and roadmap overlap post-acquisition.",
       "rating_source_url": "https://www.g2.com/products/servicenow-ai-agents/reviews",
-      "pricing_source_url": "https://www.servicenow.com/products/itsm/pricing.html",
-      "pricing_under_review": true
+      "pricing_source_url": "https://www.servicenow.com/products/itsm/pricing.html"
     }
   ]
 }

@@ -162,8 +162,8 @@ whether something looks wrong.
 - **Shortlists live in one browser** and do not follow a reader to another device.
 - **The PostHog snippet is off** until someone adds a project key.
 - **The structured data has no license,** because the owner has not chosen terms.
-- **Eight prices are marked for recheck** (`pricing_under_review`) because newer
-  public prices disagree with the recorded ones.
+- **CoCounsel's price is marked for recheck** (`pricing_under_review`). Its
+  in-house page listed $340.85 a month, but a later review could not find it there.
 - **The contact form has no "AI vendor evaluation" choice yet,** so the link's
   request to select it does nothing until someone adds it in WordPress.
 
