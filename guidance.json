@@ -1,5 +1,5 @@
 {
-  "about": "Plain-language wording that sits on top of vendors.json. Facts stay in vendors.json. A problem can also carry buying notes in Liat's voice: \"notes\": { \"status\": \"approved\", \"before\": \"...\", \"pilot\": \"...\", \"elsewhere\": \"...\" }. Add only notes Liat has approved, because this file is public.",
+  "about": "Plain-language wording that sits on top of vendors.json. The facts are in vendors.json.",
   "department_labels": {
     "Marketing & AIO/GEO": "Marketing & AI Search",
     "Sales & Revenue Ops": "Sales & Revenue",

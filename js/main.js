@@ -4,7 +4,7 @@ import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
 import { differences, gaps, problemNotes } from './insight.js';
-import { contactUrl } from './contact.js';
+import { contactUrl, NAMES_IN_LINK } from './contact.js';
 import { calculatorHtml, wireCalculator } from './calculator.js';
 import { track, watchAdvisory, sharedLink, filterDetail } from './analytics.js';
 import { attachComparison } from './comparison.js';
@@ -57,8 +57,8 @@ let atlas;
 let map;
 let saved;
 let lastCleared = null;
-// Count a saved comparison only after a recorded problem or profile action.
-// Reset the funnel on a consent boundary. No backfill of pre-consent actions.
+// A saved comparison counts only after a recorded problem or profile action, and
+// nothing from before consent counts.
 let activated = false;
 function activate(event, props) {
   if (!track(event, props)) return;
@@ -854,7 +854,11 @@ const reviewHtml = () => `
   <div class="card advice">
     <h3>Have two proposals you can’t compare?</h3>
     <p>Bring them to a 30-minute conversation. We’ll identify the assumptions most likely to change your decision.</p>
-    <label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>
+    ${
+      NAMES_IN_LINK
+        ? '<label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>'
+        : '<p>To show me your shortlist, use “Share this shortlist” and paste the link into your message.</p>'
+    }
     <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}</p>
   </div>`;
 

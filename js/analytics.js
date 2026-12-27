@@ -1,5 +1,5 @@
-// Product events carry controlled taxonomy and counts only. The shared
-// bridge owns eligibility, consent, attribution, delivery and deduplication.
+// Fixed codes and counts only. lbz-measure.js owns consent, attribution,
+// delivery and duplicates, and is switched off on every public address.
 export function track(event, props = {}) {
   try { return window.LBZ?.track(event, props) || false; } catch { return false; }
 }
@@ -7,7 +7,7 @@ export function track(event, props = {}) {
 export function watchAdvisory(root) {
   for (const link of root.querySelectorAll('[data-cta]')) {
     try {
-      window.LBZ?.watch(link, { placement: 'advisory_' + link.dataset.cta, destination: 'vendor_evaluation' });
+      window.LBZ?.watch(link, { placement: 'atlas_' + link.dataset.cta });
     } catch { /* never block navigation */ }
   }
 }
@@ -16,7 +16,7 @@ export function sharedLink(url) {
   try { return window.LBZ?.shared(url) || url; } catch { return url; }
 }
 
-// Do not use free text or vendor/software names in event properties.
+// Codes for each filter. Software a reader already owns is only ever "selected".
 export function filterDetail(key, value, problem) {
   const filter = { fn: 'department', sub: 'problem', lift: 'effort', size: 'size', own: 'software', reset: 'reset' }[key];
   if (!value) return { filter, value: 'all' };

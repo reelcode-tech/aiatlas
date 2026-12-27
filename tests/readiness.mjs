@@ -68,10 +68,10 @@ for(const key of ['fn','sub','lift','size','own'])for(const v of atlas.vendors){
 for(const placement of ['page','shortlist','contracts','finder_gap']){
  const normal=new URL(contactUrl(placement));
  assert.equal(normal.hostname,'liatbenzur.com');assert.equal(normal.hash,'#lab-session');
- assert.equal(normal.searchParams.get('utm_content'),placement);assert.equal(normal.searchParams.get('lab_inquiry'),'AI vendor evaluation');
+ assert.equal(normal.searchParams.get('placement'),'atlas_'+placement);assert.equal(/utm_/.test(normal.search),false);assert.equal(normal.searchParams.get('lab_inquiry'),'AI vendor evaluation');
  assert.equal(normal.searchParams.has('lab_scenario'),false);
 }
-assert.equal(new URL(contactUrl('shortlist',['Example A','Example B'])).searchParams.get('lab_scenario'),'Shortlist: Example A, Example B');
+assert.equal(contactUrl('shortlist',['Example A','Example B']).includes('Example'),false);
 console.log('PASS all taxonomy codes and 4 advisory routes. No network requests, form dispatch or CRM writes.');
 const baseline={volume:100000,rate:60,price:1};
 assert.equal(annualCost(baseline),720000);
@@ -116,6 +116,6 @@ for(const [customer,included,excluded] of fixes){
  assert.ok(html.includes(p.customer)&&html.includes(p.outcome)&&html.includes('Curated by Liat Ben-Zur'),customer);
 }
 for(const v of atlas.vendors)assert.ok(read(v.mark).length>0);
-assert.equal(read('index.html').includes('phc_'),false);assert.equal(read('lbz-measure.js').includes('const productionApproved = false'),true);
+assert.equal(read('index.html').includes('phc_'),false);assert.equal(read('lbz-measure.js').includes('const APPROVED = false;'),true);
 assert.ok(read('index.html').indexOf('lbz-measure.js')<read('index.html').indexOf('js/main.js'));
 console.log('PASS four corrected outcomes flow into brief HTML. All 47 marks present. No legacy activation snippet. Production telemetry off.');

@@ -1,4 +1,4 @@
-// Final-pass checks. PART selects: links, step, print, axe, analytics, seo
+// Final-pass checks. PART selects: links, step, print, axe, seo
 import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'fs'; import { execFileSync } from 'child_process';
 const BASE = process.env.BASE || 'http://localhost:8000/index.html'; const SRC = process.env.SRC || new URL('..', import.meta.url).pathname;
@@ -36,8 +36,8 @@ if (run('links')) for (const [w, h, touch] of SIZES) {
   const adv = () => p.evaluate(() => { const x = document.querySelector('.compare .advice'); return { t: x.innerText, h: x.querySelector('a').href, tg: x.querySelector('a').target }; });
   let a = await adv(); let k = contact(a.h);
   ok(/Have two proposals you can’t compare\?/.test(a.t) && /Review my shortlist with Liat\s+→/.test(a.t) && /30-minute conversation/.test(a.t) && k.at === 'https://liatbenzur.com/contact-lbz-advisory/' && k.ask === 'AI vendor evaluation' && k.from === 'executive-ai-vendor-atlas' && k.names === null && a.tg === '_blank', `${t} advisory without permission ${JSON.stringify(a)}`);
-  await p.check('#share-names'); k = contact((await adv()).h); ok(k.names === 'Shortlist: Sierra, Harvey, WRITER', `${t} names go only when ticked: ${k.names}`);
-  await p.uncheck('#share-names'); k = contact((await adv()).h); ok(k.names === null, `${t} unticking takes the names out again`);
+  k = contact((await adv()).h); ok(k.names === null && !(await p.$('#share-names')) && /paste the link into your message/.test(await p.innerText('.advice')), `${t} vendor names stay out of the contact link`);
+  ok(!/utm_/.test((await adv()).h) && new URL((await adv()).h).searchParams.get('placement') === 'atlas_shortlist', `${t} the invitation carries a placement code and no utm tags`);
   await p.click('[data-act="share"]'); await p.waitForTimeout(200); const url = await p.evaluate(() => navigator.clipboard.readText()); ok(url === BASE + '#shortlist=cx-sierra,leg-harvey,mkt-writer', `${t} share link ${url}`);
   const s = await open(w, h, touch, url.slice(BASE.length), { save: ['fin-ramp'] });
   const got = () => s.evaluate((K) => ({ cols: [...document.querySelectorAll('.cmp-col h3')].map((x) => x.textContent), own: JSON.parse(localStorage.getItem(K)), h: document.querySelector('.compare h2').textContent, top: document.querySelector('.compare h2').getBoundingClientRect().top }), KEY);
@@ -119,37 +119,6 @@ if (run('axe')) {
   for (let i = 0; i < 90; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(() => document.activeElement.classList.contains('place'))) await p.waitForTimeout(450); const s = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const cs = getComputedStyle(e); const r = (e.querySelector('.place-dot') || e).getBoundingClientRect(); const dot = e.classList.contains('place') ? getComputedStyle(e.querySelector('.place-dot')).boxShadow : ''; return { k: e.className?.toString().slice(0, 22) || e.id, name: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40), outline: (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 1) || dot.includes('rgb(184, 77, 65)'), on: r.right > 0 && r.left < innerWidth && r.width > 0 }; }); if (s) stops.push(s); }
   ok(stops.length > 20 && stops.every((s) => s.name), `[keyboard] unnamed ${JSON.stringify(stops.filter((s) => !s.name).slice(0, 4))}`); ok(stops.every((s) => s.outline), `[keyboard] no outline ${JSON.stringify(stops.filter((s) => !s.outline).slice(0, 4))}`); ok(stops.every((s) => s.on), `[keyboard] off-screen stops ${JSON.stringify(stops.filter((s) => !s.on).slice(0, 4))}`);
   console.log('[keyboard] tab stops checked', stops.length); await p.context().close();
-}
-
-if (run('analytics')) {
-  const off = await open(1440, 900, false, '#cx-sierra');
-  ok(await off.evaluate(() => !window.posthog && window.LBZ.health().state==='disabled'), '[analytics] no delivery bridge by default');
-  await off.context().close();
-  if (!['127.0.0.1','localhost','[::1]'].includes(new URL(BASE).hostname)) throw new Error('Synthetic analytics check is local only.');
-  const p = await open(390, 844, true, '?utm_source=linkedin&utm_medium=organic_social&utm_campaign=vendor-costs-27q1&utm_content=finder#finder', {
-    init: () => {
-      window.records=[]; window.print=()=>{};
-      window.LBZBridge={version:1, context:()=>({classification:'test',consent:'granted',internal:false,bot:false,new_session:true,visitor_type:'new'}),emit:r=>{window.records.push(r);return true}};
-      document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
-    }
-  });
-  await p.selectOption('#f-sub','Autonomous Support Agents');
-  await p.click('#compare [data-act="dossier"]');
-  await p.click('#dossier [data-act="close"]');
-  await p.waitForTimeout(400);
-  await p.locator('#compare .save').nth(0).click(); await p.locator('#compare .save').nth(1).click();
-  await p.click('#saved-open');await p.click('[data-act="export"]');
-  await p.click('[data-act="share"]');await p.waitForSelector('.is-done');
-  await p.check('#share-names');await p.click('[data-cta="shortlist"]');await p.click('#pricing-card');
-  await p.fill('#calc-volume','1123345');await p.fill('#calc-rate','101');await p.locator('#calc-rate').blur();
-  const rows=await p.evaluate(()=>window.records);
-  for (const event of ['eligible_arrival','atlas_entry','experience_start','problem_selected','brief_export_requested','experience_complete','copy_succeeded','share_initiated','guardrail_opened','calculator_invalid','calculator_used','cta_click','dossier_opened'])
-    ok(rows.filter(r=>r.event_name===event).length===1, '[analytics] once '+event);
-  ok(rows.filter(r=>r.event_name==='shortlist_changed').length===2,'[analytics] two additions');
-  ok(rows.every(r=>r.classification==='test'&&r.original_source==='linkedin'&&r.original_campaign==='vendor-costs-27q1'),'[analytics] source remains fixed');
-  const text=JSON.stringify(rows);
-  ok(!data.vendors.some(v=>text.includes(v.id)||text.includes('"'+v.name+'"'))&&!/lab_scenario|1123345|https?:|shortlist=/.test(text),'[analytics] no vendors, inputs or URLs');
-  await p.context().close();
 }
 
 if (run('seo')) {

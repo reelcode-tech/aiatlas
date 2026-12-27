@@ -3,3 +3,4 @@ tests/shots/
 tests/logs/
 .vercel/
 .DS_Store
+data-report.md

@@ -27,12 +27,12 @@ js/data.js            reads the two JSON files and matches vendors to answers
 js/marks.js           vendor marks, with a monogram when a PNG is missing
 js/shortlist.js       the saved shortlist (localStorage)
 js/calculator.js      the annual AI customer support usage estimate
-js/contact.js         links to the LBZ contact form
+js/contact.js         the link to the LBZ contact form
 js/brief.js           the printed buying brief
 js/insight.js         what separates a shortlist, and what is still unknown
 js/analytics.js       safe Atlas event dimensions
 js/comparison.js      swipe, keyboard and button navigation
-lbz-measure.js        common measurement contract (live collection disabled)
+lbz-measure.js        measurement, switched off on public addresses
 website-kit/          copy and pictures for liatbenzur.com (not served)
 robots.txt            lets search engines in and points to the sitemap
 sitemap.xml           the one public address
@@ -85,40 +85,69 @@ Then visit `http://localhost:8000`.
 
 ## 3. Measurement and privacy
 
-This release does not activate production tracking. It has no analytics SDK,
-network endpoint or analytics storage. The common LBZ runtime accepts an
-explicit opt-in on loopback for synthetic tests only. Production activation
-requires the central owner’s adapter, a separate review, approval, a new build
-and a new checksum. Keep these files together. Do not add a second tracker.
+Measurement is switched off on every public address. `lbz-measure.js` loads no
+analytics library, makes no network request and stores nothing unless all of these
+are true: the page runs on a test address, a test supplies a bridge, the visitor has
+allowed statistics, and the browser sends no Global Privacy Control or Do Not Track
+signal. Turning it on for real needs Liat's approval, Grok's bridge and a new release.
 
-Run `node tests/readiness.mjs` to check the business logic offline. The
-`launch:analytics` browser test supplies a synthetic bridge on localhost,
-rejects duplicate activations and distinguishes a print request from a file
-download. The private evidence package records journey definitions and tests.
+What it would count, using the event names shared across Liat's sites plus names that
+start with `atlas_`: arrivals, the problem a reader chooses, profiles opened, shortlist
+changes, comparisons, contract-risk and calculator use, sharing, brief print requests
+and clicks on the advisory links. Values are fixed codes and counts. Vendor names,
+shortlists, amounts, typed text and full page addresses never enter an event.
 
-An Atlas activation requires an explicit business problem choice or profile
-open. Completion requires viewing at least two vendors in the user’s own
-saved comparison after activation. Read-only shared lists, loading links,
-scrolling and printing alone cannot complete the funnel. Sharing is an
-attempt, a successful clipboard write or a manual recovery. Only an opened
-marked link establishes a recipient arrival.
+- **Start:** a reader chooses a problem or opens a profile. **Completion:** they then
+  view at least two vendors in their own shortlist. Opening a link, scrolling or
+  printing is neither.
+- **First source:** kept once and never replaced, including by links from
+  liatbenzur.com, later campaigns or shared links. Links to liatbenzur.com carry a
+  `placement` code and no `utm_` tags, because those would overwrite it.
+- **Sharing:** a copied link carries `share_ref`, which names the kind of link, not
+  the person.
+- **Vendor names and the contact form:** the form reads its fields from the web
+  address, which that page's analytics record. Names therefore stay out of the link
+  (`NAMES_IN_LINK` in `js/contact.js`) until liatbenzur.com removes them before its
+  analytics load.
 
-The host must never transmit URLs, arbitrary query strings, profile or
-software names, shortlist contents or calculator values to reporting.
-`lab_scenario` can only reach the contact form after the user selects the
-existing checkbox. Exclude it from analytics even then. The incoming campaign,
-last product and invitation placement have separate meanings. A click is not
-a delivered inquiry.
+`node tests/readiness.mjs` checks the logic without a browser. In `tests/`,
+`node run.mjs --only analytics` checks consent, attribution and privacy on a made-up
+address served from disk.
 
-## 4. The 60-day refresh
+## 4. Keeping the data current
 
-1. **Check the links.** This lists every result, rating, price and ownership link
-   that does not answer normally. Some sites refuse scripts (403 or 429), so open those by hand
-   before you call them stale.
+| What | How often | Who or what checks | What counts as a problem |
+| --- | --- | --- | --- |
+| Broken sources | Monthly | `tools/check-data.mjs` | The page is gone or now leads to a home page |
+| Prices | Monthly; by hand before each edition | The script, then a person | A price on the page differs from the Atlas |
+| Ratings and review counts | Each edition | A person, because G2 refuses scripts | Any change to the score, or a review count more than 60 days old |
+| Customer results | Monthly | The script, then a person | A figure or customer name is no longer on the page |
+| Implementation effort and launch time | Each edition | A person | The vendor or its customers now report something different |
+| Ownership, shutdowns, renamed products | Monthly | A news search for all 47 names | An acquisition, a closure, a new name or a dropped product |
+| Contract warnings | Each edition | A person | A vendor changes what it charges for |
+
+An edition comes out every 60 days. A fact changes only when a person has read the
+source, and Liat approves changes to prices, ratings, effort, results and disclosures
+before they are published. When a source is gone, find the same claim elsewhere or
+remove it. Never swap in a different one. Between editions, correct anything that could
+mislead a buyer: a wrong price, a withdrawn result, a closed or acquired vendor.
+
+Two things run each month and neither can change the site. The GitHub workflow
+`data-check.yml` runs the script on the 3rd and puts the report on its run page (it
+starts once it is on `main`). A scheduled Claude task searches for vendor news and
+reports what needs a decision.
+
+### Preparing an edition
+
+1. **Run the check** and read every item it lists. "Open by hand" means that the site
+   refuses scripts, not that the claim is wrong.
 
    ```bash
-   python3 -c "import json; [print(u) for v in json.load(open('vendors.json'))['vendors'] for u in [p['source_url'] for p in v['proof_points']]+[v.get(k) for k in ('rating_source_url','pricing_source_url','ownership_source_url')] if u]" | sort -u | while read -r u; do c=$(curl -sIL -A "Mozilla/5.0" -m 20 -o /dev/null -w "%{http_code}" "$u"); [ "$c" = 200 ] || echo "$c $u"; done
+   node tools/check-data.mjs
    ```
+
+   It writes `data-report.md`. Add `--offline` to test only the file itself, or
+   `--only ramp` for one vendor.
 
 2. **Edit `vendors.json`.** Keep the field names. A vendor needs an `id`, a
    `name`, a `primary_function` and at least one proof point with a customer, an

@@ -2,7 +2,7 @@
 
 You are taking over the Executive AI Vendor Atlas. This file is the handoff:
 what it is, how it works, what must not change, and how to test it. `README.md`
-is the owner's manual (deployment, analytics, the 60-day data refresh).
+is the owner's manual (deployment, analytics, keeping the data current).
 
 - **Live address:** https://aiatlas.liatbenzur.com
   (`atlas.liatbenzur.com` redirects to it, and https://aiatlas-six.vercel.app
@@ -76,15 +76,19 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
 7. **The language of evidence.** Say "Reported customer results", not "verified"
    or "proof". Most results come from the vendors. Say "implementation effort",
    not "lift", and "profile", not "dossier" (the code still uses that name).
-8. **Privacy.** No analytics event may name a vendor, and vendor names go to the
-   contact form only when the visitor ticks the box.
+8. **Privacy.** No analytics event may name a vendor, and vendor names stay out of
+   every link to liatbenzur.com while `NAMES_IN_LINK` in `js/contact.js` is false.
+   Measurement stays off (`APPROVED` in `lbz-measure.js`) until Liat approves it.
 9. **Liat's voice.** Buying notes go into `guidance.json` only once Liat approves
    them.
 10. **The disclosure.** "How I selected these vendors" says that Liat has no
     commercial relationship with any listed vendor, and used to work at Microsoft. Liat confirmed this on December
     27, 2026. Ask again before adding a vendor, and at each refresh.
 
-Never commit API keys or install a separate tracker. Grok owns the common measurement adapter.
+Never commit API keys or install a separate tracker. Grok owns the shared analytics.
+
+`node tools/check-data.mjs` compares the data with its sources and writes a report. It
+never edits the data. The README has the schedule and the rules.
 
 ## Testing
 
@@ -133,7 +137,7 @@ minutes before trying the live site again.
 | `launch:links`, `launch:step` | Copy Link, sharing, byline and advisory links; arrow keys and focus |
 | `launch:print` | the brief holds only saved vendors, with header and footer on every page |
 | `launch:axe` | axe-core on nine views at each width, plus a keyboard pass |
-| `launch:analytics` | disabled without a central adapter, source retention, exclusions, synthetic consent and interaction semantics |
+| `measure:analytics` | nothing is measured in public or without consent; the first source is kept; no names, amounts or addresses |
 | `launch:seo` | search and social tags, favicon, structured data |
 
 Two helpers are not part of the suite. With a server on port 8000,
@@ -170,7 +174,9 @@ whether something looks wrong.
 - **There is one page.** Crawlers that do not run JavaScript see the summary, the
   structured data and `vendors.json`, but not a page per vendor.
 - **Shortlists live in one browser** and do not follow a reader to another device.
-- **Live tracking is disabled.** The common runtime only supports synthetic local checks in this release.
+- **Measurement is off** on public addresses. Visitors who arrive without having
+  allowed statistics on liatbenzur.com could not be counted even with it on, because
+  the Atlas has no consent banner.
 - **The structured data has no license,** because the owner has not chosen terms.
 - **CoCounsel's price is marked for recheck** (`pricing_under_review`). Its
   in-house page listed $340.85 a month, but a later review could not find it there.
@@ -178,4 +184,3 @@ whether something looks wrong.
 ## Ideas not started
 
 - A static page per vendor, so that search and AI answer engines can cite each one.
-- A scheduled check of the source links between refreshes.
