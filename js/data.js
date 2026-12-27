@@ -298,7 +298,7 @@ export function matches(v, q) {
 // planning software. Public rating leads; review volume breaks near-ties.
 export function shortlist(atlas, q, max = 4) {
   const score = (v) => (v.rating.score || 4) * 6 + Math.min(3, Math.log10(v.rating.reviews + 1));
-  const all = atlas.vendors.filter((v) => matches(v, q)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  const all = atlas.vendors.filter((v) => matches(v, q)).sort((a, b) => score(b) - score(a) || b.rating.reviews - a.rating.reviews || a.name.localeCompare(b.name));
   return { items: all.slice(0, max), total: all.length, relax: relaxations(atlas, q, all.length) };
 }
 

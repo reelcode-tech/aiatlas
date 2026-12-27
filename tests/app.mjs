@@ -142,6 +142,7 @@ if (run('links')) {
       const r = shortlist(a, { fn: s.fn, sub: s.name, lift: l, size: z }); n++;
       const want = raw.vendors.filter((v) => v.sub_category === s.name && (!l || v.no_dev_team_lift === l) && (!z || v.target_company_size.includes(z))).length;
       if (r.total !== want || r.items.length !== Math.min(4, want) || r.items.some((v) => v.sub !== s.name || (l && v.lift !== l) || (z && !v.sizes.includes(z)))) bad.push([s.name, l, z, r.total, want]);
+      if (r.items.some((v, i) => i && r.items[i - 1].rating.score === v.rating.score && r.items[i - 1].rating.reviews < v.rating.reviews)) bad.push(['equal ratings, fewer reviews first', s.name]);
       if (r.items.some((v, i) => i && (r.items[i - 1].rating.score || 4) < (v.rating.score || 4) - 0.5)) bad.push(['order', s.name]);
     }
     return { n, bad, goals: a.subs.filter((s) => s.goal === s.name).length, stale: Object.keys(guide.problems).filter((k) => !a.subs.some((s) => s.name === k)), drafts: a.subs.filter((s) => s.notes && s.notes.status !== 'approved').length };
