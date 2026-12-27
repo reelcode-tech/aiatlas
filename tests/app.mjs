@@ -248,7 +248,7 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   await q.click('#pricing [data-act="panel-close"]'); await q.waitForTimeout(400);
   ok(await q.evaluate(() => !document.getElementById('pricing').open && /^(#map|#finder)?$/.test(location.hash)), `${tag} close button`);
   await q.click('#about-open'); await q.waitForTimeout(400); const ab = await q.innerText('#about');
-  ok(/publicly documented customer outcomes/.test(ab) && /highest public rating first/.test(ab) && /published by the vendors themselves/.test(ab) && /I have no commercial relationship with any vendor in the Atlas\./.test(ab), `${tag} selection, evidence, ranking and independence are explained`);
+  ok(/publicly documented customer outcomes/.test(ab) && /highest public rating first/.test(ab) && /published by the vendors themselves/.test(ab) && /I have no commercial relationship with any vendor in the Atlas\. I used to work at Microsoft, whose Copilot is listed here\./.test(ab), `${tag} selection, evidence, ranking and independence are explained`);
   await q.close();
 }
 

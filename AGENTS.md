@@ -74,7 +74,7 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
 9. **Liat's voice.** Buying notes go into `guidance.json` only once Liat approves
    them.
 10. **The disclosure.** "How I selected these vendors" says that Liat has no
-    commercial relationship with any listed vendor. Liat confirmed this on December
+    commercial relationship with any listed vendor, and used to work at Microsoft. Liat confirmed this on December
     27, 2026. Ask again before adding a vendor, and at each refresh.
 
 Never commit API keys. The PostHog project key is the one exception; it is
