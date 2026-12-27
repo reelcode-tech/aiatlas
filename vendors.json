@@ -1,0 +1,1701 @@
+{
+  "metadata": {
+    "title": "Executive AI Vendor Atlas",
+    "subtitle": "Verified 2025–2026 Third-Party AI Vendors for Lean Teams Without In-House AI Engineering",
+    "version": "2026-Q4",
+    "last_updated": "2026-12",
+    "total_vendors": 47,
+    "methodology_note": "Merged and cross-verified from dual deep-research audits (Dec 2026). Every vendor clears a hard verification bar: at least one publicly named customer deployment with a measurable business outcome and working source URL, paired with 2025–2026 public review or analyst signals. Customer ROI metrics originate from vendor-published case studies or vendor-commissioned studies unless noted otherwise and should be validated in a 30–60 day scoped pilot.",
+    "functions": [
+      {
+        "name": "Finance & Accounting",
+        "sub_categories": [
+          "Spend & AP Automation",
+          "Financial Close & AR",
+          "FP&A & Planning"
+        ]
+      },
+      {
+        "name": "Marketing & AIO/GEO",
+        "sub_categories": [
+          "AIO/GEO & Search Visibility",
+          "Brand Content & Video Ops",
+          "ABM & Predictive Intent"
+        ]
+      },
+      {
+        "name": "Sales & Revenue Ops",
+        "sub_categories": [
+          "Revenue & Deal Intelligence",
+          "Outbound & Data Enrichment",
+          "Inbound AI SDR & CRM Agents"
+        ]
+      },
+      {
+        "name": "Customer Support & CX",
+        "sub_categories": [
+          "Autonomous Support Agents",
+          "Voice AI & Agent Assist",
+          "Helpdesk & CRM-Native CX"
+        ]
+      },
+      {
+        "name": "Legal & Compliance",
+        "sub_categories": [
+          "Legal AI Research & Drafting",
+          "Contract Lifecycle (CLM)",
+          "Security & Compliance GRC"
+        ]
+      },
+      {
+        "name": "Product & Operations",
+        "sub_categories": [
+          "Enterprise Search & Workspace AI",
+          "Workflow & Agentic Automation",
+          "Procurement & IT Service Ops"
+        ]
+      }
+    ]
+  },
+  "pricing_guardrails": [
+    {
+      "commercial_model": "Per-Outcome / Resolution",
+      "representative_vendors": [
+        "Intercom Fin",
+        "Sierra",
+        "Decagon",
+        "Ada",
+        "Zendesk AI Agents"
+      ],
+      "primary_benefit": "Aligns spend directly with completed tickets rather than seat headcount.",
+      "advisor_check": "Require a written definition of 'resolved' (excluding silent customer drop-offs) and cap overage rates before seasonal peaks."
+    },
+    {
+      "commercial_model": "Credit / Action Consumption",
+      "representative_vendors": [
+        "Clay",
+        "HubSpot Breeze",
+        "Salesforce Agentforce Service",
+        "Zapier"
+      ],
+      "primary_benefit": "Low upfront commitment to pilot targeted workflows quickly.",
+      "advisor_check": "Auto-run tables, unthrottled agent loops, and external-agent action fees can trigger volatile monthly burn without hard spending caps."
+    },
+    {
+      "commercial_model": "Modular Seat + Platform Fee",
+      "representative_vendors": [
+        "Gong",
+        "Salesloft (incl. Clari)",
+        "Ironclad",
+        "Vanta",
+        "Drata"
+      ],
+      "primary_benefit": "Predictable base budgeting with enterprise SLAs and governance.",
+      "advisor_check": "Core AI add-ons (Gong Forecast/Engage, Vanta $10K AI Questionnaires, M365 Copilot at $30/seat) can double Year-2 total cost."
+    },
+    {
+      "commercial_model": "Freemium + Transaction / Tiered",
+      "representative_vendors": [
+        "Ramp",
+        "Brex",
+        "Apollo.io",
+        "Synthesia"
+      ],
+      "primary_benefit": "Fastest self-serve time-to-value (days to 2 weeks) with low upfront risk.",
+      "advisor_check": "Free tiers gate key enterprise controls (ERP sync, SSO, higher-res exports), forcing abrupt upgrades as team usage scales."
+    }
+  ],
+  "vendors": [
+    {
+      "id": "fin-ramp",
+      "name": "Ramp",
+      "website_url": "https://ramp.com",
+      "logo_domain": "ramp.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Spend & AP Automation",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage ($22.5B valuation)",
+      "one_line_problem_solved": "Automates corporate cards, expense coding, receipt matching, bill pay, and duplicate SaaS spend detection in real time.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–4 weeks",
+      "public_rating": "4.8/5 on G2 (2,611 reviews, Dec 2026)",
+      "pricing_model": "Freemium (paid tiers from $15/user/mo + custom enterprise)",
+      "proof_points": [
+        {
+          "customer_name": "Perplexity",
+          "use_case": "Automated transaction coding and finance workflows across corporate spend.",
+          "measurable_outcome": "Vendor-reported: >97% of transactions auto-coded, 163+ hours/month automated, and $5M+ cumulative savings.",
+          "source_url": "https://ramp.com/customers/perplexity"
+        },
+        {
+          "customer_name": "Eight Sleep",
+          "use_case": "Consolidated corporate cards, bill pay, and subscription tracking using Ramp Savings Insights.",
+          "measurable_outcome": "Vendor-reported: $2.8M overall savings (including $590K+ surfaced recoverable spend), 80+ finance hours/month reclaimed, and >94% automated coding.",
+          "source_url": "https://ramp.com/customers/eight-sleep"
+        }
+      ],
+      "advisor_watchout": "Best economics require consolidating cards, expenses, and AP on Ramp; G2 reviewers note receipt auto-matching occasionally mispairs documents and custom spend policies need initial tuning."
+    },
+    {
+      "id": "fin-brex",
+      "name": "Brex",
+      "website_url": "https://www.brex.com",
+      "logo_domain": "brex.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Spend & AP Automation",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Capital One Subsidiary (acquired April 2026)",
+      "one_line_problem_solved": "Unifies global corporate cards, travel policy enforcement, bill pay, and automated ERP close sync for distributed teams.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "2–4 weeks",
+      "public_rating": "4.8/5 on G2 (1,690 reviews, Dec 2026)",
+      "pricing_model": "Freemium / tiered per-seat + custom enterprise",
+      "proof_points": [
+        {
+          "customer_name": "Boston Celtics",
+          "use_case": "Replaced fragmented financial tools with Brex corporate cards and policy-enforced expense close workflows.",
+          "measurable_outcome": "Vendor-reported: shortened month-end close by 7 days, reached 96% policy compliance, and earned $65K+.",
+          "source_url": "https://www.brex.com/resources/customer/boston"
+        },
+        {
+          "customer_name": "SeatGeek",
+          "use_case": "Automated corporate expense management and month-end reconciliation.",
+          "measurable_outcome": "Vendor-reported: cut monthly expense-close work from ~20 hours to under 2 hours and reached 99% compliance.",
+          "source_url": "https://www.brex.com/customers"
+        }
+      ],
+      "advisor_watchout": "Stronger than Ramp for heavy international travel programs, but the April 2026 Capital One acquisition means buyers should validate banking-product dependencies and international entity coverage."
+    },
+    {
+      "id": "fin-vicai",
+      "name": "Vic.ai",
+      "website_url": "https://www.vic.ai",
+      "logo_domain": "vic.ai",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Spend & AP Automation",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, growth/late-stage",
+      "one_line_problem_solved": "Executes touchless, template-free AI invoice ingestion, GL coding, and PO matching trained on 1B+ invoices.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.7/5 on G2 (27 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (invoice volume-based)",
+      "proof_points": [
+        {
+          "customer_name": "Countsy",
+          "use_case": "Automated invoice ingestion, GL coding, and approvals on NetSuite across 36,000 annual invoices.",
+          "measurable_outcome": "Vendor-reported: 78% autonomous invoice processing, 84% faster processing (<2 min/invoice), and 95% accuracy with <2-week client setups.",
+          "source_url": "https://www.vic.ai/resources/case-studies/countsy-case-study"
+        },
+        {
+          "customer_name": "HSB",
+          "use_case": "Deployed straight-through, no-PO AI invoice automation across ~1.5M annual invoices for 6,000 properties.",
+          "measurable_outcome": "Vendor-reported: cut processing time 83% (45 sec/invoice), hit 72% no-touch processing and >96% accuracy, on track to save 25,000+ hours/year.",
+          "source_url": "https://www.vic.ai/resources/case-studies/hsb-case-study"
+        }
+      ],
+      "advisor_watchout": "Thin public G2 review count reflects an enterprise and outsourced-accounting focus; achieving high Autopilot rates requires sufficient historical invoice volume to calibrate confidence thresholds."
+    },
+    {
+      "id": "fin-bill",
+      "name": "BILL",
+      "website_url": "https://www.bill.com",
+      "logo_domain": "bill.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Spend & AP Automation",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE: BILL)",
+      "one_line_problem_solved": "Digitizes invoice intake, AI data capture, approvals, payments, and receivables for lean SMB and mid-market finance teams.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.5/5 on G2 for BILL AP/AR (1,860+ reviews, Dec 2026)",
+      "pricing_model": "Per-user subscription + payment/service fees",
+      "proof_points": [
+        {
+          "customer_name": "Chattanooga Christian School",
+          "use_case": "Digitized accounts-payable intake, routing, and payment workflows.",
+          "measurable_outcome": "Vendor-reported: reduced manual AP workload from 32 hours to 18 hours.",
+          "source_url": "https://www.bill.com/case-study/chattanooga-christian-school"
+        },
+        {
+          "customer_name": "YMCA of Greater Nashua",
+          "use_case": "Automated invoice processing and vendor payments.",
+          "measurable_outcome": "Vendor-reported: saves at least 6 hours of finance staff time every week.",
+          "source_url": "https://www.bill.com/case-study/customer-case-study-ymca-greater-nashua"
+        }
+      ],
+      "advisor_watchout": "Ideal for SMB and lower mid-market AP/AR, but complex multi-entity global organizations and sophisticated close requirements tend to outgrow its operating model."
+    },
+    {
+      "id": "fin-floqast",
+      "name": "FloQast",
+      "website_url": "https://www.floqast.com",
+      "logo_domain": "floqast.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Financial Close & AR",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Automates month-end close checklists, high-volume reconciliations, flux commentary, and SOX/audit trails.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "3–6 weeks",
+      "public_rating": "4.6/5 on G2 (1,431 reviews, Dec 2026)",
+      "pricing_model": "Custom quote-based (Basic tier listed on G2 from ~$999/mo)",
+      "proof_points": [
+        {
+          "customer_name": "Thesis",
+          "use_case": "Automated month-end close, credit card/bank reconciliations, and journal entry controls on QuickBooks Online.",
+          "measurable_outcome": "Vendor-reported: cut month-end close from 15 days to 6 days, sped up card matching 75%+ (6 hrs to 80 min), and absorbed acquired entities with zero added headcount.",
+          "source_url": "https://www.floqast.com/stories/thesis-cuts-month-end-close-from-15-days-to-6"
+        },
+        {
+          "customer_name": "Net Health",
+          "use_case": "Standardized multi-entity close workflows across four business units under PE reporting deadlines.",
+          "measurable_outcome": "Vendor-reported: absorbed a 4x increase in close workload while maintaining a strict 7-day close schedule with the same team size.",
+          "source_url": "https://www.floqast.com/stories/how-net-health-gets-4x-more-work-done-in-a-7-day-close"
+        }
+      ],
+      "advisor_watchout": "G2 reviewers report occasional slow ERP refresh/sync lags during peak close crunch periods and limited customization in financial data exports."
+    },
+    {
+      "id": "fin-blackline",
+      "name": "BlackLine",
+      "website_url": "https://www.blackline.com",
+      "logo_domain": "blackline.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Financial Close & AR",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NASDAQ: BL)",
+      "one_line_problem_solved": "Replaces spreadsheet-heavy enterprise close and high-volume reconciliations with governed automation and AI-assisted transaction matching.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–6 months (G2 user average: ~5 months)",
+      "public_rating": "4.5/5 on G2 (1,099 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom, module-based",
+      "proof_points": [
+        {
+          "customer_name": "Delaware North",
+          "use_case": "Enterprise close automation and AI-assisted account reconciliations.",
+          "measurable_outcome": "Vendor-reported: cut month-end close from 9+ days to 6 days; AI reconciliation dropped from 30–45 min to ~5 min, saving ~60 hours/month on one account type.",
+          "source_url": "https://www.blackline.com/customers/delaware-north/"
+        },
+        {
+          "customer_name": "sPower",
+          "use_case": "Standardized financial close and high-volume reconciliations.",
+          "measurable_outcome": "Vendor-reported: shortened close by 66% (from 15 days to 5 days) while eliminating close-related overtime.",
+          "source_url": "https://www.blackline.com/customers/spower/"
+        }
+      ],
+      "advisor_watchout": "Full enterprise finance-transformation platform rather than a quick SaaS switch; implementation effort, cost, and process redesign are materially heavier than FloQast or Ramp."
+    },
+    {
+      "id": "fin-highradius",
+      "name": "HighRadius",
+      "website_url": "https://www.highradius.com",
+      "logo_domain": "highradius.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "Financial Close & AR",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (1,500+ enterprise customers)",
+      "one_line_problem_solved": "Automates straight-through cash application, remittance capture, collections prioritization, and deductions.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "8–16 weeks",
+      "public_rating": "4.3/5 on G2 (seller rating, Dec 2026)",
+      "pricing_model": "Enterprise custom (modular annual subscription)",
+      "proof_points": [
+        {
+          "customer_name": "EBSCO",
+          "use_case": "Automated end-to-end AR payment posting and missing-remittance handling for a 6-analyst team.",
+          "measurable_outcome": "Vendor-reported: 82% AI cash posting automation hit rate and 33% of analyst capacity reallocated to higher-value work.",
+          "source_url": "https://www.highradius.com/resources/case-studies/ebsco/"
+        },
+        {
+          "customer_name": "ResMed",
+          "use_case": "Automated global cash application and remittance data aggregation across all business units.",
+          "measurable_outcome": "Vendor-reported: 95% automated cash application, 96% remittance hit rate, 50% less analyst time on aggregation, and a 33-day DSO reduction.",
+          "source_url": "https://www.highradius.com/resources/Blog/cash-application-automation/"
+        }
+      ],
+      "advisor_watchout": "Over-engineered for SMBs; best reserved for high-volume B2B receivables teams willing to invest in multi-ERP integration, as G2 users flag occasional upload delays with mid-market ERPs."
+    },
+    {
+      "id": "fin-pigment",
+      "name": "Pigment",
+      "website_url": "https://www.pigment.com",
+      "logo_domain": "pigment.com",
+      "primary_function": "Finance & Accounting",
+      "sub_category": "FP&A & Planning",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Late-stage ($100M+ ARR; pending ~$3B SAP acquisition closing H1 2027)",
+      "one_line_problem_solved": "Replaces brittle spreadsheets with elastic, AI-agent-assisted financial, workforce, and scenario modeling.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "2–4 months (G2 user average: ~4 months)",
+      "public_rating": "4.6/5 on G2 (129 reviews, Dec 2026); 4.7/5 on Gartner Peer Insights",
+      "pricing_model": "Enterprise custom (platform + seat tiers)",
+      "proof_points": [
+        {
+          "customer_name": "Prodigy Education",
+          "use_case": "Automated planning-cycle data preparation and cross-functional financial modeling.",
+          "measurable_outcome": "Vendor-reported: cut manual data work 86%, eliminating 2–3 days of effort per planning cycle.",
+          "source_url": "https://www.pigment.com/customer-stories/prodigy-education"
+        },
+        {
+          "customer_name": "Docker",
+          "use_case": "Real-time scenario planning and plan versioning across finance and business leaders.",
+          "measurable_outcome": "Vendor-reported: cut plan-version creation from 1–2 days down to under an hour.",
+          "source_url": "https://www.pigment.com/customer-stories/docker"
+        }
+      ],
+      "advisor_watchout": "SAP's pending ~$3B acquisition (expected H1 2027) creates medium-term packaging uncertainty for non-SAP mid-market buyers, and initial model design still requires strong FP&A systems ownership."
+    },
+    {
+      "id": "mkt-profound",
+      "name": "Profound",
+      "website_url": "https://www.tryprofound.com",
+      "logo_domain": "tryprofound.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "AIO/GEO & Search Visibility",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series C ($96M at $1B valuation, Feb 2026)",
+      "one_line_problem_solved": "Tracks brand mentions, sentiment, and cited sources across ChatGPT, Gemini, and LLMs to guide Answer Engine Optimization.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.5/5 on G2 (1,133 reviews, Dec 2026); 4.7/5 on Gartner Peer Insights",
+      "pricing_model": "Enterprise custom (retired lower $99–$399 self-serve tiers)",
+      "proof_points": [
+        {
+          "customer_name": "Plaid",
+          "use_case": "Tracked AI-search visibility and executed Answer Engine Optimization plays.",
+          "measurable_outcome": "Vendor-reported: 300% growth in Answer Engine referral traffic.",
+          "source_url": "https://www.tryprofound.com/customers/plaid"
+        },
+        {
+          "customer_name": "Kiteworks",
+          "use_case": "Aligned content operations around AI-search citation gaps and answer visibility.",
+          "measurable_outcome": "Vendor-reported: scaled publishing cadence to 8x more posts per day while expanding presence in AI answers.",
+          "source_url": "https://www.tryprofound.com/customers/kiteworks"
+        }
+      ],
+      "advisor_watchout": "Steep enterprise custom pricing and potential data overload without a dedicated AEO owner; like the rest of the GEO category, directional citation scores remain hard to tie directly to closed-won revenue."
+    },
+    {
+      "id": "mkt-airops",
+      "name": "AirOps",
+      "website_url": "https://www.airops.com",
+      "logo_domain": "airops.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "AIO/GEO & Search Visibility",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, growth-stage",
+      "one_line_problem_solved": "Turns AI-search visibility insights into governed, human-reviewed content creation and refresh pipelines at scale.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–4 weeks",
+      "public_rating": "4.7/5 on G2 (135 reviews, Dec 2026)",
+      "pricing_model": "Custom usage/workflow-based tiers",
+      "proof_points": [
+        {
+          "customer_name": "Oyster HR",
+          "use_case": "Automated content refreshes and FAQ generation with two-round human and legal review across Webflow.",
+          "measurable_outcome": "Vendor-reported: boosted organic clicks 230% on refreshed glossary pages, updated 100+ pages in 2.5 weeks, nearly doubled MQLs on top guides, and earned ChatGPT citations in 4 days.",
+          "source_url": "https://www.airops.com/blog/oyster-customer-story"
+        },
+        {
+          "customer_name": "Carta",
+          "use_case": "Built Brand Kit-governed top-of-funnel SEO and AI-search content workflows.",
+          "measurable_outcome": "Vendor-reported: 300% velocity increase (5 to 20 pieces/quarter), 60%+ production time saved, and 75% AI citation rate on new pages (averaging 3 days to citation).",
+          "source_url": "https://www.airops.com/blog/carta-case-study"
+        }
+      ],
+      "advisor_watchout": "Carries a real workflow-building learning curve (7.8/10 Ease of Use on G2); teams without a dedicated SEO/content ops builder often underutilize it."
+    },
+    {
+      "id": "mkt-semrush",
+      "name": "Semrush (Adobe)",
+      "website_url": "https://www.semrush.com",
+      "logo_domain": "semrush.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "AIO/GEO & Search Visibility",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Adobe Subsidiary ($1.9B acquisition closed April 2026)",
+      "one_line_problem_solved": "Combines established search intelligence with Enterprise AI Optimization to track and grow brand share of voice across Google and LLMs.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.4/5 on G2 (4,450+ reviews, Dec 2026)",
+      "pricing_model": "Tiered SaaS subscription + Enterprise custom contracts",
+      "proof_points": [
+        {
+          "customer_name": "Sure Oak",
+          "use_case": "Tracked AI-search visibility and optimized client acquisition content for LLM discovery.",
+          "measurable_outcome": "Vendor-reported: 40% of new leads attributed to AI visibility.",
+          "source_url": "https://www.semrush.com/company/stories/sure-oak-ai-visibility/"
+        },
+        {
+          "customer_name": "Navigos Group",
+          "use_case": "Deployed Semrush Enterprise AI Optimization to execute targeted AI-search content plays.",
+          "measurable_outcome": "Vendor-reported: +33% boost to AI search visibility.",
+          "source_url": "https://enterprise.semrush.com/customer-stories/"
+        }
+      ],
+      "advisor_watchout": "Adobe's April 2026 acquisition raises risk of steeper pricing or Experience Cloud bundling for non-Adobe teams, and Trustpilot reviews flag persistent billing and cancellation friction."
+    },
+    {
+      "id": "mkt-brightedge",
+      "name": "BrightEdge",
+      "website_url": "https://www.brightedge.com",
+      "logo_domain": "brightedge.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "AIO/GEO & Search Visibility",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, established enterprise vendor",
+      "one_line_problem_solved": "Provides enterprise search-performance intelligence, AI visibility monitoring, and agent-assisted SEO optimization.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.4/5 on G2 (950+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom",
+      "proof_points": [
+        {
+          "customer_name": "Signify",
+          "use_case": "Deployed BrightEdge agent-assisted SEO operations for recurring reporting and optimization.",
+          "measurable_outcome": "Vendor-reported: reduced a ~10 hour/month recurring workflow down to ~30 minutes of supervision.",
+          "source_url": "https://www.brightedge.com/resources/case-studies/signify-agent-builder-case-study"
+        },
+        {
+          "customer_name": "Riskonnect",
+          "use_case": "Tracked and optimized enterprise AI-search share of voice.",
+          "measurable_outcome": "Vendor-reported: achieved 57% AI Share of Voice in the cited program.",
+          "source_url": "https://www.brightedge.com/resources/case-studies/riskonnect-ai-share-of-voice-case-study"
+        }
+      ],
+      "advisor_watchout": "Best suited to organizations with mature enterprise SEO programs; contract pricing and platform complexity are hard to justify for small marketing teams."
+    },
+    {
+      "id": "mkt-jasper",
+      "name": "Jasper",
+      "website_url": "https://www.jasper.ai",
+      "logo_domain": "jasper.ai",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "Brand Content & Video Ops",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (100,000+ customers)",
+      "one_line_problem_solved": "Generates brand-governed multichannel marketing campaigns, visuals, and AEO/GEO rewrites via no-code marketing apps.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.7/5 on G2 (1,319 reviews, Dec 2026)",
+      "pricing_model": "Per-seat tiered SaaS + Enterprise custom",
+      "proof_points": [
+        {
+          "customer_name": "Bonterra",
+          "use_case": "Standardized AI-assisted customer-review and marketing content workflows.",
+          "measurable_outcome": "Vendor-reported: 83% time savings, cutting a quarterly review-response workflow from 12 hours to under 2.",
+          "source_url": "https://www.jasper.ai/case-studies/bonterra"
+        },
+        {
+          "customer_name": "Trusted Media Brands",
+          "use_case": "Used Jasper Canvas and AI Image Suite to synthesize research and draft tailored advertiser pitches and RFPs.",
+          "measurable_outcome": "Vendor-reported: increased RFP responses 37.5% YoY and cut prep time from weeks to minutes.",
+          "source_url": "https://www.jasper.ai/case-studies/trusted-media-brands"
+        }
+      ],
+      "advisor_watchout": "Costs materially more per seat than general-purpose LLMs; ROI only holds for governed, repeatable campaign production, as one-off copy still needs human editing."
+    },
+    {
+      "id": "mkt-writer",
+      "name": "WRITER",
+      "website_url": "https://writer.com",
+      "logo_domain": "writer.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "Brand Content & Video Ops",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage enterprise AI",
+      "one_line_problem_solved": "Deploys brand- and compliance-governed AI agents grounded in a company Knowledge Graph across marketing and legal teams.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.4/5 on G2 (140+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise per-seat / platform subscription",
+      "proof_points": [
+        {
+          "customer_name": "Vizient",
+          "use_case": "Deployed governed enterprise content collaboration across ~100 healthcare contributors.",
+          "measurable_outcome": "Vendor-reported: nearly 4x expected ROI, with ~100 collaborators saving ~2.5 hours/week each.",
+          "source_url": "https://writer.com/blog/vizient-customer-story/"
+        },
+        {
+          "customer_name": "Go1",
+          "use_case": "Automated marketing guides, RFP responses, and growth campaigns with WRITER.",
+          "measurable_outcome": "Vendor-reported: 75% time reduction on content guides, 50% on RFPs, and 40% on growth campaigns.",
+          "source_url": "https://writer.com/blog/go1-customer-story/"
+        }
+      ],
+      "advisor_watchout": "Built as a governed enterprise platform rather than an SMB copywriter; unlocking its agentic ROI requires disciplined upfront style-guide and Knowledge Graph curation."
+    },
+    {
+      "id": "mkt-synthesia",
+      "name": "Synthesia",
+      "website_url": "https://www.synthesia.io",
+      "logo_domain": "synthesia.io",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "Brand Content & Video Ops",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (used by 90% of Fortune 100)",
+      "one_line_problem_solved": "Converts scripts and slide decks into studio-grade AI avatar videos localized into 140+ languages without film crews.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "Under 1 week",
+      "public_rating": "4.6/5 on G2 (2,882 reviews, Dec 2026)",
+      "pricing_model": "Freemium + tiered minute-based subscriptions + Enterprise custom",
+      "proof_points": [
+        {
+          "customer_name": "Ryanair",
+          "use_case": "Produced multilingual disrupted-passenger video communications and engineer training in-house.",
+          "measurable_outcome": "Vendor-reported: delivered passenger videos up to 90% faster (from 1+ hours to minutes) across languages without adding headcount.",
+          "source_url": "https://www.synthesia.io/case-studies"
+        },
+        {
+          "customer_name": "Mondelez",
+          "use_case": "Replaced filmed supply-chain training across 150+ global manufacturing plants with localized AI videos.",
+          "measurable_outcome": "Vendor-reported: accelerated training video production by 4x globally.",
+          "source_url": "https://www.synthesia.io/case-studies"
+        }
+      ],
+      "advisor_watchout": "Excels at structured explainers, enablement, and localized training, not authentic brand storytelling; reviewers note stiff avatar nuance and rising costs at heavy video volumes."
+    },
+    {
+      "id": "mkt-6sense",
+      "name": "6sense",
+      "website_url": "https://6sense.com",
+      "logo_domain": "6sense.com",
+      "primary_function": "Marketing & AIO/GEO",
+      "sub_category": "ABM & Predictive Intent",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Identifies anonymous in-market B2B buying committees via predictive intent and orchestrates ABM ads and AI email plays.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "6–12 weeks",
+      "public_rating": "4.2/5 on G2 (1,600+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (annual platform + intent/credit tiers)",
+      "proof_points": [
+        {
+          "customer_name": "Saddle Creek Logistics",
+          "use_case": "Deployed 6sense GTM intelligence for a lean 5-person B2B marketing team.",
+          "measurable_outcome": "Vendor-reported: tripled campaign capacity and drove ~500% YoY growth in marketing-sourced revenue.",
+          "source_url": "https://6sense.com/customer-stories/small-team-big-impact-how-saddle-creek-logistics-uses-6sense-gtm-intelligence-to-triple-campaign-volume"
+        }
+      ],
+      "advisor_watchout": "High enterprise contract cost, opaque black-box scoring, and steep UI complexity make it poor ROI for SMBs with low ACVs; reviewers also note contact-data gaps outside North America."
+    },
+    {
+      "id": "sal-gong",
+      "name": "Gong",
+      "website_url": "https://www.gong.io",
+      "logo_domain": "gong.io",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Revenue & Deal Intelligence",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (5,000+ customers)",
+      "one_line_problem_solved": "Captures and analyzes sales calls and emails to surface deal risk, automate rep coaching, and power revenue forecasts.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.7/5 on G2 (6,800+ reviews, Dec 2026); 2x Gartner MQ Leader",
+      "pricing_model": "Per-seat + mandatory platform fee (unlisted; third-party Vendr median ~$55K/yr)",
+      "proof_points": [
+        {
+          "customer_name": "Experian",
+          "use_case": "Deployed Gong AI revenue intelligence and structured sales coaching across revenue teams.",
+          "measurable_outcome": "Vendor-reported: boosted win rates 25% and increased sales volume 10%.",
+          "source_url": "https://www.gong.io/customers/case-studies/how-experian-boosted-win-rates-by-25-and-achieved-sustainable-growth-with-gong-s-ai-insights"
+        },
+        {
+          "customer_name": "Paycor",
+          "use_case": "Standardized deal execution and coaching on Gong Revenue Intelligence.",
+          "measurable_outcome": "Vendor-reported: 141% surge in deal wins.",
+          "source_url": "https://www.gong.io/customers/case-studies/gongs-revenue-intelligence-fuels-a-141-surge-in-paycors-client-sales-success"
+        }
+      ],
+      "advisor_watchout": "Pricing is unlisted and escalates quickly because Forecast and Engage are separate add-on modules; adoption stalls if managers fail to coach or reps view recordings as surveillance."
+    },
+    {
+      "id": "sal-salesloft",
+      "name": "Salesloft (incl. Clari)",
+      "website_url": "https://www.salesloft.com",
+      "logo_domain": "salesloft.com",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Revenue & Deal Intelligence",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private (Clari–Salesloft merger closed Dec 2025; 5,000+ customers)",
+      "one_line_problem_solved": "Unifies seller execution with multi-tier AI revenue forecasting, renewal risk scoring, and pipeline governance.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–10 weeks",
+      "public_rating": "4.5/5 on G2 (9,900+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom per-seat + platform modules (third-party Clari median ~$75K/yr)",
+      "proof_points": [
+        {
+          "customer_name": "Drata",
+          "use_case": "Standardized revenue forecasting and weekly pipeline inspection (Clari capabilities within Salesloft).",
+          "measurable_outcome": "Vendor-reported: achieved 100% forecast accuracy by week seven and double-digit NRR growth.",
+          "source_url": "https://www.salesloft.com/resources/case-studies/drata"
+        },
+        {
+          "customer_name": "6sense",
+          "use_case": "Unified new-business and CS renewal forecasting with AI health scoring.",
+          "measurable_outcome": "Vendor-reported: supported 100% YoY revenue growth with proactive churn risk detection.",
+          "source_url": "https://www.salesloft.com/resources/case-studies/6sense"
+        }
+      ],
+      "advisor_watchout": "The Dec 2025 Clari–Salesloft merger expands scope, but buyers must diligence ongoing product consolidation and renewal packaging—and poor Salesforce hygiene still produces garbage-in forecasts."
+    },
+    {
+      "id": "sal-clay",
+      "name": "Clay",
+      "website_url": "https://www.clay.com",
+      "logo_domain": "clay.com",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Outbound & Data Enrichment",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series C ($3.1B valuation; $100M ARR; 10,000+ customers)",
+      "one_line_problem_solved": "Chains 150+ data providers and an AI research agent (Claygent) in a spreadsheet UI to enrich leads and personalize outreach.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.6/5 on G2 (236 reviews, Dec 2026)",
+      "pricing_model": "Freemium + credit-based monthly tiers (from $167–$185/mo annual)",
+      "proof_points": [
+        {
+          "customer_name": "Oyster",
+          "use_case": "Automated multi-source prospect enrichment and account research workflows.",
+          "measurable_outcome": "Vendor-reported: saved 40 hours per sales rep each month.",
+          "source_url": "https://www.featuredcustomers.com/vendor/clay"
+        },
+        {
+          "customer_name": "Pump",
+          "use_case": "Built automated outbound targeting and personalized prospecting pipelines.",
+          "measurable_outcome": "Vendor-reported: scaled revenue from $1M to $25M+ in 18 months.",
+          "source_url": "https://www.featuredcustomers.com/vendor/clay"
+        }
+      ],
+      "advisor_watchout": "Requires a technically minded RevOps operator ('GTM Engineer') to unlock value, and unguarded auto-run tables can burn through expensive enrichment credits rapidly."
+    },
+    {
+      "id": "sal-apollo",
+      "name": "Apollo.io",
+      "website_url": "https://www.apollo.io",
+      "logo_domain": "apollo.io",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Outbound & Data Enrichment",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage ($1.6B reported valuation)",
+      "one_line_problem_solved": "Combines a massive B2B contact database, AI account research, inbound routing, and outbound sequencing in one affordable tool.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–3 weeks",
+      "public_rating": "4.7/5 on G2 (9,900+ reviews, Dec 2026)",
+      "pricing_model": "Freemium + per-seat tiers (from $49/user/mo annual) + credit add-ons",
+      "proof_points": [
+        {
+          "customer_name": "Ashby",
+          "use_case": "Migrated outbound campaigns to Apollo with inbox throttling and multi-variant email testing.",
+          "measurable_outcome": "Vendor-reported: lifted inbox placement from 62% to 96%, boosted reply rates 460% (1.5% to 8.4%), and 4x'd meetings booked.",
+          "source_url": "https://www.apollo.io/magazine/ashby-customer-story"
+        },
+        {
+          "customer_name": "Leadium",
+          "use_case": "Built outbound data and API-driven sales operations on Apollo.",
+          "measurable_outcome": "Vendor-reported: 3x annual revenue, 40% faster campaign launches, and 5x more meetings booked by phone.",
+          "source_url": "https://www.apollo.io/magazine/how-leadium-3x-annual-revenue-using-apollos-open-api"
+        }
+      ],
+      "advisor_watchout": "Compelling consolidation economics, but test contact-data accuracy in your exact ICP and international markets—G2 reviewers flag stale records in niche verticals and simpler enterprise sequencing than Outreach."
+    },
+    {
+      "id": "sal-outreach",
+      "name": "Outreach",
+      "website_url": "https://www.outreach.ai",
+      "logo_domain": "outreach.io",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Outbound & Data Enrichment",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Orchestrates multichannel outbound sequences, AI account research agents, and live call coaching (Kaia) in one GTM hub.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.3/5 on G2 (3,688 reviews, Dec 2026)",
+      "pricing_model": "Per-seat annual contracts (quote-based)",
+      "proof_points": [
+        {
+          "customer_name": "Snowflake",
+          "use_case": "Standardized global enterprise sales-engagement workflows on Outreach.",
+          "measurable_outcome": "Vendor-reported: 15% more reps reached quarterly quota.",
+          "source_url": "https://www.outreach.ai/resources/stories/snowflake-customer-story"
+        },
+        {
+          "customer_name": "Freshworks",
+          "use_case": "Consolidated fragmented outbound and pipeline execution tools onto Outreach.",
+          "measurable_outcome": "Vendor-reported: generated highest pipeline ever, lifted ARPA 50% YoY, and closed its largest deal to date.",
+          "source_url": "https://www.outreach.ai/resources/stories"
+        }
+      ],
+      "advisor_watchout": "G2 reviewers cite a cluttered UI, occasional CRM sync bugs, and noisy AI deal-risk alerts; adds process overhead if your sales org lacks disciplined sequencing governance."
+    },
+    {
+      "id": "sal-qualified",
+      "name": "Qualified",
+      "website_url": "https://www.qualified.com",
+      "logo_domain": "qualified.com",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Inbound AI SDR & CRM Agents",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, growth-stage",
+      "one_line_problem_solved": "Deploys an inbound AI SDR ('Piper') to engage, qualify, and book high-intent website visitors instantly instead of static forms.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–8 weeks (documented vendor onboarding: 30–60 days)",
+      "public_rating": "4.9/5 on G2 (1,600+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise platform subscription",
+      "proof_points": [
+        {
+          "customer_name": "Greenhouse",
+          "use_case": "Deployed Qualified's AI SDR for high-intent inbound website demand.",
+          "measurable_outcome": "Vendor-reported: 15,000 conversations, 2,000 meetings, $27M influenced pipeline, and $4M closed-won in Year 1 (91% meeting lift in first 2 months).",
+          "source_url": "https://www.qualified.com/customers/greenhouse"
+        }
+      ],
+      "advisor_watchout": "Best fit for B2B companies with meaningful inbound web traffic and Salesforce-centric workflows; cannot manufacture demand if website visitor volume is thin."
+    },
+    {
+      "id": "sal-hubspot-breeze",
+      "name": "HubSpot Breeze",
+      "website_url": "https://www.hubspot.com",
+      "logo_domain": "hubspot.com",
+      "primary_function": "Sales & Revenue Ops",
+      "sub_category": "Inbound AI SDR & CRM Agents",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE: HUBS)",
+      "one_line_problem_solved": "Embeds buyer-intent enrichment, CRM hygiene, and autonomous prospecting/triage agents directly inside HubSpot CRM.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–4 weeks",
+      "public_rating": "4.4/5 on G2 (13,000+ Sales Hub / 600+ Breeze Intelligence reviews, Dec 2026)",
+      "pricing_model": "Per-seat CRM subscription (Pro $90/seat/mo) + HubSpot Credits (~$10 per 1,000 credits)",
+      "proof_points": [
+        {
+          "customer_name": "Sharrow Marine",
+          "use_case": "Deployed HubSpot AI customer matching and triage agents via a 90-day partner rollout.",
+          "measurable_outcome": "Partner-reported: automated workload equal to 2 full-time roles and drove a 56% MoM sales lift through direct purchase.",
+          "source_url": "https://www.airopsagency.com/case-studies-1"
+        }
+      ],
+      "advisor_watchout": "Only viable if already running HubSpot CRM; most AI agents require Pro/Enterprise tiers plus variable HubSpot Credits (~$1 per Prospecting Agent lead recommendation) that complicate monthly budgets."
+    },
+    {
+      "id": "cx-fin",
+      "name": "Intercom Fin",
+      "website_url": "https://fin.ai",
+      "logo_domain": "intercom.com",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Autonomous Support Agents",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (25,000+ Intercom businesses)",
+      "one_line_problem_solved": "Autonomously resolves customer inquiries across chat, email, and voice in 45+ languages on Intercom or existing helpdesks.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.5/5 on G2 (4,012 reviews, Dec 2026)",
+      "pricing_model": "Outcome-based ($0.99/resolved outcome; $1.99/voice outcome) + optional seats",
+      "proof_points": [
+        {
+          "customer_name": "Anthropic",
+          "use_case": "Deployed Fin for 24/7 frontline support across rapidly scaling free and paid tiers.",
+          "measurable_outcome": "Vendor-reported: 96% involvement rate, 50.8% autonomous resolution in just over a month, and 1,700+ support hours saved in month one.",
+          "source_url": "https://fin.ai/customers/anthropic"
+        },
+        {
+          "customer_name": "Synthesia",
+          "use_case": "Rebuilt knowledge base and deployed Fin to absorb a 690% surge in support volume.",
+          "measurable_outcome": "Vendor-reported: handled 275,000+ additional monthly queries with the same headcount, 55% resolution rate, and +33 pt CSAT lift.",
+          "source_url": "https://fin.ai/customers/synthesia"
+        }
+      ],
+      "advisor_watchout": "Accuracy is strictly bounded by help-center hygiene (Synthesia had to rewrite contradictory docs first), and $0.99/outcome fees scale steeply for high-volume, low-ARPU consumer apps."
+    },
+    {
+      "id": "cx-sierra",
+      "name": "Sierra",
+      "website_url": "https://sierra.ai",
+      "logo_domain": "sierra.ai",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Autonomous Support Agents",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series F ($1.75B at $30B valuation, Nov 2026; $400M+ ARR)",
+      "one_line_problem_solved": "Deploys brand-aligned, API-connected autonomous agents that execute complex refunds, policy actions, and voice calls under strict guardrails.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "3–8 weeks (documented examples: 2–10 weeks)",
+      "public_rating": "4.5/5 on G2 (150 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom, outcome-based (no published rates)",
+      "proof_points": [
+        {
+          "customer_name": "SoFi",
+          "use_case": "Deployed API-integrated Sierra agents across banking, cards, investing, and lending under financial compliance guardrails.",
+          "measurable_outcome": "Vendor-reported: 61% containment across 50,000+ weekly conversations in 3 months and +33 pt chat-contained NPS lift.",
+          "source_url": "https://sierra.ai/customers/sofi"
+        },
+        {
+          "customer_name": "Airtable",
+          "use_case": "Rolled out AI-first automated support across product inquiries.",
+          "measurable_outcome": "Vendor-reported: launched in 4 weeks and reached ~80% AI support resolution.",
+          "source_url": "https://sierra.ai/learn/sierra-implementation-timeline"
+        }
+      ],
+      "advisor_watchout": "Opaque enterprise-only contracts with no self-serve trial; year-one services and backend API integration commitments are disproportionate for low-volume support orgs."
+    },
+    {
+      "id": "cx-decagon",
+      "name": "Decagon",
+      "website_url": "https://decagon.ai",
+      "logo_domain": "decagon.ai",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Autonomous Support Agents",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series D ($250M at $4.5B valuation, Jan 2026)",
+      "one_line_problem_solved": "Enables CX teams to build autonomous chat, email, and voice resolution workflows using plain-English Agent Operating Procedures (AOPs).",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "2–8 weeks (Madison Reed live in 2 weeks; enterprise avg ~2 months)",
+      "public_rating": "4.3/5 on G2 (142 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (per-conversation or per-resolution; no free trial)",
+      "proof_points": [
+        {
+          "customer_name": "Madison Reed",
+          "use_case": "Launched an AI concierge for support and appointment booking with a non-engineering CX team.",
+          "measurable_outcome": "Vendor-reported: went live in 2 weeks, hit 95% resolution, 4.8 CSAT, and 4x appointment conversion.",
+          "source_url": "https://decagon.ai/case-studies/madison-reed"
+        },
+        {
+          "customer_name": "Tremendous",
+          "use_case": "Replaced fragmented bots with Decagon AOPs executing 2FA-verified reward resends and payout changes.",
+          "measurable_outcome": "Vendor-reported: ~90% omnichannel deflection (up from 65%), 92% CSAT, and cut resolution time from ~1 business day to 3.5 hours.",
+          "source_url": "https://decagon.ai/case-studies/tremendous"
+        }
+      ],
+      "advisor_watchout": "Layers on top of an existing helpdesk (meaning two vendor bills), explicitly targets mid-market/enterprise over SMBs, and smaller G2 review depth makes reference calls essential."
+    },
+    {
+      "id": "cx-ada",
+      "name": "Ada",
+      "website_url": "https://www.ada.cx",
+      "logo_domain": "ada.cx",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Autonomous Support Agents",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (350+ enterprise brands)",
+      "one_line_problem_solved": "Automates multilingual customer service resolutions across messaging, email, social, and voice connected to backend APIs.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.6/5 on G2 (173 reviews, Dec 2026); 4.5/5 on Gartner Peer Insights",
+      "pricing_model": "Enterprise custom (per-resolution/annual commitment; Vendr median ~$72K/yr)",
+      "proof_points": [
+        {
+          "customer_name": "IPSY",
+          "use_case": "Unified post-merger support on Kustomer with Ada's ACX agent to resolve subscription and order inquiries.",
+          "measurable_outcome": "Vendor-reported: cut average resolution time by 34 hours, lifted CSAT from 58% to 76%, and delivered $2.7M estimated annual savings (943% ROI).",
+          "source_url": "https://www.ada.cx/blog/ai-integrations-in-action-5-customer-service-success-stories/"
+        },
+        {
+          "customer_name": "Dott",
+          "use_case": "Automated multilingual customer resolution across mobility support channels.",
+          "measurable_outcome": "Vendor-reported: increased automated resolution from 32% to 77%.",
+          "source_url": "https://www.ada.cx/case-studies/"
+        }
+      ],
+      "advisor_watchout": "Enterprise contract minimums and steep add-on charges for data API access cited by G2 reviewers make it expensive for smaller teams, and deep resolution requires backend API hooks."
+    },
+    {
+      "id": "cx-polyai",
+      "name": "PolyAI",
+      "website_url": "https://poly.ai",
+      "logo_domain": "poly.ai",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Voice AI & Agent Assist",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Replaces legacy IVRs with lifelike, audio-native voice AI agents that authenticate callers and resolve phone queries 24/7.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–8 weeks",
+      "public_rating": "5.0/5 on G2 (12 reviews, Dec 2026); Forrester Wave Q2 2026 top score (5.00/5.00 observability)",
+      "pricing_model": "Usage-based (from $49/mo or 9.5c/min pay-as-you-go; custom enterprise contracts)",
+      "proof_points": [
+        {
+          "customer_name": "PG&E",
+          "use_case": "Replaced legacy IVR across 16M annual utility calls including outage surges, billing, and Spanish support.",
+          "measurable_outcome": "Vendor-reported: saved 35,000 labor hours, hit 67% containment (6% above legacy IVR), and lifted CSAT 22%.",
+          "source_url": "https://poly.ai/customers/pge"
+        },
+        {
+          "customer_name": "Carter's",
+          "use_case": "Automated high-volume retail phone support during peak seasonal demand.",
+          "measurable_outcome": "Vendor-reported: cut seasonal contact center hiring by 60%, saving $1M+ per year.",
+          "source_url": "https://poly.ai/customers"
+        }
+      ],
+      "advisor_watchout": "Purpose-built for telephony rather than digital chat/email, carries a tiny G2 review sample (12 reviews), and deep enterprise telephony rollouts still lean on PolyAI managed services."
+    },
+    {
+      "id": "cx-cresta",
+      "name": "Cresta",
+      "website_url": "https://cresta.com",
+      "logo_domain": "cresta.com",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Voice AI & Agent Assist",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Coaches live contact center agents in real time, automates 100% quality management, and deploys unified voice/chat AI agents.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "6–12 weeks",
+      "public_rating": "4.3/5 on G2 (46 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (no published pricing)",
+      "proof_points": [
+        {
+          "customer_name": "Cox Communications",
+          "use_case": "Deployed Cresta Agentic Assist for real-time sales guidance, compliance prompts, and automated call summaries.",
+          "measurable_outcome": "Vendor-reported: increased revenue per chat 20–30%, expanded manager span of control 40% (10:1 to 14:1), and cut new-hire ramp by 2 weeks.",
+          "source_url": "https://cresta.com/guides/agentic-ai-use-cases"
+        },
+        {
+          "customer_name": "Brinks Home",
+          "use_case": "Deployed Cresta AI Agent, real-time guidance, and 100% automated QA across customer care.",
+          "measurable_outcome": "Vendor-reported: cut transfers 73%, lifted NPS by 30 points, and cut quality management costs 50%.",
+          "source_url": "https://cresta.com/customer-stories"
+        }
+      ],
+      "advisor_watchout": "Unlisted enterprise pricing and ongoing model-tuning overhead (requiring an internal CX ops admin) make it best suited for large human-staffed contact centers."
+    },
+    {
+      "id": "cx-zendesk",
+      "name": "Zendesk AI Agents",
+      "website_url": "https://www.zendesk.com",
+      "logo_domain": "zendesk.com",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Helpdesk & CRM-Native CX",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Private Equity-Owned Incumbent",
+      "one_line_problem_solved": "Adds intelligent ticket triage, agent-reply drafting, AutoQA, and autonomous resolution directly inside Zendesk's helpdesk.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.3/5 on G2 (7,100+ reviews, Dec 2026); 4.3/5 on Gartner Peer Insights",
+      "pricing_model": "Per-agent subscription ($19–$115+/mo) + $1.50–$2.00 per automated resolution + Copilot add-on",
+      "proof_points": [
+        {
+          "customer_name": "Qantas Loyalty",
+          "use_case": "Deployed Zendesk AI automation for high-volume frequent-flyer member inquiries.",
+          "measurable_outcome": "Vendor-reported: reached 60% automated resolution within 2 weeks and peaks of 85%.",
+          "source_url": "https://www.zendesk.com/customer/qantas-loyalty/"
+        },
+        {
+          "customer_name": "Deputy",
+          "use_case": "Automated routine messaging support with Zendesk AI agents.",
+          "measurable_outcome": "Vendor-reported: AI agents resolve more than 65% of customer conversations across messaging.",
+          "source_url": "https://www.zendesk.com/au/customer/deputy/"
+        }
+      ],
+      "advisor_watchout": "Strongest only when Zendesk is already your system of record; G2 reviewers describe the AI as fragmented across pricey add-ons with rigid intent taxonomies and no historical ticket simulator."
+    },
+    {
+      "id": "cx-agentforce",
+      "name": "Salesforce Agentforce Service",
+      "website_url": "https://www.salesforce.com",
+      "logo_domain": "salesforce.com",
+      "primary_function": "Customer Support & CX",
+      "sub_category": "Helpdesk & CRM-Native CX",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE: CRM)",
+      "one_line_problem_solved": "Runs autonomous customer service agents and agent-assist copilots grounded natively in Salesforce Service Cloud and Data Cloud.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–12 weeks",
+      "public_rating": "4.4/5 on G2 (7,358 Service reviews; 4.3/5 across 1,738 Agentforce platform reviews, Dec 2026)",
+      "pricing_model": "Per-seat Service Cloud ($175–$550/user/mo) + usage ($2/conversation or $500 per 100K Flex Credits)",
+      "proof_points": [
+        {
+          "customer_name": "1-800Accountant",
+          "use_case": "Deployed Agentforce chat agents grounded in client records during peak tax week.",
+          "measurable_outcome": "Vendor-reported: autonomously resolved 70% of customer chat engagements during tax week, freeing CPAs for advisory work.",
+          "source_url": "https://www.salesforce.com/news/stories/agentforce-customer-success-stories/"
+        },
+        {
+          "customer_name": "Wiley",
+          "use_case": "Deployed Agentforce autonomous agents on Service Cloud to absorb back-to-school support spikes.",
+          "measurable_outcome": "Vendor-reported: increased self-service resolution efficiency 40%+ and achieved 213% ROI.",
+          "source_url": "https://cxtoday.com/agentforce-case-studies"
+        }
+      ],
+      "advisor_watchout": "Not plug-and-play: G2 reviewers flag complex Data Cloud setup, steep add-on credit costs, and limited utility if customer workflows live outside the Salesforce walled garden."
+    },
+    {
+      "id": "leg-harvey",
+      "name": "Harvey",
+      "website_url": "https://www.harvey.ai",
+      "logo_domain": "harvey.ai",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Legal AI Research & Drafting",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Late-stage ($15.5B valuation, Sept 2026; $400M+ ARR)",
+      "one_line_problem_solved": "Automates high-volume contract analysis, M&A data-room diligence, and legal drafting under strict zero-data-retention security.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.2/5 on G2 (48 reviews, Dec 2026); Gartner 2026 representative legal-AI platform",
+      "pricing_model": "Enterprise custom (quote-only; third-party reports ~$1,000–$2,000/seat/mo)",
+      "proof_points": [
+        {
+          "customer_name": "Dentsu",
+          "use_case": "Built an AI agent in Harvey for data-protection impact assessments.",
+          "measurable_outcome": "Vendor-reported: reduced process time by 75%.",
+          "source_url": "https://www.harvey.ai/customers/dentsu"
+        },
+        {
+          "customer_name": "Tiang & Partners",
+          "use_case": "Deployed Harvey for legal research, document analysis, and drafting.",
+          "measurable_outcome": "Vendor-reported: saved more than 10 hours per attorney per week.",
+          "source_url": "https://www.harvey.ai/customers/tiang-and-partners"
+        }
+      ],
+      "advisor_watchout": "Opaque premium pricing (~$1K–$2K/seat/mo reported), ~23% idle seats in Harvey's own Q3 2025 utilization data, and mandatory lawyer verification; overkill for small in-house teams outside heavy M&A."
+    },
+    {
+      "id": "leg-cocounsel",
+      "name": "Thomson Reuters CoCounsel",
+      "website_url": "https://legal.thomsonreuters.com",
+      "logo_domain": "thomsonreuters.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Legal AI Research & Drafting",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE/TSX: TRI)",
+      "one_line_problem_solved": "Executes multi-step legal research, document review, and contract drafting grounded directly in Westlaw and Practical Law with citation ledgers.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–2 weeks",
+      "public_rating": "4.8/5 on G2 (121 reviews, Dec 2026)",
+      "pricing_model": "Per-seat subscription (custom quote; typically bundled with Westlaw / Practical Law)",
+      "proof_points": [
+        {
+          "customer_name": "OMNIUX",
+          "use_case": "Reviewed client NDAs, venue contracts, and operating agreements grounded in Practical Law.",
+          "measurable_outcome": "Vendor-reported: compressed 2-hour contract reviews to 5–10 minutes and saved $15K–$20K/month in outside counsel fees.",
+          "source_url": "https://legal.thomsonreuters.com/en/insights/case-studies/how-cocounsel-reduces-legal-costs-and-accelerates-productivity-and-growth"
+        },
+        {
+          "customer_name": "Justly Prudent",
+          "use_case": "Used CoCounsel and Westlaw AI for discovery uploads, event timelines, and litigation briefing.",
+          "measurable_outcome": "Vendor-reported: achieved 5x ROI and increased litigation caseload capacity by 100%.",
+          "source_url": "https://legal.thomsonreuters.com/en/insights/case-studies/cocounsel-empowers-brinks-to-transform-legal-workflows-and-drive-impact"
+        }
+      ],
+      "advisor_watchout": "Delivering its signature citation-backed accuracy requires pairing with paid Westlaw and Practical Law subscriptions, and reviewers note slower latency on deep multi-step queries."
+    },
+    {
+      "id": "leg-spellbook",
+      "name": "Spellbook",
+      "website_url": "https://spellbook.com",
+      "logo_domain": "spellbook.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Legal AI Research & Drafting",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series B ($50M Oct 2025; 2,600+ legal teams)",
+      "one_line_problem_solved": "Instantly reviews, flags risks, and inserts playbook-aligned contract redlines directly inside Microsoft Word and Google Docs.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "Under 1 week",
+      "public_rating": "Early G2 review volume (mid-2026) + Trustpilot; 2,600+ legal teams deployed",
+      "pricing_model": "Per-seat subscription (7-day free trial; team-scaled plans)",
+      "proof_points": [
+        {
+          "customer_name": "Panasonic",
+          "use_case": "Used Spellbook Associate within legal operations to assemble and review formal RFP documentation.",
+          "measurable_outcome": "Vendor-reported: saved 3 weeks building a formal RFP process.",
+          "source_url": "https://spellbook.com/stories"
+        },
+        {
+          "customer_name": "Cunningham Legal",
+          "use_case": "Deployed Spellbook inside Microsoft Word for first-pass clause drafting and commercial contract review.",
+          "measurable_outcome": "Vendor-reported: saved 15–20 minutes per clause and 1–2 hours per attorney per day.",
+          "source_url": "https://spellbook.com/learn/law-firms-using-ai"
+        }
+      ],
+      "advisor_watchout": "Strictly a commercial contract drafting add-in (no primary-law citator for litigation), and user reviews note occasional Word formatting glitches requiring attorney sign-off."
+    },
+    {
+      "id": "leg-ironclad",
+      "name": "Ironclad",
+      "website_url": "https://ironcladapp.com",
+      "logo_domain": "ironcladapp.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Contract Lifecycle (CLM)",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage ($250M+ raised; 2,000+ customers)",
+      "one_line_problem_solved": "Automates end-to-end contract intake, AI playbook redlining, cross-department approvals, and repository analytics.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "8–16 weeks (G2 average: ~4 months)",
+      "public_rating": "4.4/5 on G2 (337 reviews, Dec 2026); 2026 Forrester Wave CLM Leader",
+      "pricing_model": "Enterprise custom (premium annual platform + AI modules)",
+      "proof_points": [
+        {
+          "customer_name": "Calm",
+          "use_case": "Implemented Ironclad CLM and deal-desk automation in under 90 days to support 200% projected sales growth.",
+          "measurable_outcome": "Vendor-reported: cut standard agreement turnaround from 15 days to ~2 days (5 days for non-standard deals) with near-100% adoption.",
+          "source_url": "https://ironcladapp.com/resources/customer-stories/calm"
+        },
+        {
+          "customer_name": "Camunda",
+          "use_case": "Automated contract workflows and AI clause-library management.",
+          "measurable_outcome": "Vendor-reported: routine workflows complete end-to-end in ~5 minutes and clause-library automation cut manager time by ~75%.",
+          "source_url": "https://ironcladapp.com/resources/customer-stories/camunda"
+        }
+      ],
+      "advisor_watchout": "Premium enterprise pricing and ~4-month implementation; reviewers note rigid mid-stream workflow edits and that organizations needing only lightweight redlining will overbuy."
+    },
+    {
+      "id": "leg-linksquares",
+      "name": "LinkSquares",
+      "website_url": "https://linksquares.com",
+      "logo_domain": "linksquares.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Contract Lifecycle (CLM)",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, growth-stage",
+      "one_line_problem_solved": "Centralizes contracts and gives lean in-house legal teams AI-powered search, review, workflow, and executive reporting.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–10 weeks",
+      "public_rating": "4.6/5 on G2 (460+ reviews, Dec 2026)",
+      "pricing_model": "Enterprise subscription",
+      "proof_points": [
+        {
+          "customer_name": "Accession Risk Management Group",
+          "use_case": "Deployed self-service contracting, AI contract analysis, and legal-ops reporting.",
+          "measurable_outcome": "Vendor-reported: cut contracting effort from 1,300+ hours to 43 hours, reduced legal queue time 70%+, and calculated $1.4M ROI.",
+          "source_url": "https://linksquares.com/customers/accession-achieved-roi-slashed-contracting-time/"
+        }
+      ],
+      "advisor_watchout": "Strong fit for lean mid-market legal teams, but complex multinational contracting and deeply customized approval hierarchies merit comparison against Ironclad or Icertis."
+    },
+    {
+      "id": "leg-spotdraft",
+      "name": "SpotDraft",
+      "website_url": "https://www.spotdraft.com",
+      "logo_domain": "spotdraft.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Contract Lifecycle (CLM)",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series B ($54M Series B; ~$380M valuation)",
+      "one_line_problem_solved": "Streamlines self-serve commercial contracting, AI clause extraction (VerifAI), and built-in e-signature for lean legal teams.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "3–6 weeks",
+      "public_rating": "4.5/5 on G2 (205 reviews, Dec 2026)",
+      "pricing_model": "Custom tiered SaaS (mid-market positioned below Ironclad)",
+      "proof_points": [
+        {
+          "customer_name": "Circularise",
+          "use_case": "Enabled a one-person legal team to scale self-serve commercial contract reviews across the company.",
+          "measurable_outcome": "Vendor-reported: cut contract review times from weeks to just over a day while supporting ~150 contracts/year.",
+          "source_url": "https://www.casestudies.com/company/spotdraft/case-study/circularise-cuts-contract-review-time-to-115-days-with-spotdraft"
+        },
+        {
+          "customer_name": "Wingify",
+          "use_case": "Connected SpotDraft CLM natively to Salesforce to accelerate sales-to-legal handoffs.",
+          "measurable_outcome": "Vendor-reported: cut contract cycle time by 65%.",
+          "source_url": "https://www.spotdraft.com/customer-stories"
+        }
+      ],
+      "advisor_watchout": "Faster to deploy than Ironclad, but G2 reviewers report occasional UI page-loading lag, uneven AI accuracy on complex agreements, and limited Salesforce bi-directional syncing beyond signature status."
+    },
+    {
+      "id": "leg-vanta",
+      "name": "Vanta",
+      "website_url": "https://www.vanta.com",
+      "logo_domain": "vanta.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Security & Compliance GRC",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (6,700+ Trust Center deployments)",
+      "one_line_problem_solved": "Automates hourly control monitoring, SOC 2/ISO 27001/ISO 42001 evidence collection, and customer security questionnaires.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–6 weeks",
+      "public_rating": "4.5/5 on G2 (2,986 reviews, Dec 2026)",
+      "pricing_model": "Tiered annual by headcount (AWS Marketplace Essentials $14K/yr for 1–20 staff; AI questionnaires +$10K)",
+      "proof_points": [
+        {
+          "customer_name": "UserEvidence",
+          "use_case": "Automated compliance evidence collection and launched a customer-facing Vanta Trust Center.",
+          "measurable_outcome": "Vendor-reported: saved 240+ engineering hours and bypassed full manual security reviews on multiple enterprise deals.",
+          "source_url": "https://www.vanta.com/customers"
+        },
+        {
+          "customer_name": "Henchman",
+          "use_case": "Used Vanta's automated controls and integrations to prepare for international security certification.",
+          "measurable_outcome": "Vendor-reported: achieved ISO 27001 certification in 2 months.",
+          "source_url": "https://www.vanta.com/customers"
+        }
+      ],
+      "advisor_watchout": "Total cost jumps sharply once you add AI security questionnaires ($10K add-on or Plus tier) and pass 20 employees, and auditors still occasionally request manual supplemental screenshots."
+    },
+    {
+      "id": "leg-drata",
+      "name": "Drata",
+      "website_url": "https://drata.com",
+      "logo_domain": "drata.com",
+      "primary_function": "Legal & Compliance",
+      "sub_category": "Security & Compliance GRC",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (8,500+ orgs; acquired SafeBase)",
+      "one_line_problem_solved": "Continuously monitors security controls, automates AI questionnaire and vendor risk reviews, and accelerates deals via SafeBase Trust Centers.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.7/5 on G2 (1,402 reviews, Dec 2026)",
+      "pricing_model": "Tiered annual by headcount (AWS Marketplace Foundation $15K/yr for 1–50 staff, incl. AI questionnaire help)",
+      "proof_points": [
+        {
+          "customer_name": "GitLab",
+          "use_case": "Streamlined enterprise security assurance and buyer self-service via Drata/SafeBase Trust Center.",
+          "measurable_outcome": "Vendor-reported: shortened enterprise sales cycles by 10–14 days.",
+          "source_url": "https://drata.com/customers"
+        },
+        {
+          "customer_name": "Connective",
+          "use_case": "Automated multi-framework compliance control monitoring and audit evidence collection.",
+          "measurable_outcome": "Vendor-reported: cut SOC 2 audit timelines from 5 months to 5 weeks and hit 100% Essential Eight readiness in 2 hours.",
+          "source_url": "https://drata.com/customers"
+        }
+      ],
+      "advisor_watchout": "Default automated tests run daily (vs. Vanta's hourly cadence unless manually re-run), custom control mapping can take 6–12 weeks, and buyers warn of Year-2 renewal price escalation."
+    },
+    {
+      "id": "ops-glean",
+      "name": "Glean",
+      "website_url": "https://www.glean.com",
+      "logo_domain": "glean.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Enterprise Search & Workspace AI",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series F ($7.2B valuation, June 2025; $380M reported ARR)",
+      "one_line_problem_solved": "Connects 275+ workplace apps into a permission-aware AI search engine and no-code agent builder without exposing sensitive data.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "4–12 weeks (G2 user average: ~3 months)",
+      "public_rating": "4.7/5 on G2 (338 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (per-seat + hybrid consumption tiers)",
+      "proof_points": [
+        {
+          "customer_name": "Confluent",
+          "use_case": "Indexed 20+ SaaS tools (Slack, Salesforce, Confluence) for 2,000+ employees with permission-aware AI search.",
+          "measurable_outcome": "Vendor-reported: saved 15,000+ hours/month (1.5+ hrs/employee/week), cut ticket investigation 5–10 min, and reached >70% active adoption.",
+          "source_url": "https://www.glean.com/resources/customer-stories/confluent"
+        },
+        {
+          "customer_name": "McCarthy Holdings",
+          "use_case": "Deployed enterprise knowledge search and governed AI agents across construction operations.",
+          "measurable_outcome": "Vendor-reported: saved ~2 hours/employee/week and processed $2.7M+ of owner change orders via agents.",
+          "source_url": "https://www.glean.com/resources/customer-stories/mccarthy-holdings-inc"
+        }
+      ],
+      "advisor_watchout": "Enterprise seat minimums and hybrid consumption pricing price out most SMBs; ROI scales with information sprawl and depends on maintaining clean access permissions across source SaaS tools."
+    },
+    {
+      "id": "ops-notion",
+      "name": "Notion AI",
+      "website_url": "https://www.notion.com",
+      "logo_domain": "notion.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Enterprise Search & Workspace AI",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage",
+      "one_line_problem_solved": "Unifies docs, projects, and company wikis with embedded Q&A and no-code custom AI agents that automate internal requests.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "1–2 weeks",
+      "public_rating": "Widely adopted SMB/Mid-Market workspace standard (no standalone Notion AI G2 score)",
+      "pricing_model": "Per-seat SaaS + AI add-on ($8–$10/user/mo or bundled in upper tiers)",
+      "proof_points": [
+        {
+          "customer_name": "Ramp",
+          "use_case": "Consolidated internal docs and deployed custom AI agents inside Notion as a company-wide operating system.",
+          "measurable_outcome": "Vendor-reported: cut productivity-tool software costs by 70% and enabled teams to build custom agents in 3 minutes.",
+          "source_url": "https://www.notion.com/customers"
+        },
+        {
+          "customer_name": "Heidi",
+          "use_case": "Automated cross-functional operational workflows using Notion AI while scaling globally.",
+          "measurable_outcome": "Vendor-reported: saved 260+ hours every month from automated workflows.",
+          "source_url": "https://www.notion.com/customers?page=2&size=medium"
+        }
+      ],
+      "advisor_watchout": "Native Notion automations work well inside Notion databases but remain shallow for cross-system enterprise orchestration, and stale wiki pages quickly degrade AI Q&A reliability."
+    },
+    {
+      "id": "ops-m365-copilot",
+      "name": "Microsoft 365 Copilot & Copilot Studio",
+      "website_url": "https://www.microsoft.com/en-us/microsoft-365/copilot",
+      "logo_domain": "microsoft.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Enterprise Search & Workspace AI",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NASDAQ: MSFT; 30M+ paid M365 Copilot seats)",
+      "one_line_problem_solved": "Embeds tenant-grounded AI across Word, Excel, Outlook, and Teams plus low-code autonomous agents in Copilot Studio.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Light IT",
+      "time_to_value": "2–8 weeks",
+      "public_rating": "4.4/5 on G2 for Copilot Studio (239 reviews, Dec 2026); 30M+ paid M365 seats",
+      "pricing_model": "$30/user/mo add-on on top of M365 + Copilot Studio capacity/consumption pricing",
+      "proof_points": [
+        {
+          "customer_name": "Regal Rexnord",
+          "use_case": "Deployed enterprise AI agents with Microsoft Copilot Studio across business teams.",
+          "measurable_outcome": "Vendor-reported: first enterprise-wide agent live in 1 month; business users build bounded agents in under 30 minutes.",
+          "source_url": "https://www.microsoft.com/en/customers/story/26197-regal-rexnord-microsoft-copilot-studio/"
+        },
+        {
+          "customer_name": "Centrica",
+          "use_case": "Built Power Platform and AI-enabled workflow automations across operations.",
+          "measurable_outcome": "Vendor-reported estimate: ~$3.5M in cost savings driven by platform automation.",
+          "source_url": "https://www.microsoft.com/en/customers/story/26768-centrica-microsoft-power-platform"
+        }
+      ],
+      "advisor_watchout": "At $30/user/month (more than 2x a $12.50 Office 365 Business Standard seat), blanket rollouts waste budget unless paired with SharePoint permission cleanup and active license reallocation."
+    },
+    {
+      "id": "ops-zapier",
+      "name": "Zapier",
+      "website_url": "https://zapier.com",
+      "logo_domain": "zapier.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Workflow & Agentic Automation",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, established leader (9,000+ app integrations)",
+      "one_line_problem_solved": "Lets non-technical ops teams connect 9,000+ SaaS apps and deploy autonomous AI agents across everyday workflows without code.",
+      "target_company_size": [
+        "SMB",
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Plug & Play",
+      "time_to_value": "Under 1 week",
+      "public_rating": "4.5/5 on G2 (2,173 reviews, Dec 2026)",
+      "pricing_model": "Freemium + usage-based task tiers ($20–$4,000/mo + Enterprise custom)",
+      "proof_points": [
+        {
+          "customer_name": "Remote",
+          "use_case": "Built an AI-powered IT help desk automating intake, triage, and resolution across Slack, email, and ticketing.",
+          "measurable_outcome": "Vendor-reported: auto-closed 27.5% of IT tickets (616 hrs/mo saved), automated 11M tasks, and avoided $500K/year in IT hiring.",
+          "source_url": "https://zapier.com/customer-stories/remote"
+        },
+        {
+          "customer_name": "Mercari",
+          "use_case": "Built an AI support orchestration system across high-volume customer tickets.",
+          "measurable_outcome": "Vendor-reported: automated first replies for 97% of 120,000 monthly tickets and fully resolved ~47,000 tickets/month autonomously.",
+          "source_url": "https://zapier.com/customer-stories"
+        }
+      ],
+      "advisor_watchout": "Row-by-row task billing scales linearly and gets expensive at high volumes (230+ G2 mentions of rising usage costs), and complex multi-step Zaps can fail silently when downstream schemas change."
+    },
+    {
+      "id": "ops-workato",
+      "name": "Workato",
+      "website_url": "https://www.workato.com",
+      "logo_domain": "workato.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Workflow & Agentic Automation",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Private, late-stage (used by >50% of Fortune 500)",
+      "one_line_problem_solved": "Connects enterprise ERPs, CRMs, and custom AI agents ('Genies') with governed batch processing, RBAC, and CI/CD reliability.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "4–8 weeks",
+      "public_rating": "4.7/5 on G2 (878 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (no self-serve pricing; typically starts at $1,000+/mo)",
+      "proof_points": [
+        {
+          "customer_name": "Atlassian",
+          "use_case": "Deployed governed Workato intelligent automations across IT and operational business systems.",
+          "measurable_outcome": "Vendor-reported: saved 100,000 hours of manual work.",
+          "source_url": "https://www.workato.com/customers"
+        },
+        {
+          "customer_name": "Box",
+          "use_case": "Automated cross-system partner onboarding workflows.",
+          "measurable_outcome": "Vendor-reported: decreased partner onboarding time by 80%.",
+          "source_url": "https://www.workato.com/customers"
+        }
+      ],
+      "advisor_watchout": "Pricing escalates steeply as recipe counts and job volumes grow, and its low-code architecture requires a dedicated IT/RevOps systems admin rather than casual business users."
+    },
+    {
+      "id": "ops-uipath",
+      "name": "UiPath",
+      "website_url": "https://www.uipath.com",
+      "logo_domain": "uipath.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Workflow & Agentic Automation",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE: PATH)",
+      "one_line_problem_solved": "Automates multi-system operational processes using AI agents, software robots, document intelligence, and governed orchestration.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "1–6 months (G2 user-reported range depending on scope)",
+      "public_rating": "4.6/5 on G2 for Agentic Automation (7,728 reviews, Dec 2026)",
+      "pricing_model": "Platform + automation/developer licenses + usage",
+      "proof_points": [
+        {
+          "customer_name": "Medline",
+          "use_case": "Deployed agentic record matching for complex contract pricing.",
+          "measurable_outcome": "Vendor-reported: saved 693 hours/month, auto-resolved 79% of unmatched records, and moved processing from up to 10 days to real time.",
+          "source_url": "https://www.uipath.com/resources/automation-case-studies/medline-scales-agentic-automation-with-ai-agents"
+        },
+        {
+          "customer_name": "WEX",
+          "use_case": "Scaled enterprise operations automation across back-office workflows.",
+          "measurable_outcome": "Vendor-reported: $2.7M in savings and 70,000 labor hours saved annually.",
+          "source_url": "https://www.uipath.com/resources/automation-case-studies/wex-is-streamlining-operations-with-automation"
+        }
+      ],
+      "advisor_watchout": "Delivers massive ROI on legacy-system back-office work, but requires real process ownership, governance, and skilled automation builders—not a plug-and-play tool."
+    },
+    {
+      "id": "ops-zip",
+      "name": "Zip",
+      "website_url": "https://zip.com",
+      "logo_domain": "zip.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Procurement & IT Service Ops",
+      "vendor_type": "AI-Native Specialist",
+      "stage_or_maturity": "Series D ($190M at $2.2B valuation; $1.2T+ spend orchestrated)",
+      "one_line_problem_solved": "Provides a consumer-grade AI front door for employee purchasing that routes approvals across ERP, CLM, ITSM, and risk tools.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "6–12 weeks (G2 user average: ~3 months)",
+      "public_rating": "4.6/5 on G2 (159 reviews, Dec 2026); Forrester TEI 386% 3-yr ROI",
+      "pricing_model": "Enterprise custom (reported average ~$82K ACV)",
+      "proof_points": [
+        {
+          "customer_name": "Dollar Tree",
+          "use_case": "Replaced ad-hoc manual purchasing across $5B+ in non-product spend with Zip intake and renewal orchestration.",
+          "measurable_outcome": "Vendor-reported: $125M in supported savings through smarter renewals and 70% faster procurement cycle times.",
+          "source_url": "https://zip.com/customers/dollar-tree"
+        },
+        {
+          "customer_name": "Cribl",
+          "use_case": "Deployed Zip AI for sourcing and procurement contract benchmarking.",
+          "measurable_outcome": "Vendor-reported: 15% contract savings, 4 hours saved per benchmarking exercise, and 1 hour saved per review.",
+          "source_url": "https://zip.com/customers/cribl"
+        }
+      ],
+      "advisor_watchout": "High average contract value (~$82K ACV) and multi-system ERP/CLM integration make it overkill for small companies whose purchasing fits on corporate cards."
+    },
+    {
+      "id": "ops-servicenow",
+      "name": "ServiceNow Now Assist (incl. Moveworks)",
+      "website_url": "https://www.servicenow.com",
+      "logo_domain": "servicenow.com",
+      "primary_function": "Product & Operations",
+      "sub_category": "Procurement & IT Service Ops",
+      "vendor_type": "Incumbent Giant",
+      "stage_or_maturity": "Public (NYSE: NOW; acquired Moveworks Dec 2025)",
+      "one_line_problem_solved": "Automates IT/HR incident resolution, employee self-service deflection, and cross-system operational agents inside ServiceNow.",
+      "target_company_size": [
+        "Mid-Market",
+        "Enterprise"
+      ],
+      "no_dev_team_lift": "Moderate Integration",
+      "time_to_value": "6–12 weeks (G2 user average: ~3 months)",
+      "public_rating": "4.3/5 on G2 for AI Agents (515 reviews); Moveworks 4.4/5 (126 reviews, Dec 2026)",
+      "pricing_model": "Enterprise custom (Pro Plus / Enterprise Plus uplift + Assist consumption entitlements)",
+      "proof_points": [
+        {
+          "customer_name": "Unity (via Moveworks)",
+          "use_case": "Deployed natural-language AI front door for employee IT support and enterprise service automation.",
+          "measurable_outcome": "Vendor-reported: cut resolution from ~3 days to under 1 minute for supported requests; 92% instant help and 30% autonomous IT resolution.",
+          "source_url": "https://www.moveworks.com/us/en/customers/unity-satisfied-with-moveworks-technology-employee-experience"
+        },
+        {
+          "customer_name": "ServiceNow (Internal 'Customer Zero')",
+          "use_case": "Deployed Now Assist across IT, customer, and HR workflows for summarization, resolution notes, and portal search.",
+          "measurable_outcome": "Vendor-reported: cut resolution-note drafting ~80%, boosted deflection 14%, and projected 50 FTE annualized productivity in 120 days.",
+          "source_url": "https://www.servicenow.com/customers/now-on-now-now-assist.html"
+        }
+      ],
+      "advisor_watchout": "Compelling for existing ServiceNow estates but expensive and integration-heavy as a greenfield AI layer; buyers should also clarify Moveworks packaging and roadmap overlap post-acquisition."
+    }
+  ]
+}

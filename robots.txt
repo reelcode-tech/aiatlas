@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aiatlas.liatbenzur.com/sitemap.xml
