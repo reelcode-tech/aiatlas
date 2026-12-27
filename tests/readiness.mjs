@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { derive, emptyQuery, shortlist, matches } from '../js/data.js';
-import { effortGap, briefHtml } from '../js/brief.js';
+import { briefHtml } from '../js/brief.js';
+import { effort, differences, gaps } from '../js/insight.js';
 import { annualCost, calculatorHtml, wireCalculator } from '../js/calculator.js';
 import { filterDetail } from '../js/analytics.js';
 import { contactUrl } from '../js/contact.js';
@@ -12,20 +13,21 @@ assert.equal(atlas.vendors.length,47);
 const ids=atlas.vendors.map(v=>v.id);
 assert.equal(new Set(ids).size,47);
 assert.equal(atlas.subs.length,18);
-const summary=new Map(), list=new Intl.ListFormat('en');
+const summary=new Map(), list=(names)=>names.length<2?names[0]:names.slice(0,-1).join(', ')+' and '+names.at(-1);
 let permutations=0, mixed=0;
 function test(vs) {
   const key=vs.map(v=>v.id).sort().join('/');
-  const got=effortGap(vs);
+  if(vs.length===1){assert.deepEqual(differences(vs),[]);permutations++;return}
+  const got=JSON.stringify([differences(vs),gaps(vs)]), line=effort(vs);
+  assert.ok(!/undefined|NaN|null/.test(got),got);
   if(summary.has(key)) assert.equal(got,summary.get(key),key);
   else summary.set(key,got);
   const ratings=new Set(vs.map(v=>v.liftIndex));
-  if(vs.length===1)assert.ok(got.includes(vs[0].name));
-  else if(ratings.size===1)assert.ok(got.includes('effort alone won’t separate them.'));
+  if(ratings.size===1)assert.ok(line.includes('effort alone won’t separate them.'));
   else {
     for (const [level,label] of [[Math.max(...ratings),'highest'],[Math.min(...ratings),'lowest']]) {
-      const names=vs.filter(v=>v.liftIndex===level).map(v=>v.name).sort((a,b)=>a.localeCompare(b,'en'));
-      assert.ok(got.includes(list.format(names)+(names.length===1?' has':' tie for')+' the '+label+' implementation effort rating'),got);
+      const names=vs.filter(v=>v.liftIndex===level).sort((a,b)=>a.name.localeCompare(b.name,'en')).map(v=>`${v.name} (${v.ttv.main.replace(/^Under/,'under')})`);
+      assert.ok(line.includes(list(names)+(names.length===1?' has':' tie for')+' the '+label+(label==='lowest'?' implementation effort rating':' (')),line);
       if(names.length>1)mixed++;
     }
   }

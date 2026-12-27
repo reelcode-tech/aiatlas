@@ -35,7 +35,7 @@ if (run('links')) for (const [w, h, touch] of SIZES) {
   await p.click('#saved-open'); await p.waitForTimeout(600);
   const adv = () => p.evaluate(() => { const x = document.querySelector('.compare .advice'); return { t: x.innerText, h: x.querySelector('a').href, tg: x.querySelector('a').target }; });
   let a = await adv(); let k = contact(a.h);
-  ok(/Before you commit to a vendor/.test(a.t) && /Review my shortlist with Liat\s+→/.test(a.t) && /30-minute introductory conversation/.test(a.t) && k.at === 'https://liatbenzur.com/contact-lbz-advisory/' && k.ask === 'AI vendor evaluation' && k.from === 'executive-ai-vendor-atlas' && k.names === null && a.tg === '_blank', `${t} advisory without permission ${JSON.stringify(a)}`);
+  ok(/Have two proposals you can’t compare\?/.test(a.t) && /Review my shortlist with Liat\s+→/.test(a.t) && /30-minute conversation/.test(a.t) && k.at === 'https://liatbenzur.com/contact-lbz-advisory/' && k.ask === 'AI vendor evaluation' && k.from === 'executive-ai-vendor-atlas' && k.names === null && a.tg === '_blank', `${t} advisory without permission ${JSON.stringify(a)}`);
   await p.check('#share-names'); k = contact((await adv()).h); ok(k.names === 'Shortlist: Sierra, Harvey, WRITER', `${t} names go only when ticked: ${k.names}`);
   await p.uncheck('#share-names'); k = contact((await adv()).h); ok(k.names === null, `${t} unticking takes the names out again`);
   await p.click('[data-act="share"]'); await p.waitForTimeout(200); const url = await p.evaluate(() => navigator.clipboard.readText()); ok(url === BASE + '#shortlist=cx-sierra,leg-harvey,mkt-writer', `${t} share link ${url}`);
@@ -95,9 +95,9 @@ if (run('print')) {
       ok(flow.includes(norm(v.no_dev_team_lift)) && flow.includes(norm(v.public_rating.split(/\s*[;(]/)[0].replace(/^.*?(\d\.\d).*$/, '$1'))), `${t} ${v.id} lift and rating`);
       for (const x of v.proof_points) ok(flow.includes(norm(x.customer_name)) && flow.includes(norm(x.source_url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))), `${t} ${v.id} proof ${x.customer_name}`);
       for (const g of data.pricing_guardrails) if (g.representative_vendors.includes(v.name)) ok(flow.includes(norm(g.advisor_check)), `${t} ${v.id} guardrail`); }
-    for (const x of ['The problem', 'What it costs us today', 'The candidates', 'Contract risk', 'Ask them', 'What the pilot has to prove', 'Open this shortlist in the Atlas', 'review it with Liat']) ok(flow.includes(norm(x)) || (x === 'Contract risk' && !data.pricing_guardrails.some((g) => ids.some((i) => g.representative_vendors.includes(fnName(i))))), `${t} section ${x}`);
+    for (const x of ['The problem', 'What it costs us today', 'The candidates', 'Contract risk', 'Ask them', 'What you still don’t know', 'The question', 'What separates them', 'Have two proposals you can’t compare?', 'What the pilot has to prove', 'open this shortlist in the Atlas', 'Review it with Liat']) ok(flow.includes(norm(x)) || (x === 'Contract risk' && !data.pricing_guardrails.some((g) => ids.some((i) => g.representative_vendors.includes(fnName(i))))), `${t} section ${x}`);
     ok(!/DraftforLiat/.test(flow), `${t} no unapproved notes`);
-    for (const i of ids) { const n = JSON.parse(fs.readFileSync(SRC + '/guidance.json', 'utf8')).problems[data.vendors.find((v) => v.id === i).sub_category].notes; ok(flow.includes(norm(n.pilot)), `${t} pilot note for ${i}`); }
+    for (const i of ids) { const n = JSON.parse(fs.readFileSync(SRC + '/guidance.json', 'utf8')).problems[data.vendors.find((v) => v.id === i).sub_category].notes; ok(flow.includes(norm(n.pilot)) && flow.includes(norm(n.ask)), `${t} question and pilot note for ${i}`); }
     ok(!/Exploretheatlas|Exploremap|Clearshortlist|Bookmark/i.test(flow), `${t} no app chrome in print`);
     console.log(t, `${ids.length} finalists, ${pages.length} pages ${format}`); await p.context().close();
   }
@@ -111,7 +111,7 @@ if (run('axe')) {
     if (touch) await p.click('#tab-atlas');
     await scan('overview'); await p.click('.island-title >> nth=2'); await scan('island'); await p.click('.index-row >> nth=0'); await scan('profile'); await p.click('.dossier [data-act="close"]'); await p.waitForTimeout(400);
     await p.click('#saved-open'); await scan('shortlist'); await p.click('#tab-finder'); await p.waitForTimeout(300); if (await p.locator('#finder-reset').isVisible()) await p.click('#finder-reset'); await scan('departments'); await p.click('.pick >> nth=0'); await scan('problems'); await p.click('.pick >> nth=2'); await scan('one match');
-    await p.click('#pricing-open'); await scan('contracts'); await p.keyboard.press('Escape'); await p.click('#about-open'); await scan('about');
+    await p.click('#pricing-open'); await scan('contracts'); await p.fill('#calc-rate', '150'); await scan('calculator error'); await p.keyboard.press('Escape'); await p.click('#about-open'); await scan('about');
     console.log(`[axe ${w}]`, JSON.stringify(res)); await p.context().close();
   }));
   // keyboard: every stop has a visible outline and an accessible name

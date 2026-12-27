@@ -20,7 +20,7 @@ export function annualCost(values) {
 export const calculatorHtml = () => `
   <section class="calc" aria-labelledby="calc-title">
     <h3 id="calc-title">Estimate annual AI customer support costs</h3>
-    <p>If you pay for each conversation the vendor counts as resolved, what will a year of support cost? Try the numbers from your quote.</p>
+    <p>For vendors that charge for each conversation they count as resolved. These are example numbers, so replace them with the ones in your quote.</p>
     <div class="calc-fields">
       ${FIELDS.map((f) => `<div class="field"><label for="calc-${f.id}">${f.label}</label><input id="calc-${f.id}" type="number" inputmode="${f.step === 1 ? 'numeric' : 'decimal'}" value="${f.value}" min="0" max="${f.max}" step="${f.step}" aria-describedby="calc-${f.id}-error" required><span id="calc-${f.id}-error" class="calc-error" hidden>${f.error}</span></div>`).join('')}
     </div>

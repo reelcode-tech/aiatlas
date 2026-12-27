@@ -46,6 +46,13 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
   other names and pins, stay in frame, and sit nearer its own pin than any other.
 - **`inert`** is managed in `syncScrim()`. An open profile makes everything
   behind it unreachable by keyboard.
+- **Advice never depends on picking order.** `js/insight.js` writes "What separates
+  them" and "What you still don’t know" from the data, names ties, and lists names
+  alphabetically. The shortlist and the printed brief share it.
+- **The calculator never corrects a number.** An impossible one gets a message and
+  no total. It leads the contracts panel only for customer support readers.
+- **Phones compare one card at a time,** with a table above and a bar that moves
+  between vendors.
 - **Printing:** `brief.js` keeps `#print-sheet` up to date. `beforeprint` switches
   to it only in the shortlist view with something saved.
 
@@ -92,7 +99,7 @@ cd tests && npm install && npx playwright install chromium
 npm test
 ```
 
-That starts its own server, runs 18 parts at 1440, 1280, 1024 and 390 pixels wide, and
+That starts its own server, runs 19 parts at 1440, 1280, 1024 and 390 pixels wide, and
 exits non-zero if anything fails. It takes about two minutes.
 
 To test the public site instead:
@@ -120,6 +127,7 @@ minutes before trying the live site again.
 | `app:links` | shared links, every finder combination, warnings and buying notes |
 | `design:d1280`, `d390`, `d1024` | the design system on 14 screens: contrast, spacing, radii, headings, widths, targets, equal cards |
 | `app:short`, `app:price`, `app:mono` | shortlist, contracts panel and calculator, missing-mark fallback |
+| `app:verdict` | advice is the same in any picking order, phone comparison, calculator order |
 | `app:hover` | hover previews and frame rate; can fail on a busy computer, so rerun it alone |
 | `map:map` | no overlapping, misleading or cut-off labels on any island |
 | `launch:links`, `launch:step` | Copy Link, sharing, byline and advisory links; arrow keys and focus |
@@ -166,8 +174,6 @@ whether something looks wrong.
 - **The structured data has no license,** because the owner has not chosen terms.
 - **CoCounsel's price is marked for recheck** (`pricing_under_review`). Its
   in-house page listed $340.85 a month, but a later review could not find it there.
-- **The contact form has no "AI vendor evaluation" choice yet,** so the link's
-  request to select it does nothing until someone adds it in WordPress.
 
 ## Ideas not started
 

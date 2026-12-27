@@ -44,10 +44,10 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
       ok(pp.measurable_outcome.replace(/^[^:]{0,40}:\s*/, '').slice(1, 40) === g.outcome.slice(1, 40), `${v.id}: outcome text mismatch: ${g.outcome.slice(0, 50)}`);
       links++;
     });
-    ok(got.heads.join('|') === 'Reported customer results|What to watch for|Before you buy|What to test in a pilot|When to look elsewhere|Implementation effort|Pricing|Questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
+    ok(got.heads.join('|') === 'Reported customer results|What to watch for|What to test in a pilot|When to look elsewhere|Implementation effort|Pricing|More questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
     ok(got.rate.join('|') === [v.pricing_source_url, v.rating_source_url].map((u) => new URL(u).href).join('|') && /Profile last reviewed December 2026/.test(got.text), `${v.id}: rating and pricing links ${got.rate}`);
     ok(/Ownership change/.test(got.text) === Boolean(v.ownership_note) && /being rechecked/.test(got.text) === Boolean(v.pricing_under_review) && !/Draft for Liat/.test(got.text), `${v.id}: notes on ownership, price and drafts`);
-    { const n = guide.problems[v.sub_category].notes; ok([n.before, n.pilot, n.elsewhere].every((x) => got.text.includes(x)), `${v.id}: buying notes for ${v.sub_category}`); }
+    { const n = guide.problems[v.sub_category].notes; ok(!!n.ask && [n.ask, n.why, n.pilot, n.elsewhere].filter(Boolean).every((x) => got.text.includes(x)), `${v.id}: buying notes for ${v.sub_category}`); }
     ok(got.problem === v.one_line_problem_solved && got.watch === v.advisor_watchout && got.lift === v.no_dev_team_lift, `${v.id}: field mismatch`);
     ok(got.site === new URL(v.website_url).href, `${v.id}: website ${got.site}`);
     ok(got.overflowX <= 1, `${v.id}: dossier overflows sideways by ${got.overflowX}`);
@@ -155,7 +155,7 @@ if (run('links')) {
   const mix = await say('#shortlist=cx-sierra,cx-fin'); ok(/A 61% containment rate may be worse than a 51% resolution rate/.test(mix), 'containment and resolution warning'); ok(!/61% containment rate/.test(await say('#shortlist=fin-ramp,fin-bill')), 'no containment warning where it does not apply');
   ok(/You already use HubSpot/.test(await say('#find=revenue-deal-intelligence', 'HubSpot')), 'software already owned'); ok(/doesn’t list a Notion product/.test(await say('#find=fp-a-planning', 'Notion')), 'owned software that does not fit');
   // buying notes: approved ones show, drafts do not, and a review copy tags its drafts
-  const notes = async (status, flag) => { const x = await b.newPage(); await x.route('**/guidance.json', async (r) => { const g = JSON.parse(fs.readFileSync((process.env.SRC || new URL('..', import.meta.url).pathname) + '/guidance.json', 'utf8')); g.problems['Autonomous Support Agents'].notes = { status, before: 'NOTE-A', pilot: 'NOTE-B', elsewhere: 'NOTE-C' }; if (flag) g.show_drafts = true; await r.fulfill({ json: g }); }); await x.goto(BASE + '#cx-sierra'); await x.waitForSelector('.dossier.is-open'); const t = await x.innerText('.dossier'); await x.close(); return [/NOTE-A[\s\S]*NOTE-B[\s\S]*NOTE-C/.test(t), /Draft for Liat/.test(t)].join(); };
+  const notes = async (status, flag) => { const x = await b.newPage(); await x.route('**/guidance.json', async (r) => { const g = JSON.parse(fs.readFileSync((process.env.SRC || new URL('..', import.meta.url).pathname) + '/guidance.json', 'utf8')); g.problems['Autonomous Support Agents'].notes = { status, ask: 'NOTE-A', pilot: 'NOTE-B', elsewhere: 'NOTE-C' }; if (flag) g.show_drafts = true; await r.fulfill({ json: g }); }); await x.goto(BASE + '#cx-sierra'); await x.waitForSelector('.dossier.is-open'); const t = await x.innerText('.dossier'); await x.close(); return [/NOTE-A[\s\S]*NOTE-B[\s\S]*NOTE-C/.test(t), /Draft for Liat/.test(t)].join(); };
   ok(await notes('approved') === 'true,false' && await notes('draft') === 'false,false' && await notes('draft', true) === 'true,true', 'buying notes wait for approval');
   const ph = await open(390, 844, '', true); ok(await ph.evaluate(() => document.getElementById('app').dataset.view === 'finder'), 'phones open on the finder'); await ph.close();
   await q.close();
@@ -258,6 +258,34 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   await q.click('#about-open'); await q.waitForTimeout(400); const ab = await q.innerText('#about');
   ok(/publicly documented customer outcomes/.test(ab) && /highest public rating first/.test(ab) && /published by the vendors themselves/.test(ab) && /I have no commercial relationship with any vendor in the Atlas\. I used to work at Microsoft, whose Copilot is listed here\./.test(ab), `${tag} selection, evidence, ranking and independence are explained`);
   await q.close();
+}
+
+if (run('verdict')) {
+  // the advice must not depend on the order vendors were picked in
+  const p = await open(1440, 900);
+  const r = await p.evaluate(async () => {
+    const { derive } = await import('./js/data.js'); const { differences, gaps } = await import('./js/insight.js'); const get = async (f) => (await fetch(f)).json();
+    const a = derive(await get('vendors.json'), await get('guidance.json')); const bad = []; let n = 0;
+    const turn = (x) => (x.length < 2 ? [x] : x.flatMap((v, i) => turn([...x.slice(0, i), ...x.slice(i + 1)]).map((t) => [v, ...t])));
+    const say = (x) => JSON.stringify([differences(x), gaps(x)]);
+    const check = (x) => { const one = say(x); n++; if (turn(x).some((t) => say(t) !== one)) bad.push(`order changes ${x.map((v) => v.id)}`); if (/undefined|NaN|null/.test(one)) bad.push(`broken text ${x.map((v) => v.id)}`);
+      const top = Math.max(...x.map((v) => v.liftIndex)); const low = Math.min(...x.map((v) => v.liftIndex)); const effort = (differences(x).find((d) => d[0] === 'Work for your team') || ['', ''])[1].replaceAll('incl. ', 'incl '); const most = effort.split('. ').find((s) => /the highest \(/.test(s)) || '';
+      if (x.length > 1 && top !== low) for (const v of x) if (most.includes(v.name.replaceAll('incl. ', 'incl ')) !== (v.liftIndex === top)) bad.push(`${v.name} in "${most}"`); };
+    for (const s of a.subs) { const v = s.vendors; for (let i = 1; i < 1 << v.length; i++) check(v.filter((_, k) => i & (1 << k))); }
+    for (let i = 0; i + 3 < a.vendors.length; i++) check([0, 1, 2, 3].map((k) => a.vendors[(i + k * 11) % a.vendors.length]));
+    return { n, bad: bad.slice(0, 8) };
+  });
+  ok(r.n > 80 && !r.bad.length, `verdict ${JSON.stringify(r)}`); console.log('shortlists checked in every order:', r.n); await p.close();
+  // phones: the table lists every vendor, and the bar moves between whole cards
+  const q = await open(390, 844, '#find=autonomous-support-agents', true);
+  const at = () => q.evaluate(() => { const g = document.querySelector('.compare-grid').getBoundingClientRect(); const on = [...document.querySelectorAll('.cmp-col')].filter((c) => { const b = c.getBoundingClientRect(); return b.right > g.left + 2 && b.left < g.right - 2; }); return { now: document.querySelector('.compare-nav strong').textContent, pos: document.querySelector('.compare-nav span').textContent, seen: on.map((c) => c.querySelector('h3').textContent), rows: document.querySelectorAll('.cmp-sum tbody tr').length, sx: document.documentElement.scrollWidth - innerWidth }; });
+  let s = await at(); ok(s.rows === 4 && s.pos === '1 of 4' && s.seen.length === 1 && s.sx <= 0, `[390] one whole card ${JSON.stringify(s)}`);
+  await q.click('[data-act="jump"] >> nth=2'); await q.waitForTimeout(900); s = await at(); ok(s.pos === '3 of 4' && s.seen.length === 1 && s.seen[0] === s.now, `[390] jump ${JSON.stringify(s)}`);
+  await q.click('.compare-nav [aria-label="Next vendor"]'); await q.waitForTimeout(900); s = await at(); ok(s.pos === '4 of 4' && s.seen[0] === s.now && await q.getAttribute('.compare-nav [aria-label="Next vendor"]', 'aria-disabled') === 'true', `[390] next ${JSON.stringify(s)}`);
+  await q.click('.compare-nav [aria-label="Previous vendor"]'); await q.waitForTimeout(900); s = await at(); ok(s.pos === '3 of 4', `[390] previous ${JSON.stringify(s)}`);
+  ok(await q.evaluate(() => { const e = document.getElementById('problem-value'); return getComputedStyle(e).display !== 'none' && e.textContent === 'Resolve customer issues without adding headcount' && e.scrollWidth <= e.clientWidth + 1; }), '[390] the whole problem shows'); await q.close();
+  // the calculator leads only for customer support
+  for (const [hash, first] of [['#cx-sierra', 'calc'], ['#fin-pigment', 'guard-list']]) { const c = await open(1440, 900, hash); await c.click('.dossier [data-act="pricing"]'); ok(await c.evaluate(() => document.querySelector('#pricing .calc, #pricing .guard-list').className) === first, `contracts from ${hash}`); await c.close(); }
 }
 
 if (run('mono')) {

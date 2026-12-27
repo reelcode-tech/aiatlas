@@ -5,6 +5,7 @@
 import { markHtml } from './marks.js';
 import { mixedMeasures, questionsFor } from './data.js';
 import { contactUrl } from './contact.js';
+import { differences, gaps, problemNotes } from './insight.js';
 
 const RUNNING_LINE = 'Executive AI Vendor Shortlist · Curated by Liat Ben-Zur (aiatlas.liatbenzur.com)';
 const HOME = 'https://aiatlas.liatbenzur.com/';
@@ -30,21 +31,9 @@ function compareTable(vs) {
     </table>`;
 }
 
-export function effortGap(vs) {
-  if (!vs.length) return '';
-  const ranked = [...vs].sort((a, b) => a.liftIndex - b.liftIndex || a.name.localeCompare(b.name, 'en'));
-  const low = ranked[0], high = ranked[ranked.length - 1];
-  if (vs.length === 1) return `${low.name} is rated ${low.lift} and is typically live in ${lower(low.ttv.main)}.`;
-  if (low.liftIndex === high.liftIndex) return `All of these are rated ${low.lift}, so effort alone won’t separate them. Compare how much of your team’s time each one needs.`;
-  const level = (item, rank) => {
-    const names = ranked.filter((v) => v.liftIndex === item.liftIndex).map((v) => v.name);
-    const who = new Intl.ListFormat('en').format(names);
-    return `${who} ${names.length === 1 ? 'has' : 'tie for'} the ${rank} implementation effort rating (${item.lift}).`;
-  };
-  return `${level(low, 'lowest')} ${level(high, 'highest')} Ask each vendor how much staff time you’ll need before you compare license fees.`;
-}
+const points = (rows) => `<dl>${rows.map(([t, x]) => `<div class="ps-row"><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
 
-function candidate(v, i, notes) {
+function candidate(v, i) {
   const row = (label, inner, cls = '') => `<div class="ps-row ${cls}"><dt>${label}</dt><dd>${inner}</dd></div>`;
   return `
     <article class="ps-vendor">
@@ -62,7 +51,6 @@ function candidate(v, i, notes) {
         )}
         ${row('Watch for', esc(v.watchout), 'ps-watch')}
         ${v.guardrails.length ? row('Contract risk', v.guardrails.map((g) => `<p>${esc(g.check)}</p>`).join('')) : ''}
-        ${notes ? notes.rows.map(([k, x]) => row(esc({ 'What to test in a pilot': 'In a pilot', 'When to look elsewhere': 'Look elsewhere' }[k] || k), esc(x))).join('') : ''}
         ${row('Ask them', `<ul>${questionsFor(v).map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`)}
       </dl>
     </article>`;
@@ -72,10 +60,8 @@ function candidate(v, i, notes) {
 // browser repeats on each printed page.
 export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => null } = {}) {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const approved = (v) => {
-    const n = notesFor(v);
-    return n && !n.draft ? n : null;
-  };
+  const asks = problemNotes(vs, notesFor).filter((n) => !n.draft && n.ask);
+  const goalOf = (sub) => atlas.subs.find((s) => s.name === sub)?.goal || sub;
   return `
     <table class="ps-table" role="presentation">
       <thead><tr><td><p class="ps-running">${esc(RUNNING_LINE)}</p></td></tr></thead>
@@ -95,10 +81,22 @@ export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => n
           <h2>The candidates</h2>
           ${compareTable(vs.slice(0, 5))}
           ${vs.length > 5 ? `<p>${vs.length - 5} more on the pages that follow.</p>` : ''}
-          <p>${esc(effortGap(vs))}</p>
           ${mixedMeasures(vs) ? '<p><strong>Don’t compare containment with resolution.</strong> A 61% containment rate may be worse than a 51% resolution rate. Ask what happened to the customers who never got an answer.</p>' : ''}
         </section>
-        ${vs.map((v, i) => candidate(v, i, approved(v))).join('')}
+        ${vs.length > 1 ? `<section class="ps-sec"><h2>What separates them</h2>${points(differences(vs))}</section>` : ''}
+        <section class="ps-sec"><h2>What you still don’t know</h2>${points(gaps(vs))}</section>
+        ${
+          asks.length
+            ? `<section class="ps-sec"><h2>${asks.length === 1 ? 'The question to ask' : 'The questions to ask'}</h2>${asks
+                .map(
+                  (n) => `<div class="ps-ask">${asks.length > 1 ? `<p class="ps-src">${esc(goalOf(n.sub))}</p>` : ''}
+              <p class="ps-goal">${n.askLabel === 'Ask the vendor' ? '' : `${esc(n.askLabel)}: `}${esc(n.ask)}</p>${n.why ? `<p>${esc(n.why)}</p>` : ''}
+              ${points(n.rows.map(([k, x]) => [{ 'What to test in a pilot': 'In a pilot', 'When to look elsewhere': 'Look elsewhere' }[k] || k, x]))}</div>`,
+                )
+                .join('')}</section>`
+            : ''
+        }
+        ${vs.map(candidate).join('')}
         <section class="ps-sec ps-pilot">
           <h2>What the pilot has to prove</h2>
           <p>Agree on these before anyone starts. A pilot without a number to beat tends to get extended, not judged.</p>
@@ -109,7 +107,7 @@ export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => n
         </section>
         <section class="ps-sec ps-end">
           <p>Most customer results here were published by the vendors. Ratings, prices and timelines change, so confirm them before you sign.</p>
-          <p><a href="${esc(url)}">Open this shortlist in the Atlas</a>, or <a href="${esc(contactUrl('brief'))}">review it with Liat</a> in a 30-minute introductory conversation.</p>
+          <p><strong>Have two proposals you can’t compare?</strong> Bring them to a 30-minute conversation. We’ll identify the assumptions most likely to change your decision. <a href="${esc(contactUrl('brief'))}">Review it with Liat</a>, or <a href="${esc(url)}">open this shortlist in the Atlas</a>.</p>
         </section>
       </td></tr></tbody>
     </table>`;

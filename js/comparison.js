@@ -7,12 +7,13 @@ export function attachComparison(grid, onStep) {
   nav.hidden = true;
   nav.innerHTML = `
     <button type="button" class="btn btn-line" aria-label="Previous vendor" aria-controls="vendor-columns">Previous</button>
-    <span role="status" aria-atomic="true"></span>
+    <p role="status" aria-atomic="true"><strong></strong><span></span></p>
     <button type="button" class="btn btn-line" aria-label="Next vendor" aria-controls="vendor-columns">Next</button>`;
   grid.id = 'vendor-columns';
   grid.before(nav);
   const [prev, counter, next] = nav.children;
   const items = [...grid.children];
+  const [who, where] = counter.children;
   let stride = 0, width = 0, limit = 0, position = 0;
   const update = () => {
     if (nav.hidden) return;
@@ -22,7 +23,10 @@ export function attachComparison(grid, onStep) {
     const last = Math.max(first, 1 + Math.floor((x + grid.clientWidth - width + 2) / stride));
     const index = first === last ? String(first) : `${first}–${Math.min(last, items.length)}`;
     const text = `${index} of ${items.length}`;
-    if (counter.textContent !== text) counter.textContent = text;
+    if (where.textContent !== text) {
+      where.textContent = text;
+      who.textContent = first === last ? items[first - 1].querySelector('h3')?.textContent || '' : '';
+    }
     prev.setAttribute('aria-disabled', String(x <= 1));
     next.setAttribute('aria-disabled', String(x >= limit - 1));
   };
@@ -64,5 +68,17 @@ export function attachComparison(grid, onStep) {
   const observer = new ResizeObserver(measure);
   observer.observe(grid);
   measure();
-  return () => { clearTimeout(timer); observer.disconnect(); };
+  const stop = () => { clearTimeout(timer); observer.disconnect(); };
+  // Jump to one vendor from the at-a-glance table and put the reader there.
+  stop.show = (i) => {
+    const col = items[i];
+    if (!col) return;
+    grid.scrollLeft = Math.min(limit, i * stride);
+    update();
+    const h = col.querySelector('h3');
+    h.tabIndex = -1;
+    h.focus({ preventScroll: true });
+    (nav.hidden ? grid : nav).scrollIntoView({ block: 'start' });
+  };
+  return stop;
 }

@@ -1357,6 +1357,60 @@ h2:focus,
   margin-top: 24px;
 }
 
+/* the question to ask, on every problem */
+.ask {
+  max-width: 720px;
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.ask-q {
+  margin-top: 8px;
+  font: 600 24px/1.25 var(--head);
+  text-wrap: pretty;
+}
+.ask-why {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.dossier .ask {
+  background: var(--alt);
+}
+.asks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.asks .ask {
+  margin-top: 0;
+}
+.verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.verdict.is-one {
+  grid-template-columns: minmax(0, 720px);
+}
+.verdict h3 {
+  font-size: 24px;
+}
+.verdict dl > div {
+  margin-top: 16px;
+}
+.verdict dt {
+  font-weight: 600;
+}
+
+/* phones: every vendor at a glance, then one card at a time */
+.cmp-sum {
+  display: none;
+}
+
 /* ---- Before you sign ------------------------------------------------------------------------------------ */
 
 .next {
@@ -1642,6 +1696,10 @@ h2:focus,
   gap: 16px;
   margin-block: 16px;
 }
+.field input[aria-invalid='true'] {
+  border-color: var(--cta-deep);
+  box-shadow: inset 0 0 0 1px var(--cta-deep);
+}
 .calc-out div {
   display: flex;
   align-items: baseline;
@@ -1751,6 +1809,44 @@ button.pill:hover {
   .foot-end {
     margin-left: 0;
   }
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cmp-sum {
+    display: table;
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cmp-sum caption {
+    padding-bottom: 8px;
+    font: 600 20px/1.2 var(--head);
+    text-align: left;
+  }
+  .cmp-sum th,
+  .cmp-sum td {
+    padding: 4px 8px 4px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .cmp-sum thead th {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .cmp-sum :is(th, td):last-child {
+    padding-right: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp-sum td span {
+    display: block;
+    color: var(--ink-2);
+  }
+  .cmp-sum .link {
+    min-width: 44px;
+    text-align: left;
+  }
 }
 
 @media (max-width: 599.98px) {
@@ -1813,8 +1909,11 @@ button.pill:hover {
   .card {
     padding: 24px;
   }
-  .compare-grid:not([style='--cols:1']) {
-    grid-template-columns: repeat(var(--cols), 296px);
+  .ask {
+    padding: 16px;
+  }
+  .ask-q {
+    font-size: 20px;
   }
   .acts .btn {
     width: 100%;
@@ -1867,6 +1966,7 @@ button.pill:hover {
   }
 }
 
+
 /* ---- Print: the buying brief -------------------------------------------------------------------------------------------
    Printing from the shortlist view swaps the whole app for #print-sheet. */
 
@@ -1910,6 +2010,7 @@ button.pill:hover {
   gap: 8px;
   margin-top: 16px;
 }
+.compare-nav[hidden] { display: none; }
 .compare-nav:not([hidden]) + .compare-grid { margin-top: 8px; }
 .compare-nav button { padding: 8px 12px; }
 .compare-nav [aria-disabled='true'] {
@@ -1918,7 +2019,10 @@ button.pill:hover {
   background: var(--white);
   cursor: default;
 }
-.compare-nav span { font-variant-numeric: tabular-nums; text-align: center; }
+.compare-nav p { min-width: 0; line-height: 1.25; text-align: center; }
+.compare-nav strong { display: block; }
+.compare-nav strong:empty { display: none; }
+.compare-nav span { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .manual-link {
   display: block;
   min-width: 0;
@@ -1942,7 +2046,16 @@ button.pill:hover {
 .calc-out dd { max-width: 100%; margin-left: auto; overflow-wrap: anywhere; }
 @media (max-width: 599px) {
   .compare-grid:not([style='--cols:1']) {
-    grid-template-columns: repeat(var(--cols), min(296px, 100%));
+    grid-template-columns: repeat(var(--cols), 100%);
+    scroll-snap-type: x mandatory;
+  }
+  /* the vendor's name and the way to the next one stay in view */
+  .compare-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 8px;
+    background: var(--alt);
   }
   .cmp-col { padding: 16px; }
   .calc-fields .field input { font-size: 16px; }
@@ -2051,6 +2164,15 @@ button.pill:hover {
     gap: 4mm;
     padding: 1.6mm 0;
     border-top: 0.5pt solid #c9c3bc;
+  }
+  .ps-ask + .ps-ask {
+    margin-top: 5mm;
+  }
+  .ps-ask {
+    break-inside: avoid;
+  }
+  .ps-ask dl {
+    margin-top: 2mm;
   }
   .ps-row dt {
     font-weight: 600;
