@@ -332,7 +332,7 @@ export function questionsFor(v) {
   ][Math.min(v.liftIndex, 2)];
   const model = v.guardrails[0]?.model || '';
   const price = /outcome|resolution/i.test(model)
-    ? 'What exactly counts as a billable resolution, and will you cap overage charges?'
+    ? 'Do we pay for every conversation or only resolved ones, what exactly counts as resolved, and will you cap overage charges?'
     : /credit|consumption/i.test(model)
       ? 'Can we set a hard monthly spending cap, and what stops when we reach it?'
       : /seat|platform/i.test(model)

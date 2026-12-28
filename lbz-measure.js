@@ -63,13 +63,14 @@
   };
 
   // ---- Consent, first touch and session ---------------------------------------
-  const DOMAIN = location.hostname.match(/\.liatbenzur\.(com|test)$/)?.[0] || '';
+  // Host-only on purpose: no Domain attribute, so these cookies stay on the Atlas and
+  // no other liatbenzur.com site can read them. Consent has to be given here too.
   const cookie = (name) => {
     const hits = document.cookie.split('; ').filter((x) => x.startsWith(name + '='));
     return hits.length === 1 ? hits[0].slice(name.length + 1) : hits.length ? null : '';
   };
   const setCookie = (name, value, seconds) => {
-    document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))}; Path=/; Secure; SameSite=Lax; Max-Age=${seconds}${DOMAIN && `; Domain=${DOMAIN}`}`;
+    document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))}; Path=/; Secure; SameSite=Lax; Max-Age=${seconds}`;
   };
   const allowed = () => {
     try {

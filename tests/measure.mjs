@@ -22,7 +22,7 @@ async function visitor({ consent = 'allow', bridge = true, gpc = false, eligible
     const f = path.join(SRC, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
     return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: TYPES[f.split('.').pop()] || 'text/plain', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: '' });
   });
-  if (consent) await c.addCookies([{ name: 'cmplz_statistics', value: consent, domain: '.liatbenzur.test', path: '/', secure: true }, { name: 'cmplz_statistics', value: consent, domain: '.liatbenzur.com', path: '/', secure: true }]);
+  if (consent) await c.addCookies([{ name: 'cmplz_statistics', value: consent, domain: 'aiatlas.liatbenzur.test', path: '/', secure: true }, { name: 'cmplz_statistics', value: consent, domain: 'aiatlas.liatbenzur.com', path: '/', secure: true }]);
   await c.addInitScript(([bridge, gpc, eligible]) => {
     window.print = () => {};
     if (gpc) Object.defineProperty(navigator, 'globalPrivacyControl', { value: true });
@@ -72,6 +72,10 @@ const first = (await v.cookies()).lbz_orig;
 same([first.orig_source, first.orig_medium, first.orig_campaign, first.orig_content], ['linkedin', 'organic_social', 'vendor-costs-27q1', 'finder'].map((x) => (x === 'organic_social' ? 'organic_social' : x)), '[first touch] stored');
 same((await v.cookies()).lbz_last, { last_product: 'atlas', last_page: 'aiatlas.liatbenzur.com/', last_cta: 'atlas_shortlist', placement: 'atlas_shortlist' }, '[last invitation]');
 
+const set = (await v.c.cookies()).filter((x) => x.name.startsWith('lbz_'));
+ok(set.length === 2 && set.every((x) => x.domain === 'aiatlas.liatbenzur.test' && x.secure && x.sameSite === 'Lax'), `[host-only cookies] ${JSON.stringify(set.map((x) => [x.name, x.domain]))}`);
+ok(!(await v.c.cookies('https://liatbenzur.test/')).some((x) => x.name.startsWith('lbz_')), '[host-only cookies] no other site of ours can read them');
+
 // 3. The first source survives a reload, a link from our own site, a newer campaign and a shared link
 let from = v.sent.length; await v.p.reload(); await v.p.waitForSelector('#app[data-ready="true"]'); await v.p.waitForTimeout(400);
 same([v.last('page_view').session_source, v.last('page_eligible_arrival').landing_flag, v.count('experience_start')], ['linkedin', false, 1], '[reload] same visit, no second start');
@@ -82,7 +86,7 @@ same([v.last('page_view').orig_source, v.last('page_view').campaign, v.last('pag
 same((await v.cookies()).lbz_orig, first, '[first touch] cookie unchanged');
 ok(from && !v.outside.length, `[visit] outside requests ${v.outside}`);
 // withdrawing consent stops everything and clears what was stored
-await v.c.addCookies([{ name: 'cmplz_statistics', value: 'deny', domain: '.liatbenzur.test', path: '/', secure: true }]); await v.p.waitForTimeout(900);
+await v.c.addCookies([{ name: 'cmplz_statistics', value: 'deny', domain: 'aiatlas.liatbenzur.test', path: '/', secure: true }]); await v.p.waitForTimeout(900);
 from = v.sent.length; await v.p.click('#saved-open'); await v.p.waitForTimeout(700);
 ok(v.sent.length === from && !Object.keys(await v.cookies()).length && !(await v.p.evaluate(() => sessionStorage.atlas_measure_v2)), `[withdrawn] ${v.sent.length - from} events after, ${JSON.stringify(await v.cookies())}`); await v.c.close();
 
