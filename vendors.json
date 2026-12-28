@@ -1282,7 +1282,7 @@
       "no_dev_team_lift": "Plug & Play",
       "time_to_value": "1–2 weeks",
       "public_rating": "4.8/5 on G2 (122 reviews, Dec 2026)",
-      "pricing_model": "Subscription (in-house plans listed from $340.85/mo; larger law firms by quote, often with Westlaw or Practical Law)",
+      "pricing_model": "Subscription (CoCounsel Legal for in-house teams listed from $1,694.90/mo; larger law firms by quote, often with Westlaw or Practical Law)",
       "proof_points": [
         {
           "customer_name": "OMNIUX",
@@ -1365,7 +1365,7 @@
         {
           "customer_name": "Camunda",
           "use_case": "Automated contract workflows and AI clause-library management.",
-          "measurable_outcome": "Vendor-reported: contract processing went from hours to minutes. The clause library cut the legal operations manager’s time on clause updates by about three quarters.",
+          "measurable_outcome": "Vendor-reported: NDAs and data-processing agreements take about five minutes from start to finish. The clause library cut the legal operations manager’s time on clause updates by about three quarters.",
           "source_url": "https://ironcladapp.com/resources/customer-stories/camunda"
         }
       ],

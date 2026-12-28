@@ -63,14 +63,14 @@ function plainNumbers(text) {
   }
   return found;
 }
-// "$15K" on our side may be "$15,000" on theirs.
-const holds = (page, f) => holdsAs(page, f) || (/\dk$/.test(f) && holdsAs(page, `${f.slice(0, -1).replace(/[,\s]/g, '')}000`));
+// "$15K" on one side may be "$15,000" on the other.
+const holds = (page, f) => { const x = f.replace(/[,\s]/g, ''); return holdsAs(page, f) || (/\dk$/.test(x) && holdsAs(page, x.replace(/k$/, '000'))) || (/\d000$/.test(x) && holdsAs(page, x.replace(/000$/, 'k'))); };
 const holdsAs = (page, f) => { const bare = f.replace(/[,\s]/g, ''); const n = bare.replace(/[$%kmb]/g, ''); return page.replace(/(\d),(?=\d)/g, '$1').replace(/\s/g, '').includes(bare) || new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}\\s?(%|percent|k\\b|m\\b|b\\b|thousand|million|billion)`).test(page); };
 const holdsPlain = (page, { n, onPage }) => new RegExp(`(^|[^\\d.,])(?:${n}${WORDS[n] ? '|' + WORDS[n] : ''})${SPAN}(?:${onPage})`, 'i').test(page);
 // What the page does say, in the same unit, so that a reader can see the change.
 function instead(page, missing) {
   if (missing.some((m) => m.includes('$'))) {
-    const near = [...page.matchAll(/.{0,70}\$\s?\d[\d,.]*\s?(?:[kmb]\b|million|billion)?.{0,25}/gis)].map((m) => m[0].replace(/\s+/g, ' ').trim());
+    const near = [...page.matchAll(/[^{}\[\]]{0,110}(?<!["/])\$\s?\d[\d,.]*\s?(?:[kmb]\b|million|billion)?.{0,25}/gis)].map((m) => m[0].replace(/\s+/g, ' ').trim());
     return near.length ? `. The page shows: ${[...new Set(near)].slice(0, 6).map((x) => `“${x}”`).join('; ')}` : '. The page shows no dollar amount';
   }
   const seen = missing.some((m) => m.includes('%')) ? [...new Set(page.match(/\d[\d.]*\s?%/g) || [])].slice(0, 8) : [];
@@ -114,7 +114,7 @@ if (!args.includes('--offline')) {
     const h = hand.get(c.url + '\n' + c.text);
     const days = h ? Math.floor((Date.now() - Date.parse(h.checked)) / 86400000) : Infinity;
     const seen = () => days <= HAND_DAYS && rows.byHand.push([c, h]);
-    if (p.state === 'refused' || p.body.length < 400) { seen() || rows.blocked.push([c, (p.note || 'the page needs a browser') + (h ? `, last read by hand on ${h.checked}` : '')]); continue; }
+    if (p.state === 'refused' || p.body.length < 400) { seen() || rows.blocked.push([c, (p.note || 'the page needs a browser') + (h ? `, last checked on ${h.checked}` : '')]); continue; }
     const figures = [...new Set(money(c.text))];
     const plainOnes = plainNumbers(c.text);
     const missing = [...figures.filter((f) => !holds(p.body, f)), ...plainOnes.filter((x) => !holdsPlain(p.body, x)).map((x) => x.shown)];
@@ -142,15 +142,15 @@ ${offline ? 'Offline run: no source was opened.' : `${claims.length} claims chec
 | Broken citation | ${rows.broken.length} | Fix now: readers follow this link |
 | Figure not found | ${rows.changed.length} | Read the page, then correct or record a hand check |
 | Site blocks scripts, hand check due | ${rows.blocked.length} | Open it in a browser. This says nothing about the claim |
-| Read by hand in the last ${HAND_DAYS} days | ${rows.byHand.length} | Nothing |
+| Checked another way in the last ${HAND_DAYS} days | ${rows.byHand.length} | Nothing |
 | No figure to compare | ${rows.none.length} | Nothing. The page opened |`}
 
 ${part('Errors in the data file', 'Fix these before the next release.', broken)}
 ${offline ? '' : `${part('1. Broken citations', 'Find the same claim at a new address. If you can’t, remove the claim. Never swap in a different one.', rows.broken)}
 ${part('2. Figures not found', 'The page opened, but a figure or name isn’t in its text. It may have changed, or the page may load it later, write it in words or show it in an image.', rows.changed)}
 ${part('3. Blocked to scripts, hand check due', 'These sites refuse scripts. After you read one, add it to `tools/hand-checks.json` with today’s date.', rows.blocked)}
-${part('Read by hand', 'For the record. These come back when the check is too old or the wording changes.', rows.byHand.map(([c, h]) => `**${c.vendor}**, ${c.kind.toLowerCase()}: ${h.checked}, ${h.how}`))}
-${part('No figure to compare', 'The page opened, but the claim has no number in it.', [`${rows.none.map((c) => `${c.vendor} (${c.kind.toLowerCase()})`).join(', ') || 'None'}`])}`}
+${part('Checked another way', 'For the record, with how each was checked. They come back when the check is too old or the wording changes.', rows.byHand.map(([c, h]) => `**${c.vendor}**, ${c.kind.toLowerCase()}: ${h.checked}, ${h.how}`))}
+${part('No figure to compare', `${rows.none.length} claims. The page opened, but the claim has no number in it.`, [`${rows.none.map((c) => `${c.vendor} (${c.kind.toLowerCase()})`).join(', ') || 'None'}`])}`}
 ## Always check by hand
 
 - Prices marked for recheck: ${data.vendors.filter((v) => v.pricing_under_review).map((v) => v.name).join(', ') || 'none'}.
@@ -158,6 +158,6 @@ ${part('No figure to compare', 'The page opened, but the claim has no number in 
 - Implementation effort and launch times are Liat’s ratings. Change one only with a source, and with Liat’s approval.
 `;
 fs.writeFileSync(out, report);
-console.log(offline ? `${broken.length} errors in the data file` : `${broken.length} errors, ${rows.broken.length} broken citations, ${rows.changed.length} figures not found, ${rows.blocked.length} blocked and due, ${rows.byHand.length} read by hand, ${rows.none.length} without a figure, ${rows.fine} fine`);
+console.log(offline ? `${broken.length} errors in the data file` : `${broken.length} errors, ${rows.broken.length} broken citations, ${rows.changed.length} figures not found, ${rows.blocked.length} blocked and due, ${rows.byHand.length} checked another way, ${rows.none.length} without a figure, ${rows.fine} fine`);
 console.log('Report:', out);
 process.exitCode = broken.length || rows.broken.length ? 1 : 0;
