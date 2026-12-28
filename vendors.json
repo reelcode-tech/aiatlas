@@ -5,7 +5,7 @@
     "version": "2026-Q4",
     "last_updated": "2026-12",
     "total_vendors": 47,
-    "methodology_note": "Every vendor has at least one named customer with a measurable result and a linked source. Most results come from the vendors’ own case studies and have not been independently verified. Prices, ratings and results were rechecked in December 2026. Some sites could not be opened directly and were checked through search listings. Validate any result in a 30–60 day pilot before you commit.",
+    "methodology_note": "Every vendor has at least one named customer, with a reported result and a linked source. Most results come from the vendors’ own case studies and have not been independently verified. Prices, ratings and results were rechecked in December 2026. Some sites could not be opened directly and were checked through search listings. Validate any result in a 30–60 day pilot before you commit.",
     "functions": [
       {
         "name": "Finance & Accounting",
@@ -1023,7 +1023,7 @@
       ],
       "no_dev_team_lift": "Moderate Integration",
       "time_to_value": "2–8 weeks (Madison Reed live in 2 weeks; enterprise avg ~2 months)",
-      "public_rating": "4.4/5 on G2 (153 reviews, Dec 2026)",
+      "public_rating": "4.4/5 on G2 (161 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom (per-conversation or per-resolution; no free trial)",
       "proof_points": [
         {
@@ -1281,7 +1281,7 @@
       ],
       "no_dev_team_lift": "Plug & Play",
       "time_to_value": "1–2 weeks",
-      "public_rating": "4.8/5 on G2 (121 reviews, Dec 2026)",
+      "public_rating": "4.8/5 on G2 (122 reviews, Dec 2026)",
       "pricing_model": "Subscription (in-house plans listed from $340.85/mo; larger law firms by quote, often with Westlaw or Practical Law)",
       "proof_points": [
         {
@@ -1694,7 +1694,7 @@
       ],
       "advisor_watchout": "Pricing escalates steeply as recipe counts and job volumes grow, and its low-code architecture requires a dedicated IT/RevOps systems admin rather than casual business users.",
       "rating_source_url": "https://www.g2.com/products/workato/reviews",
-      "pricing_source_url": "https://www.workato.com/pricing?audience=general"
+      "pricing_source_url": "https://docs.workato.com/en/pricing/self-service/self-service"
     },
     {
       "id": "ops-uipath",

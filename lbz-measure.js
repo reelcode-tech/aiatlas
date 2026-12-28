@@ -165,7 +165,7 @@
     return true;
   }
   const seconds = (ms) => Math.min(86400, Math.max(0, Math.floor(ms / 1000)));
-  const journey = () => ({ experience_id: 'vendor_decision', duration_seconds: seconds(Date.now() - (a.started || Date.now())), active_seconds: seconds(a.ms) });
+  const journey = () => ({ experience_id: 'vendor_decision', duration_seconds: seconds(Date.now() - (a.started || Date.now())), active_seconds: seconds(a.ms - a.before) });
   const recipient = (what) => a?.marker && send('share_recipient_' + what, 'sharing', { experience_id: 'vendor_decision', share_ref: a.marker }, 'recipient_' + what);
 
   function track(hook, data = {}) {
@@ -178,7 +178,7 @@
         const v = data[f];
         if (typeof rule === 'number' ? Number.isInteger(v) && v >= 0 && v <= rule : rule.includes(v)) params[f === 'placement' ? 'atlas_area' : f] = v;
       }
-      if (hook === 'experience_start') { a.started ||= Date.now(); a.stage = a.done ? 'completed' : 'started'; params.experience_id = 'vendor_decision'; }
+      if (hook === 'experience_start') { if (!a.started) { a.started = Date.now(); a.before = a.ms + (a.looking ? performance.now() - a.last : 0); } a.stage = a.done ? 'completed' : 'started'; params.experience_id = 'vendor_decision'; }
       if (hook === 'experience_complete') { a.done = true; a.stage = 'completed'; Object.assign(params, journey()); }
       if (category === 'sharing') Object.assign(params, { experience_id: 'vendor_decision', share_channel: 'copy_link' });
       if (hook === 'copy_succeeded') params.share_ref = MARKERS[data.placement] || MARKERS.shortlist;
@@ -252,7 +252,8 @@
     a = {
       id: crypto.randomUUID().slice(0, 8), seen: s.seen, started: s.started || 0, done: !!s.seen.experience_complete, marker: from.marker,
       origin: from.again ? s.origin : from.params, stage: 'arrival', step: 'arrival', stop: new AbortController(), clicks: {},
-      ms: 0, depth: 0, acted: false, last: performance.now(), looking: looking(),
+      // before: attention paid before the first real action, left out of the journey's time
+      ms: 0, before: 0, depth: 0, acted: false, last: performance.now(), looking: looking(),
     };
     let host = '';
     try { host = new URL(document.referrer).hostname; } catch { /* none */ }

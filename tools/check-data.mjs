@@ -62,13 +62,18 @@ function plainNumbers(t) {
   }
   return found;
 }
-const holds = (page, f) => { const bare = f.replace(/[,\s]/g, ''); const n = bare.replace(/[$%kmb]/g, ''); return page.replace(/(\d),(?=\d)/g, '$1').replace(/\s/g, '').includes(bare) || new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}\\s?(%|percent|k\\b|m\\b|b\\b|thousand|million|billion)`).test(page); };
+// "$15K" on our side may be "$15,000" on theirs.
+const holds = (page, f) => holdsAs(page, f) || (/\dk$/.test(f) && holdsAs(page, `${f.slice(0, -1).replace(/[,\s]/g, '')}000`));
+const holdsAs = (page, f) => { const bare = f.replace(/[,\s]/g, ''); const n = bare.replace(/[$%kmb]/g, ''); return page.replace(/(\d),(?=\d)/g, '$1').replace(/\s/g, '').includes(bare) || new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}\\s?(%|percent|k\\b|m\\b|b\\b|thousand|million|billion)`).test(page); };
 const holdsPlain = (page, { n, onPage }) => new RegExp(`(^|[^\\d.,])(?:${n}${WORDS[n] ? '|' + WORDS[n] : ''})${SPAN}(?:${onPage})`, 'i').test(page);
 // What the page does say, in the same unit, so that a reader can see the change.
 function instead(page, missing) {
-  const like = missing.some((m) => m.includes('$')) ? /\$\s?\d[\d,.]*\s?(?:[kmb]\b|million|billion)?/gi : missing.some((m) => m.includes('%')) ? /\d[\d.]*\s?%/g : null;
-  const seen = like ? [...new Set(page.match(like) || [])].slice(0, 8) : [];
-  return seen.length ? `. The page shows ${seen.map((x) => x.trim().replace(/[.,]$/, '')).join(', ')}` : '';
+  if (missing.some((m) => m.includes('$'))) {
+    const near = [...page.matchAll(/.{0,70}\$\s?\d[\d,.]*\s?(?:[kmb]\b|million|billion)?.{0,25}/gis)].map((m) => m[0].replace(/\s+/g, ' ').trim());
+    return near.length ? `. The page shows: ${[...new Set(near)].slice(0, 6).map((x) => `“${x}”`).join('; ')}` : '. The page shows no dollar amount';
+  }
+  const seen = missing.some((m) => m.includes('%')) ? [...new Set(page.match(/\d[\d.]*\s?%/g) || [])].slice(0, 8) : [];
+  return seen.length ? `. The page shows ${seen.join(', ')}` : '';
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function open(url) {
