@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: node tools/check-data.mjs --out data-report.md
       - if: always()
-        run: cat data-report.md >> "$GITHUB_STEP_SUMMARY"
+        run: tee -a "$GITHUB_STEP_SUMMARY" < data-report.md
       - if: always()
         uses: actions/upload-artifact@v4
         with:
