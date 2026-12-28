@@ -174,12 +174,15 @@ whether something looks wrong.
 - **There is one page.** Crawlers that do not run JavaScript see the summary, the
   structured data and `vendors.json`, but not a page per vendor.
 - **Shortlists live in one browser** and do not follow a reader to another device.
-- **Measurement is off** on public addresses. Visitors who arrive without having
-  allowed statistics on liatbenzur.com could not be counted even with it on, because
-  the Atlas has no consent banner.
+- **Measurement is off** on public addresses. Its cookies are host-only, so
+  the Atlas cannot see a choice made on liatbenzur.com. It needs its own consent
+  prompt before anyone could be counted.
 - **The structured data has no license,** because the owner has not chosen terms.
-- **CoCounsel's price is marked for recheck** (`pricing_under_review`). Its
-  in-house page listed $340.85 a month, but a later review could not find it there.
+- **G2 and five other sites refuse scripts.** Their claims are read another way each
+  month and recorded in `tools/hand-checks.json`. In December 2026 that meant search
+  listings, not the pages themselves.
+- **Company milestones** (`stage_or_maturity`, such as "5,000+ customers") have no
+  source link, so no script checks them. Check them by hand each edition.
 
 ## Ideas not started
 

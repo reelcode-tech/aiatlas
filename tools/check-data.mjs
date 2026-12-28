@@ -55,7 +55,8 @@ const money = (x) => (x.match(/\$?\d[\d,]*(?:\.\d+)?\s?(?:%|[kmb]\b)?/gi) || [])
 const UNITS = { 'days?': 'day', 'hours?|hrs?': 'hour|hr', 'weeks?': 'week', 'months?': 'month', 'min(?:utes?)?': 'min', 'x': 'x\\b|times|fold', 'pts?|points?': 'pt|point|pp\\b' };
 const WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const SPAN = '\\+?(?:\\s*(?:-|–|to|or|and)\\s*[\\w.]+)?[\\s-]*(?:business |working |percentage |per ?cent )?';
-function plainNumbers(t) {
+function plainNumbers(text) {
+  const t = text.replace(new RegExp(`\\b(?:${WORDS.slice(2).join('|')})\\b`, 'gi'), (w) => WORDS.indexOf(w.toLowerCase()));
   const found = [];
   for (const [said, onPage] of Object.entries(UNITS)) {
     for (const m of t.matchAll(new RegExp(`(?<![\\w$.,])(\\d+)${SPAN}(?:${said})(?![a-z])`, 'gi'))) found.push({ shown: m[0].trim(), n: m[1], onPage });
@@ -93,7 +94,18 @@ if (!args.includes('--offline')) {
   // one page at a time for each website, six websites at once
   const sites = Object.values(Object.groupBy([...new Set(claims.map((c) => c.url))], (u) => new URL(u).hostname));
   const pages = new Map();
-  await Promise.all(Array.from({ length: 6 }, async () => { for (let s; (s = sites.pop()); ) for (const u of s) { let r = await open(u); if (r.state === 'refused') { await wait(3000); r = await open(u); } pages.set(u, r); await wait(1200); } }));
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let s; (s = sites.pop()); ) {
+    // A site that refuses its first four pages, twice each, refuses scripts. Leave it alone.
+    let refused = 0;
+    for (const u of s) {
+      if (refused === 4) { pages.set(u, { state: 'refused', note: 'not opened: the site refused the first four pages' }); continue; }
+      let r = await open(u);
+      if (r.state === 'refused') { await wait(3000); r = await open(u); }
+      refused = r.state === 'refused' ? refused + 1 : 0;
+      pages.set(u, r);
+      await wait(1200);
+    }
+  } }));
   for (const c of claims) {
     const p = pages.get(c.url);
     if (p.state === 'gone') { rows.broken.push([c, p.note]); continue; }

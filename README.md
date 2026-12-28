@@ -139,8 +139,9 @@ reports what needs a decision.
 
 ### Preparing an edition
 
-1. **Run the check** and read every item it lists. "Open by hand" means that the site
-   refuses scripts, not that the claim is wrong.
+1. **Run the check** and read every item it lists. It separates three things:
+   **broken citations** (fix now), **figures not found** (read the page, then correct
+   the claim), and **sites that block scripts** (says nothing about the claim).
 
    ```bash
    node tools/check-data.mjs
@@ -148,6 +149,10 @@ reports what needs a decision.
 
    It writes `data-report.md`. Add `--offline` to test only the file itself, or
    `--only ramp` for one vendor.
+
+   When you have checked a claim that a script can't, add it to `tools/hand-checks.json`
+   with the source `url`, the exact claim `text`, the date `checked` and `how`. The
+   report then leaves it alone for 35 days, or until the wording changes.
 
 2. **Edit `vendors.json`.** Keep the field names. A vendor needs an `id`, a
    `name`, a `primary_function` and at least one proof point with a customer, an
