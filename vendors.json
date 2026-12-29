@@ -340,7 +340,7 @@
       "primary_function": "Finance & Accounting",
       "sub_category": "Financial Close & AR",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Private (company says 1,500+ enterprises, Feb 2026)",
+      "stage_or_maturity": "Private, late-stage",
       "one_line_problem_solved": "Automates straight-through cash application, remittance capture, collections prioritization, and deductions.",
       "target_company_size": [
         "Mid-Market",
@@ -366,8 +366,7 @@
       ],
       "advisor_watchout": "Over-engineered for SMBs; best reserved for high-volume B2B receivables teams willing to invest in multi-ERP integration, as G2 users flag occasional upload delays with mid-market ERPs.",
       "rating_source_url": "https://www.g2.com/sellers/highradius",
-      "pricing_source_url": "https://highradius.com/pricing/",
-      "stage_source_url": "https://www.businesswire.com/news/home/20260227310299/en/HighRadius-Launches-$0-Implementation-Fee-$0-Subscription-Fee-via-Outcome-Based-Pricing-for-oCFO-Software"
+      "pricing_source_url": "https://highradius.com/pricing/"
     },
     {
       "id": "fin-pigment",
@@ -406,7 +405,7 @@
       "pricing_source_url": "https://kb.pigment.com/docs/pigment-license-types",
       "ownership_note": "SAP entered exclusive talks to buy Pigment on December 22, 2026. The deal is not final.",
       "ownership_source_url": "https://tech.eu/2026/12/22/sap-enters-exclusive-talks-to-acquire-french-enterprise-planning-company-pigment/",
-      "stage_source_url": "https://news.sap.com/2026/12/sap-to-acquire-pigment/"
+      "stage_source_url": "https://news.sap.com/2026/12/sap-to-acquire-pigment-deliver-autonomous-enterprise-planning/"
     },
     {
       "id": "mkt-profound",
@@ -490,7 +489,7 @@
       "primary_function": "Marketing & AIO/GEO",
       "sub_category": "AIO/GEO & Search Visibility",
       "vendor_type": "Incumbent Giant",
-      "stage_or_maturity": "Adobe subsidiary ($1.9B acquisition closed April 2026)",
+      "stage_or_maturity": "Adobe subsidiary (acquired April 2026)",
       "one_line_problem_solved": "Combines established search intelligence with Enterprise AI Optimization to track and grow brand share of voice across Google and LLMs.",
       "target_company_size": [
         "SMB",
@@ -591,7 +590,7 @@
       "advisor_watchout": "Costs materially more per seat than general-purpose LLMs; ROI only holds for governed, repeatable campaign production, as one-off copy still needs human editing.",
       "rating_source_url": "https://www.g2.com/products/jasper-ai/reviews",
       "pricing_source_url": "https://www.jasper.ai/pricing",
-      "stage_source_url": "https://www.jasper.ai/reviews"
+      "stage_source_url": "https://www.jasper.ai/customer-stories"
     },
     {
       "id": "mkt-writer",
@@ -742,7 +741,7 @@
       "primary_function": "Sales & Revenue Ops",
       "sub_category": "Revenue & Deal Intelligence",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Private (Clari merger Dec 2025; company says 5,000+ customers)",
+      "stage_or_maturity": "Private (merged with Clari, Dec 2025)",
       "one_line_problem_solved": "Unifies seller execution with multi-tier AI revenue forecasting, renewal risk scoring, and pipeline governance.",
       "target_company_size": [
         "Mid-Market",
@@ -769,7 +768,7 @@
       "advisor_watchout": "The Dec 2025 Clari–Salesloft merger expands scope, but buyers must diligence ongoing product consolidation and renewal packaging—and poor Salesforce hygiene still produces garbage-in forecasts.",
       "rating_source_url": "https://www.g2.com/products/salesloft/reviews",
       "pricing_source_url": "https://www.salesloft.com/pricing",
-      "stage_source_url": "https://salesloft.com/company/newsroom/clari-salesloft-merger"
+      "stage_source_url": "https://www.salesloft.com/company/newsroom/clari-salesloft-merger"
     },
     {
       "id": "sal-clay",
@@ -1068,7 +1067,7 @@
       "primary_function": "Customer Support & CX",
       "sub_category": "Autonomous Support Agents",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Merging with Dialpad (announced Nov 2026)",
+      "stage_or_maturity": "Merging with Dialpad (announced Nov 2026, closing not confirmed)",
       "one_line_problem_solved": "Automates multilingual customer service resolutions across messaging, email, social, and voice connected to backend APIs.",
       "target_company_size": [
         "Mid-Market",
@@ -1095,7 +1094,7 @@
       "advisor_watchout": "Enterprise contract minimums and steep add-on charges for data API access cited by G2 reviewers make it expensive for smaller teams, and deep resolution requires backend API hooks.",
       "rating_source_url": "https://www.g2.com/products/ada-support-inc-ada/reviews",
       "pricing_source_url": "https://www.ada.cx/platform/",
-      "ownership_note": "Ada and Dialpad announced on November 4, 2026 that they are merging.",
+      "ownership_note": "Ada and Dialpad announced on November 4, 2026 that they are merging. They expected to close around November 12.",
       "ownership_source_url": "https://www.dialpad.com/press/dialpad-and-ada/",
       "stage_source_url": "https://www.dialpad.com/press/dialpad-and-ada/"
     },
@@ -1255,7 +1254,7 @@
       "primary_function": "Legal & Compliance",
       "sub_category": "Legal AI Research & Drafting",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Private ($15.5B valuation, Sept 2026; company says $400M+ ARR)",
+      "stage_or_maturity": "Private ($15.5B valuation, Sept 2026)",
       "one_line_problem_solved": "Automates high-volume contract analysis, M&A data-room diligence, and legal drafting under strict zero-data-retention security.",
       "target_company_size": [
         "Mid-Market",
@@ -1320,7 +1319,7 @@
       "advisor_watchout": "Delivering its signature citation-backed accuracy requires pairing with paid Westlaw and Practical Law subscriptions, and reviewers note slower latency on deep multi-step queries.",
       "rating_source_url": "https://www.g2.com/products/cocounsel-legal/reviews",
       "pricing_source_url": "https://legal.thomsonreuters.com/en/c/compare-cocounsel-plans-for-your-legal-team",
-      "stage_source_url": "https://www.prnewswire.com/news-releases/thomson-reuters-to-transfer-us-stock-exchange-listing-to-nasdaq-302375929.html"
+      "stage_source_url": "https://www.prnewswire.com/news-releases/thomson-reuters-reports-third-quarter-2026-results-302927754.html"
     },
     {
       "id": "leg-spellbook",
@@ -1330,7 +1329,7 @@
       "primary_function": "Legal & Compliance",
       "sub_category": "Legal AI Research & Drafting",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Series B ($50M, Oct 2025; company says 5,000+ customers)",
+      "stage_or_maturity": "Series B ($50M, Oct 2025)",
       "one_line_problem_solved": "Instantly reviews, flags risks, and inserts playbook-aligned contract redlines directly inside Microsoft Word and Google Docs.",
       "target_company_size": [
         "SMB",
@@ -1357,7 +1356,7 @@
       "advisor_watchout": "Strictly a commercial contract drafting add-in (no primary-law citator for litigation), and user reviews note occasional Word formatting glitches requiring attorney sign-off.",
       "rating_source_url": "https://www.g2.com/products/spellbook/reviews",
       "pricing_source_url": "https://spellbook.com/pricing",
-      "stage_source_url": "https://www.businesswire.com/news/home/20251009110230/en/Spellbook-Raises-$50M-Series-B-to-Expand-AI-Contract-Review-Platform"
+      "stage_source_url": "https://siliconangle.com/2025/10/09/legal-ai-firm-spellbook-raises-50m-expand-contract-review-platform/"
     },
     {
       "id": "leg-ironclad",
@@ -1509,7 +1508,7 @@
       "primary_function": "Legal & Compliance",
       "sub_category": "Security & Compliance GRC",
       "vendor_type": "AI-Native Specialist",
-      "stage_or_maturity": "Private (company says 8,500+ customers; bought SafeBase 2025)",
+      "stage_or_maturity": "Private (bought SafeBase for $250M, Feb 2025)",
       "one_line_problem_solved": "Continuously monitors security controls, automates AI questionnaire and vendor risk reviews, and accelerates deals via SafeBase Trust Centers.",
       "target_company_size": [
         "SMB",
@@ -1537,7 +1536,7 @@
       "advisor_watchout": "Default automated tests run daily (vs. Vanta's hourly cadence unless manually re-run), custom control mapping can take 6–12 weeks, and buyers warn of Year-2 renewal price escalation.",
       "rating_source_url": "https://www.g2.com/products/drata/reviews",
       "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-3xw4sjqv2pb22",
-      "stage_source_url": "https://drata.com/blog/announcing-new-drata-look"
+      "stage_source_url": "https://techcrunch.com/2025/02/12/security-compliance-firm-drata-acquires-safebase-for-250m/"
     },
     {
       "id": "ops-glean",
@@ -1797,7 +1796,7 @@
       "advisor_watchout": "Its listed pilot costs $75K a year for 100 active users. That, plus multi-system ERP/CLM integration, makes it overkill for small companies whose purchasing fits on corporate cards.",
       "rating_source_url": "https://www.g2.com/products/zip-2024-02-26/reviews",
       "pricing_source_url": "https://aws.amazon.com/marketplace/pp/prodview-j2s4mnuf7v7zk",
-      "stage_source_url": "https://www.businesswire.com/news/home/20241021142811/en/Zip-Secures-190-Million-in-Landmark-Series-D-Funding"
+      "stage_source_url": "https://siliconangle.com/2024/10/21/ai-procurement-platform-provider-zip-raises-190m-boosting-valuation-2-2b/"
     },
     {
       "id": "ops-servicenow",

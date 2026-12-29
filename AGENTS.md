@@ -181,9 +181,10 @@ whether something looks wrong.
 - **G2 and five other sites refuse scripts.** Their claims are read another way each
   month and recorded in `tools/hand-checks.json`. In December 2026 that meant search
   listings, not the pages themselves.
-- **Company status** (`stage_or_maturity`) was last checked in December 2026 through search
-  listings, not by opening the pages. Every figure has a `stage_source_url`, and the monthly
-  script opens it. Lines without a figure, such as "Private, late-stage", have no source.
+- **Company status** (`stage_or_maturity`) was checked against its cited pages on
+  29 December 2026. BILL is the exception: Business Wire refuses scripts, so its buyout was
+  confirmed from search listings of BILL's SEC filing. Every figure has a
+  `stage_source_url`, and the monthly script opens it. Lines without a figure, such as "Private, late-stage", have no source.
 
 ## Ideas not started
 
