@@ -181,8 +181,9 @@ whether something looks wrong.
 - **G2 and five other sites refuse scripts.** Their claims are read another way each
   month and recorded in `tools/hand-checks.json`. In December 2026 that meant search
   listings, not the pages themselves.
-- **Company milestones** (`stage_or_maturity`, such as "5,000+ customers") have no
-  source link, so no script checks them. Check them by hand each edition.
+- **Company status** (`stage_or_maturity`) was last checked in December 2026 through search
+  listings, not by opening the pages. Every figure has a `stage_source_url`, and the monthly
+  script opens it. Lines without a figure, such as "Private, late-stage", have no source.
 
 ## Ideas not started
 

@@ -532,7 +532,7 @@ function renderDossier() {
          <button type="button" class="link" data-act="pricing">What to watch for in contracts</button>`,
       )}
       ${sec('More questions to ask', `<ul class="questions">${questionsFor(v).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}
-      ${sec('Public rating', `${ratingHtml(v)}${v.ratingUrl ? `<p class="source">${extLink(v.ratingUrl, `Check the rating at ${domain(v.ratingUrl)}`)}</p>` : ''}<p>${esc(v.maturity)}</p><p class="note">Profile last reviewed ${esc(v.reviewed)}.</p>`)}
+      ${sec('Public rating', `${ratingHtml(v)}${v.ratingUrl ? `<p class="source">${extLink(v.ratingUrl, `Check the rating at ${domain(v.ratingUrl)}`)}</p>` : ''}<p>${esc(v.maturity)}</p>${v.maturityUrl ? `<p class="source">${extLink(v.maturityUrl, `Check company status at ${domain(v.maturityUrl)}`)}</p>` : ''}<p class="note">Profile last reviewed ${esc(v.reviewed)}.</p>`)}
       <footer class="dossier-foot">
         <button type="button" class="btn btn-main" data-act="similar">Compare similar vendors</button>
         <button type="button" class="btn btn-line" data-act="locate">Show on the map</button>

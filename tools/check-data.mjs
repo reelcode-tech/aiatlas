@@ -18,6 +18,9 @@ const only = value('--only').toLowerCase();
 const vendors = data.vendors.filter((v) => !only || (v.id + ' ' + v.name).toLowerCase().includes(only));
 const out = value('--out') || path.join(root, 'data-report.md');
 
+// A figure is "$2.8M", "97%" or "2,611", or a plain number with its unit: "7 days", "4x".
+const money = (x) => (x.match(/\$?\d[\d,]*(?:\.\d+)?\s?(?:%|[kmb]\b)?/gi) || []).map((f) => f.trim().toLowerCase()).filter((f) => /[$%kmb.,]/.test(f) && !/^20[12]\d/.test(f));
+
 // ---- Checks that need no internet -----------------------------------------------
 const broken = [];
 const must = (ok, text) => ok || broken.push(text);
@@ -29,6 +32,7 @@ for (const v of data.vendors) {
   must(v.pricing_source_url || /no public price/i.test(v.pricing_model), `${v.name}: no price source, and the price doesn't say so`);
   must(LIFTS.includes(v.no_dev_team_lift), `${v.name}: unknown implementation effort "${v.no_dev_team_lift}"`);
   must(v.proof_points.length && v.proof_points.every((p) => p.customer_name && p.measurable_outcome && /^https:/.test(p.source_url)), `${v.name}: a customer result has no customer, outcome or source`);
+  must(v.stage_source_url || !money(v.stage_or_maturity || '').length, `${v.name}: the company status gives a figure without a source`);
   must(fs.existsSync(path.join(root, 'assets/marks', v.id + '.png')), `${v.name}: no logo mark`);
 }
 must(data.metadata.total_vendors === data.vendors.length, `metadata says ${data.metadata.total_vendors} vendors, the file has ${data.vendors.length}`);
@@ -48,10 +52,9 @@ for (const v of vendors) {
   add(v, 'Price', v.pricing_source_url, v.pricing_model);
   add(v, 'Rating', v.rating_source_url, v.public_rating);
   add(v, 'Ownership', v.ownership_source_url, v.ownership_note);
+  add(v, 'Company status', v.stage_source_url, v.stage_or_maturity);
 }
 const plain = (html) => html.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').toLowerCase();
-// A figure is "$2.8M", "97%" or "2,611", or a plain number with its unit: "7 days", "4x".
-const money = (x) => (x.match(/\$?\d[\d,]*(?:\.\d+)?\s?(?:%|[kmb]\b)?/gi) || []).map((f) => f.trim().toLowerCase()).filter((f) => /[$%kmb.,]/.test(f) && !/^20[12]\d/.test(f));
 const UNITS = { 'days?': 'day', 'hours?|hrs?': 'hour|hr', 'weeks?': 'week', 'months?': 'month', 'min(?:utes?)?': 'min', 'x': 'x\\b|times|fold', 'pts?|points?': 'pt|point|pp\\b' };
 const WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const SPAN = '\\+?(?:\\s*(?:-|–|to|or|and)\\s*[\\w.]+)?[\\s-]*(?:business |working |percentage |per ?cent )?';
@@ -155,6 +158,7 @@ ${part('No figure to compare', `${rows.none.length} claims. The page opened, but
 
 - Prices marked for recheck: ${data.vendors.filter((v) => v.pricing_under_review).map((v) => v.name).join(', ') || 'none'}.
 - Ownership changes on file: ${data.vendors.filter((v) => v.ownership_note).map((v) => v.name).join(', ') || 'none'}.
+- Company status with no source link: ${data.vendors.filter((v) => !v.stage_source_url).map((v) => `${v.name} (${v.stage_or_maturity})`).join('; ')}. Search the news for a sale, a merger or a listing.
 - Implementation effort and launch times are Liat’s ratings. Change one only with a source, and with Liat’s approval.
 `;
 fs.writeFileSync(out, report);

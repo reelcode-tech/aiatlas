@@ -120,7 +120,8 @@ address served from disk.
 | --- | --- | --- | --- |
 | Broken sources | Monthly | `tools/check-data.mjs` | The page is gone or now leads to a home page |
 | Prices | Monthly; by hand before each edition | The script, then a person | A price on the page differs from the Atlas |
-| Ratings and review counts | Each edition | A person, because G2 refuses scripts | Any change to the score, or a review count more than 60 days old |
+| Ratings and review counts | Monthly | A person, because G2 refuses scripts | Any change to the score, or a review count more than 60 days old |
+| Company status: valuation, funding, customer counts | Monthly | The script, then a person | A newer round or sale, or a number whose source doesn't say it |
 | Customer results | Monthly | The script, then a person | A figure or customer name is no longer on the page |
 | Implementation effort and launch time | Each edition | A person | The vendor or its customers now report something different |
 | Ownership, shutdowns, renamed products | Monthly | A news search for all 47 names | An acquisition, a closure, a new name or a dropped product |
@@ -161,6 +162,9 @@ reports what needs a decision.
    These fields are optional but shown when present: `rating_source_url` and
    `pricing_source_url` link the rating and the price. `pricing_under_review: true`
    tells readers the price is being rechecked; remove it once the price is right.
+   `stage_source_url` links the company status. Any figure in `stage_or_maturity` needs
+   it, and `--offline` fails without it. Date a valuation. Write "company says" before a
+   number only the company has given, and leave out one you can't find.
    `ownership_note` with `ownership_source_url` shows an ownership change.
 3. **Update `metadata`:** `version`, `last_updated` (`YYYY-MM`) and
    `total_vendors`. `version` can be a quarter (`2027-Q1`, shown as "Q1 2027

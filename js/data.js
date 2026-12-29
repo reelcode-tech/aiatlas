@@ -155,6 +155,7 @@ export function derive(raw, guide = {}) {
       ratingText: text(r.public_rating),
       rating: parseRating(text(r.public_rating)),
       ratingUrl: safeUrl(text(r.rating_source_url)),
+      maturityUrl: safeUrl(text(r.stage_source_url)),
       pricing: text(r.pricing_model),
       pricingCheck: r.pricing_under_review === true,
       ownership: text(r.ownership_note),
