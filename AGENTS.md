@@ -20,6 +20,9 @@ this outstanding.
 - **Contact form:** "AI vendor evaluation" is a choice, and the Atlas's links select it.
   Grok tested that an inquiry keeps its Atlas source through to the CRM.
 - **CoCounsel's price** is corrected in `vendors.json`.
+- **Accuracy corrections of December 30** are live: a brief for a mixed shortlist leaves
+  the problem blank, Spellbook also appears under contract review, results say what was
+  measured, launch times agree, and the comparison states each ownership change.
 - **Company milestones** were checked and corrected, last in commit `4345e3f`.
 - **The monthly review** is scheduled for the 4th at 1:37 PM Pacific, from 4 January 2027.
   The "Monthly data check" workflow runs on the 3rd. Do not schedule another.

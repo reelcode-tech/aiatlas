@@ -1,4 +1,4 @@
-import { loadAtlas, emptyQuery, hasQuery, matches, shortlist, mixedMeasures, questionsFor } from './data.js';
+import { loadAtlas, emptyQuery, hasQuery, matches, shortlist, mixedMeasures, questionsFor, sharedProblem, solves } from './data.js';
 import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
@@ -472,7 +472,7 @@ const ratingHtml = (v) =>
 // The buying notes for a vendor's problem. Only approved notes show, unless a
 // private review copy sets show_drafts in guidance.json; there they are tagged.
 function notesFor(v) {
-  const n = atlas.subs.find((s) => s.name === v.sub)?.notes;
+  const n = atlas.subs.find((s) => s.name === v.notesSub)?.notes;
   if (!n || (n.status !== 'approved' && !atlas.showDrafts)) return null;
   return {
     draft: n.status !== 'approved',
@@ -711,7 +711,7 @@ function columnHtml(v, { rank = 0, bookmark = true } = {}) {
       )}
       ${cell(1, `<p>${esc(v.problem)}</p>`)}
       ${cell(2, `<p><strong>${esc(v.lift)}</strong></p><p>Typically live in ${esc(time(v))}</p>`)}
-      ${cell(3, `<p>${esc(v.watchout)}</p>`)}
+      ${cell(3, `<p>${esc(v.watchout)}</p>${v.ownership ? `<p class="cmp-own"><strong>Ownership change.</strong> ${esc(v.ownership)}</p>` : ''}`)}
       ${cell(4, `<p>${esc(v.pricing)}</p>${v.pricingCheck ? '<p class="note">This price is being rechecked.</p>' : ''}`)}
       ${cell(5, v.rating.score == null ? `<p>${esc(v.ratingText)}</p>` : `<p><strong>${v.rating.score.toFixed(1)}</strong> out of 5 ${esc(v.rating.lead)}</p>`)}
       <footer class="cmp-foot"><button type="button" class="btn btn-line" data-act="dossier" data-id="${esc(v.id)}" aria-label="Open profile: ${esc(v.name)}">Open profile</button></footer>
@@ -755,7 +755,7 @@ function ownedHtml() {
   const own = atlas.software.find((s) => s.name === state.q.own);
   if (!own) return '';
   const v = own.vendor;
-  const fits = v.sub === state.q.sub;
+  const fits = solves(v, state.q.sub);
   const near = !fits && v.fn === state.q.fn;
   if (!fits && !near)
     return `<div class="caution" role="note"><p><strong>You already use ${esc(own.name)}.</strong> The Atlas doesn’t list a ${esc(own.name)} product for this problem. Ask your account manager before you assume there isn’t one.</p></div>`;
@@ -810,7 +810,7 @@ function paintCompare() {
     els.compare.innerHTML = `
       <button type="button" class="link" data-act="restart">${ICON.back}<span>All departments</span></button>
       <h2>What do you need help with in ${esc(fn.name)}?</h2>
-      ${cardsHtml(fn.subs.map((s) => ({ attr: `data-sub="${esc(s.name)}"`, title: s.goal, text: s.name, n: plural(s.vendors.filter((v) => matches(v, q)).length, 'vendor') })))}`;
+      ${cardsHtml(fn.subs.map((s) => ({ attr: `data-sub="${esc(s.name)}"`, title: s.goal, text: s.name, n: plural(atlas.vendors.filter((v) => matches(v, { ...q, sub: s.name })).length, 'vendor') })))}`;
     return;
   }
 
@@ -830,7 +830,7 @@ function paintCompare() {
     <button type="button" class="link" data-act="back-fn">${ICON.back}<span>Other ${esc(q.fn)} problems</span></button>
     <h2>${esc(goalOf(q.sub))}</h2>
     <p class="lead">${esc(heading)}.${total > 1 ? ' Highest public ratings first.' : ''}</p>
-    ${askHtml(problemNotes([{ sub: q.sub }], notesFor)[0])}
+    ${askHtml(problemNotes([{ notesSub: q.sub }], notesFor)[0])}
     ${ownedHtml()}
     ${cautionHtml(items)}
     ${items.length ? compareHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
@@ -905,7 +905,7 @@ function renderSaved() {
   const vs = (shared || saved.ids()).map((id) => atlas.byId.get(id));
   const n = vs.length;
   const q = state.q;
-  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: vs.every((v) => v.sub === vs[0].sub) ? goalOf(vs[0].sub) : q.sub && vs.some((v) => v.sub === q.sub) ? goalOf(q.sub) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
+  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: sharedProblem(vs) ? goalOf(sharedProblem(vs)) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
 
   if (!n) {
     els.compare.innerHTML = `

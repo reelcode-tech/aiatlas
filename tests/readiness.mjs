@@ -52,7 +52,7 @@ console.log('PASS two of each rating in all 720 orders, plus full list forward/b
 let tested=0,zeros=0;
 for(const sub of atlas.subs)for(const lift of ['',...atlas.lifts.map(v=>v.name)])for(const size of ['',...atlas.sizes]){
   const q={...emptyQuery(),sub:sub.name,fn:sub.fn,lift,size}, got=shortlist(atlas,q);
-  const expected=atlas.vendors.filter(v=>v.sub===q.sub&&(!size||v.sizes.includes(size))&&(!lift||lift===v.lift));
+  const expected=atlas.vendors.filter(v=>[v.sub,...v.also].includes(q.sub)&&(!size||v.sizes.includes(size))&&(!lift||lift===v.lift));
   assert.equal(got.total,expected.length);assert.equal(got.items.length,Math.min(expected.length,4));
   assert.ok(got.items.every(v=>matches(v,q)));
   assert.deepEqual(got.items.map(v=>v.id).filter(id=>!expected.some(v=>v.id===id)),[]);
@@ -104,8 +104,8 @@ console.log('PASS support usage calculator bounds/precision, zero, blank, nonfin
 const fixes = [
  ['Prodigy Education',/86%.*previously took.*two to three days/,/eliminating/],
  ['Countsy',/78%.*95%.*under two minutes/,/84%|<2-week/],
- ['Panasonic Automotive',/four days.*expected.*about three weeks/,/saved/],
- ['Regal Rexnord',/one month.*2,000 employee inquiries/,/30 minutes/]
+ ['Panasonic Automotive',/choosing outside law firms in four days.*expected.*about three weeks/,/saved/],
+ ['Regal Rexnord',/policy assistant.*one month.*2,000 employee inquiries/,/30 minutes/]
 ];
 for(const [customer,included,excluded] of fixes){
  const v=atlas.vendors.find(v=>v.proofs.some(p=>p.customer===customer));
@@ -115,6 +115,21 @@ for(const [customer,included,excluded] of fixes){
  const html=briefHtml([v],atlas,{goal:'',url:'https://aiatlas.liatbenzur.com/',notesFor:()=>null});
  assert.ok(html.includes(p.customer)&&html.includes(p.outcome)&&html.includes('Curated by Liat Ben-Zur'),customer);
 }
+{
+ const {sharedProblem}=await import('../js/data.js'); const {differences,problemNotes}=await import('../js/insight.js');
+ const ids=(...x)=>x.map(i=>atlas.byId.get(i)); const clm='Contract Lifecycle (CLM)';
+ const got=shortlist(atlas,{...emptyQuery(),fn:'Legal & Compliance',sub:clm,lift:'Plug & Play',size:'Mid-Market'});
+ assert.deepEqual(got.items.map(v=>v.id),['leg-spellbook']);
+ assert.equal(sharedProblem(ids('leg-spellbook','leg-spotdraft')),clm);
+ assert.equal(sharedProblem(ids('fin-floqast','fin-vicai')),'');assert.equal(sharedProblem(ids('ops-glean','ops-servicenow')),'');
+ assert.ok(!differences(ids('leg-spellbook','leg-spotdraft')).some(([t])=>/more than one/.test(t)));
+ assert.ok(differences(ids('fin-floqast','fin-vicai')).some(([t])=>/more than one/.test(t)));
+ assert.deepEqual(problemNotes(ids('leg-spellbook'),v=>({ask:v.notesSub})).map(n=>n.sub),[clm]);
+ assert.ok(briefHtml(ids('fin-floqast','fin-vicai'),atlas,{goal:''}).includes('What we need to fix'));
+ for(const v of atlas.vendors){for(const s of [...v.also,v.notesSub])assert.ok(atlas.subs.some(x=>x.name===s&&x.fn===v.fn),v.id+' '+s);}
+ for(const v of atlas.vendors)for(const p of v.proofs)assert.doesNotMatch(p.outcome,/^(the team )?(built|reduced|deployed) (the )?(process|replacement)/i,v.id);
+}
+console.log('PASS a mixed shortlist leaves the problem blank, and a vendor listed under two problems is found, compared and advised under the right one.');
 for(const v of atlas.vendors)assert.ok(read(v.mark).length>0);
 assert.equal(read('index.html').includes('phc_'),false);assert.equal(read('lbz-measure.js').includes('const APPROVED = false;'),true);
 assert.ok(read('index.html').indexOf('lbz-measure.js')<read('index.html').indexOf('js/main.js'));

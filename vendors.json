@@ -101,7 +101,7 @@
         "Apollo.io",
         "Synthesia"
       ],
-      "primary_benefit": "Fastest self-serve time-to-value (days to 2 weeks) with low upfront risk.",
+      "primary_benefit": "Quick self-serve start (typically live within 4 weeks) with low upfront risk.",
       "advisor_check": "Free tiers gate key enterprise controls (ERP sync, SSO, higher-res exports), forcing abrupt upgrades as team usage scales."
     }
   ],
@@ -1094,7 +1094,7 @@
       "advisor_watchout": "Enterprise contract minimums and steep add-on charges for data API access cited by G2 reviewers make it expensive for smaller teams, and deep resolution requires backend API hooks.",
       "rating_source_url": "https://www.g2.com/products/ada-support-inc-ada/reviews",
       "pricing_source_url": "https://www.ada.cx/platform/",
-      "ownership_note": "Ada and Dialpad announced on November 4, 2026 that they are merging. They expected to close around November 12.",
+      "ownership_note": "Ada and Dialpad announced on November 4, 2026 that they are merging. They expected to close around November 12, but the Atlas hasn’t been able to confirm that they did.",
       "ownership_source_url": "https://www.dialpad.com/press/dialpad-and-ada/",
       "stage_source_url": "https://www.dialpad.com/press/dialpad-and-ada/"
     },
@@ -1268,7 +1268,7 @@
         {
           "customer_name": "Dentsu",
           "use_case": "Built an AI agent in Harvey for data-protection impact assessments.",
-          "measurable_outcome": "Vendor-reported: reduced process time by 75%.",
+          "measurable_outcome": "Vendor-reported: cut the time that data-protection impact assessments take by 75%.",
           "source_url": "https://www.harvey.ai/customers/dentsu"
         },
         {
@@ -1328,6 +1328,8 @@
       "logo_domain": "spellbook.com",
       "primary_function": "Legal & Compliance",
       "sub_category": "Legal AI Research & Drafting",
+      "also_solves": ["Contract Lifecycle (CLM)"],
+      "buying_notes_from": "Contract Lifecycle (CLM)",
       "vendor_type": "AI-Native Specialist",
       "stage_or_maturity": "Series B ($50M, Oct 2025)",
       "one_line_problem_solved": "Instantly reviews, flags risks, and inserts playbook-aligned contract redlines directly inside Microsoft Word and Google Docs.",
@@ -1341,16 +1343,16 @@
       "pricing_model": "Per-seat subscription (7-day free trial; team-scaled plans)",
       "proof_points": [
         {
-          "customer_name": "Panasonic Automotive",
-          "use_case": "Created a process for selecting outside law firms, including the request for proposals and scoring criteria.",
-          "measurable_outcome": "Vendor-reported: the team built the process in four days. It expected the work to take about three weeks.",
-          "source_url": "https://spellbook.com/stories/panasonic"
-        },
-        {
           "customer_name": "Cunningham Legal",
           "use_case": "Deployed Spellbook inside Microsoft Word for first-pass clause drafting and commercial contract review.",
           "measurable_outcome": "Vendor-reported: saved 15–20 minutes per clause and 1–2 hours per attorney per day.",
           "source_url": "https://spellbook.com/stories/cunninghamlegal"
+        },
+        {
+          "customer_name": "Panasonic Automotive",
+          "use_case": "Created a process for selecting outside law firms, including the request for proposals and scoring criteria.",
+          "measurable_outcome": "Vendor-reported: the team built its process for choosing outside law firms in four days. It expected the work to take about three weeks.",
+          "source_url": "https://spellbook.com/stories/panasonic"
         }
       ],
       "advisor_watchout": "Strictly a commercial contract drafting add-in (no primary-law citator for litigation), and user reviews note occasional Word formatting glitches requiring attorney sign-off.",
@@ -1635,7 +1637,7 @@
         {
           "customer_name": "Regal Rexnord",
           "use_case": "Moved its employee policy assistant, RRX GPT, to Copilot Studio.",
-          "measurable_outcome": "Vendor-reported: Regal deployed the replacement in one month. It later handled more than 2,000 employee inquiries a month.",
+          "measurable_outcome": "Vendor-reported: Regal moved its employee policy assistant to Copilot Studio in one month. It later handled more than 2,000 employee inquiries a month.",
           "source_url": "https://www.microsoft.com/en/customers/story/26197-regal-rexnord-microsoft-copilot-studio/"
         },
         {

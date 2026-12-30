@@ -47,7 +47,7 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
     ok(got.heads.join('|') === 'Reported customer results|What to watch for|What to test in a pilot|When to look elsewhere|Implementation effort|Pricing|More questions to ask|Public rating', `${v.id}: section order ${got.heads.join('|')}`);
     ok(got.rate.join('|') === [v.pricing_source_url, v.rating_source_url, v.stage_source_url].filter(Boolean).map((u) => new URL(u).href).join('|') && /Profile last reviewed December 2026/.test(got.text), `${v.id}: rating and pricing links ${got.rate}`);
     ok(/Ownership change/.test(got.text) === Boolean(v.ownership_note) && /being rechecked/.test(got.text) === Boolean(v.pricing_under_review) && !/Draft for Liat/.test(got.text), `${v.id}: notes on ownership, price and drafts`);
-    { const n = guide.problems[v.sub_category].notes; ok(!!n.ask && [n.ask, n.why, n.pilot, n.elsewhere].filter(Boolean).every((x) => got.text.includes(x)), `${v.id}: buying notes for ${v.sub_category}`); }
+    { const n = guide.problems[v.buying_notes_from || v.sub_category].notes; ok(!!n.ask && [n.ask, n.why, n.pilot, n.elsewhere].filter(Boolean).every((x) => got.text.includes(x)), `${v.id}: buying notes for ${v.sub_category}`); }
     ok(got.problem === v.one_line_problem_solved && got.watch === v.advisor_watchout && got.lift === v.no_dev_team_lift, `${v.id}: field mismatch`);
     ok(got.site === new URL(v.website_url).href, `${v.id}: website ${got.site}`);
     ok(got.overflowX <= 1, `${v.id}: dossier overflows sideways by ${got.overflowX}`);
@@ -140,8 +140,8 @@ if (run('links')) {
     const raw = await get('vendors.json'); const guide = await get('guidance.json'); const a = derive(raw, guide); const bad = []; let n = 0;
     for (const s of a.subs) for (const l of ['', ...a.lifts.map((x) => x.name)]) for (const z of ['', ...a.sizes]) {
       const r = shortlist(a, { fn: s.fn, sub: s.name, lift: l, size: z }); n++;
-      const want = raw.vendors.filter((v) => v.sub_category === s.name && (!l || v.no_dev_team_lift === l) && (!z || v.target_company_size.includes(z))).length;
-      if (r.total !== want || r.items.length !== Math.min(4, want) || r.items.some((v) => v.sub !== s.name || (l && v.lift !== l) || (z && !v.sizes.includes(z)))) bad.push([s.name, l, z, r.total, want]);
+      const want = raw.vendors.filter((v) => [v.sub_category, ...(v.also_solves || [])].includes(s.name) && (!l || v.no_dev_team_lift === l) && (!z || v.target_company_size.includes(z))).length;
+      if (r.total !== want || r.items.length !== Math.min(4, want) || r.items.some((v) => ![v.sub, ...v.also].includes(s.name) || (l && v.lift !== l) || (z && !v.sizes.includes(z)))) bad.push([s.name, l, z, r.total, want]);
       if (r.items.some((v, i) => i && r.items[i - 1].rating.score === v.rating.score && r.items[i - 1].rating.reviews < v.rating.reviews)) bad.push(['equal ratings, fewer reviews first', s.name]);
       if (r.items.some((v, i) => i && (r.items[i - 1].rating.score || 4) < (v.rating.score || 4) - 0.5)) bad.push(['order', s.name]);
     }

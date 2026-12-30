@@ -2,6 +2,8 @@
 // Every sentence is worked out from the profiles. Names are always listed
 // alphabetically, so the order a reader picked them in never changes the advice.
 
+import { sharedProblem } from './data.js';
+
 const byName = (vs) => [...vs].sort((a, b) => a.name.localeCompare(b.name));
 const listAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const names = (vs) => listAnd(byName(vs).map((v) => v.name));
@@ -60,7 +62,7 @@ function ratings(vs) {
 // [title, sentence] pairs, most useful first.
 export function differences(vs) {
   if (vs.length < 2) return [];
-  const problems = new Set(vs.map((v) => v.sub)).size;
+  const problems = sharedProblem(vs) ? 1 : new Set(vs.map((v) => v.sub)).size;
   // Quotes and ratings only compare between vendors that solve the same problem.
   const same = problems === 1;
   return [
@@ -91,6 +93,6 @@ export function gaps(vs) {
 // The one question to ask for each problem on the list, once per problem.
 export function problemNotes(vs, notesFor) {
   const seen = new Map();
-  for (const v of vs) if (!seen.has(v.sub)) seen.set(v.sub, notesFor(v));
+  for (const v of vs) if (!seen.has(v.notesSub)) seen.set(v.notesSub, notesFor(v));
   return [...seen].filter(([, n]) => n).map(([sub, n]) => ({ sub, ...n }));
 }

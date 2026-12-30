@@ -97,7 +97,7 @@ if (run('print')) {
       for (const g of data.pricing_guardrails) if (g.representative_vendors.includes(v.name)) ok(flow.includes(norm(g.advisor_check)), `${t} ${v.id} guardrail`); }
     for (const x of ['The problem', 'What it costs us today', 'The candidates', 'Contract risk', 'Ask them', 'What you still don’t know', 'The question', 'What separates them', 'Have two proposals you can’t compare?', 'What the pilot has to prove', 'open this shortlist in the Atlas', 'Review it with Liat']) ok(flow.includes(norm(x)) || (x === 'Contract risk' && !data.pricing_guardrails.some((g) => ids.some((i) => g.representative_vendors.includes(fnName(i))))), `${t} section ${x}`);
     ok(!/DraftforLiat/.test(flow), `${t} no unapproved notes`);
-    for (const i of ids) { const n = JSON.parse(fs.readFileSync(SRC + '/guidance.json', 'utf8')).problems[data.vendors.find((v) => v.id === i).sub_category].notes; ok(flow.includes(norm(n.pilot)) && flow.includes(norm(n.ask)), `${t} question and pilot note for ${i}`); }
+    for (const i of ids) { const n = JSON.parse(fs.readFileSync(SRC + '/guidance.json', 'utf8')).problems[((v) => v.buying_notes_from || v.sub_category)(data.vendors.find((v) => v.id === i))].notes; ok(flow.includes(norm(n.pilot)) && flow.includes(norm(n.ask)), `${t} question and pilot note for ${i}`); }
     ok(!/Exploretheatlas|Exploremap|Clearshortlist|Bookmark/i.test(flow), `${t} no app chrome in print`);
     console.log(t, `${ids.length} finalists, ${pages.length} pages ${format}`); await p.context().close();
   }

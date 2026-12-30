@@ -145,6 +145,10 @@ export function derive(raw, guide = {}) {
       domain: domainOf(text(r.website_url)) || text(r.logo_domain),
       fn: label(text(r.primary_function)),
       sub: text(r.sub_category) || 'General',
+      // Other problems the product also solves; the finder lists it under each one.
+      also: asList(r.also_solves).map(text).filter(Boolean),
+      // The problem whose buying notes fit this product best, when it isn't its own.
+      notesSub: text(r.buying_notes_from) || text(r.sub_category) || 'General',
       type: text(r.vendor_type),
       maturity: text(r.stage_or_maturity),
       problem: text(r.one_line_problem_solved),
@@ -283,12 +287,17 @@ const slug = (s) =>
 export const emptyQuery = () => ({ fn: '', sub: '', lift: '', size: '', own: '' });
 export const hasQuery = (q) => Boolean(q.fn || q.sub || q.lift || q.size);
 
+export const solves = (v, sub) => v.sub === sub || v.also.includes(sub);
+
+// The problem that every vendor on a list solves, or '' when there isn't one.
+export const sharedProblem = (vs) => (vs.length ? [vs[0].sub, ...vs[0].also].find((sub) => vs.every((v) => solves(v, sub))) || '' : '');
+
 // The one test for a match, on the map and in the finder. The software a
 // company already owns is a prompt to check first, so it never filters.
 export function matches(v, q) {
   return (
     (!q.fn || v.fn === q.fn) &&
-    (!q.sub || v.sub === q.sub) &&
+    (!q.sub || solves(v, q.sub)) &&
     (!q.lift || v.lift === q.lift) &&
     (!q.size || v.sizes.includes(q.size))
   );

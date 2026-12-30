@@ -166,6 +166,10 @@ reports what needs a decision.
    it, and `--offline` fails without it. Date a valuation. Write "company says" before a
    number only the company has given, and leave out one you can't find.
    `ownership_note` with `ownership_source_url` shows an ownership change.
+   `also_solves` lists other `sub_category` names the product fits, so the finder
+   shows it there too. `buying_notes_from` names the one whose buying notes suit it.
+   Write each `measurable_outcome` so it says what was measured: the comparison and
+   the brief show it without the `use_case`.
 3. **Update `metadata`:** `version`, `last_updated` (`YYYY-MM`) and
    `total_vendors`. `version` can be a quarter (`2027-Q1`, shown as "Q1 2027
    edition") or a month (`2027-02`, shown as "February 2027 edition").
