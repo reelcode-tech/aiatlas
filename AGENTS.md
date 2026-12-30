@@ -10,6 +10,24 @@ is the owner's manual (deployment, analytics, keeping the data current).
 - **Owner:** Liat Ben-Zur, LBZ Advisory, https://liatbenzur.com
 - **Hosting:** Vercel, deployed from the `main` branch. A push to `main` goes live.
 
+## Already finished. Do not redo.
+
+Checked on 30 December 2026. Look at the live sites and `git log` before you call any of
+this outstanding.
+
+- **On liatbenzur.com:** the Atlas is in the site navigation and on AI Tools & Guides
+  (`/learn-ai/`). Grok owns that site.
+- **Contact form:** "AI vendor evaluation" is a choice, and the Atlas's links select it.
+  Grok tested that an inquiry keeps its Atlas source through to the CRM.
+- **CoCounsel's price** is corrected in `vendors.json`.
+- **Company milestones** were checked and corrected, last in commit `4345e3f`.
+- **The monthly review** is scheduled for the 4th at 1:37 PM Pacific, from 4 January 2027.
+  The "Monthly data check" workflow runs on the 3rd. Do not schedule another.
+
+**Waiting:** visitor measurement. It is built and tested off this repository and stays off
+until Grok's shared receiver is ready and Liat approves it. Do not add PostHog or any
+other tracker.
+
 ## What it is
 
 A tool that helps an executive without an in-house AI team choose AI vendors. The
@@ -175,8 +193,8 @@ whether something looks wrong.
   structured data and `vendors.json`, but not a page per vendor.
 - **Shortlists live in one browser** and do not follow a reader to another device.
 - **Measurement is off** on public addresses. Its cookies are host-only, so
-  the Atlas cannot see a choice made on liatbenzur.com. It needs its own consent
-  prompt before anyone could be counted.
+  the Atlas cannot see a choice made on liatbenzur.com. Its own consent prompt is
+  built but not released.
 - **The structured data has no license,** because the owner has not chosen terms.
 - **G2 and five other sites refuse scripts.** Their claims are read another way each
   month and recorded in `tools/hand-checks.json`. In December 2026 that meant search
