@@ -3,6 +3,7 @@ import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
+import { basis, yearly } from './listprice.js';
 import { boardHtml, boardSheetHtml } from './board.js';
 import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, nextSteps, WHO, WHO_FULL } from './invite.js';
 import { differences, gaps, problemNotes } from './insight.js';
@@ -536,6 +537,7 @@ function renderDossier() {
       ${sec(
         'Pricing',
         `<p>${esc(v.pricing)}</p>
+         ${atSizeHtml(v)}
          ${v.pricingCheck ? '<p class="flag">This price is being rechecked. Confirm it with the vendor.</p>' : ''}
          ${v.pricingUrl ? `<p class="source">${extLink(v.pricingUrl, `Check pricing at ${domain(v.pricingUrl)}`)}</p>` : ''}
          <ul class="questions">${(buyingOf(v.notesSub)?.contract || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1143,7 +1145,7 @@ function guideHtml(s) {
   return `
     ${
       from
-        ? `<section class="card quoted"><h3>${esc(from.name)}</h3><dl><div><dt>How it charges</dt><dd>${esc(from.pricing)}${from.pricingCheck ? ' This price is being rechecked.' : ''}</dd></div><div><dt>What to watch for</dt><dd>${esc(from.watchout)}</dd></div><div><dt>How long it usually takes</dt><dd>${esc(time(from).charAt(0).toUpperCase() + time(from).slice(1))}</dd></div></dl><p class="acts"><button type="button" class="btn btn-line" data-act="quote-brief" data-id="${esc(from.id)}">Export a buying brief for ${esc(from.name)} (PDF)</button><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(from.id)}">See its customer results and sources</button></p></section>`
+        ? `<section class="card quoted"><h3>${esc(from.name)}</h3><dl><div><dt>How it charges</dt><dd>${esc(from.pricing)}${from.pricingCheck ? ' This price is being rechecked.' : ''}</dd></div>${from.listPrice ? `<div><dt>What that adds up to</dt><dd>${atSizeHtml(from)}</dd></div>` : ''}<div><dt>What to watch for</dt><dd>${esc(from.watchout)}</dd></div><div><dt>How long it usually takes</dt><dd>${esc(time(from).charAt(0).toUpperCase() + time(from).slice(1))}</dd></div></dl><p class="acts"><button type="button" class="btn btn-line" data-act="quote-brief" data-id="${esc(from.id)}">Export a buying brief for ${esc(from.name)} (PDF)</button><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(from.id)}">See its customer results and sources</button></p></section>`
         : ''
     }
     <h3 id="guard-title">Settle these before you sign</h3>
@@ -1153,6 +1155,10 @@ function guideHtml(s) {
     <h3>How these vendors charge</h3>
     <ul class="charges">${vs.map((v) => `<li><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(v.id)}">${esc(v.name)}</button><span>${esc(v.pricing)}${v.pricingCheck ? ' This price is being rechecked.' : ''}</span></li>`).join('')}</ul>`;
 }
+
+// Published prices only, multiplied out. Nothing for a vendor that prices by quote.
+const atSizeHtml = (v) =>
+  v.listPrice ? `<dl class="at-size">${yearly(v.listPrice).map((x) => `<div><dt>${esc(x.size)}</dt><dd>${esc(x.cost)}</dd></div>`).join('')}</dl><p class="note">${esc(basis(v.listPrice))}</p>` : '';
 
 // Some questions are for the vendor and some for an auditor, never for the board to ask alone.
 function boardAsk(s) {

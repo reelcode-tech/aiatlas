@@ -30,6 +30,7 @@ js/calculator.js      the annual AI customer support usage estimate
 js/contact.js         the link to the LBZ contact form
 js/brief.js           the printed buying brief
 js/board.js           a director's questions for management, on screen and on one page
+js/listprice.js       what a published price adds up to at three sizes
 js/invite.js          the invitation to bring Liat a proposal, and the checks every contract needs
 js/insight.js         what separates a shortlist, and what is still unknown
 js/analytics.js       safe Atlas event dimensions

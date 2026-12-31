@@ -2,6 +2,7 @@
 // the decision is made. It is drawn into #print-sheet, which only the print
 // stylesheet shows.
 
+import { briefBasis, yearly } from './listprice.js';
 import { markHtml } from './marks.js';
 import { BEYOND_PRICE } from './invite.js';
 import { mixedMeasures, questionsFor } from './data.js';
@@ -27,6 +28,7 @@ function compareTable(vs) {
         ${row('Type', (v) => esc(v.sub))}
         ${row('Effort', (v) => `${esc(v.lift)}, ${esc(lower(v.ttv.main))}`)}
         ${row('Pricing', (v) => esc(v.pricing) + (v.pricingCheck ? ' <em>Being rechecked.</em>' : ''))}
+        ${vs.some((v) => v.listPrice) ? row('At the published price', (v) => (v.listPrice ? `${yearly(v.listPrice).map((x) => `${esc(x.size)}: ${esc(x.cost)}`).join('<br>')}<br>${esc(briefBasis(v.listPrice))}` : 'Get a figure for your size in writing.')) : ''}
         ${row('Rating', (v) => esc(rating(v)))}
       </tbody>
     </table>`;

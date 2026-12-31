@@ -162,6 +162,7 @@ export function derive(raw, guide = {}) {
       maturityUrl: safeUrl(text(r.stage_source_url)),
       pricing: text(r.pricing_model),
       pricingCheck: r.pricing_under_review === true,
+      listPrice: r.pricing_under_review !== true && r.list_price?.amount > 0 ? r.list_price : null,
       ownership: text(r.ownership_note),
       ownershipUrl: safeUrl(text(r.ownership_source_url)),
       pricingUrl: safeUrl(text(r.pricing_source_url)),

@@ -1974,6 +1974,30 @@ button.pill:hover {
 .quoted .link {
   margin-top: 12px;
 }
+.at-size {
+  max-width: 360px;
+  margin-top: 8px;
+}
+.at-size > div,
+.quoted .at-size > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 0;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.at-size + .note {
+  margin-top: 8px;
+}
+.at-size dt,
+.quoted .at-size dt {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.at-size dd {
+  font-weight: 600;
+}
 
 /* ---- Tablet, then phone ------------------------------------------------------------------------------------------- */
 

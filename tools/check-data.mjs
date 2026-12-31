@@ -30,6 +30,8 @@ for (const v of data.vendors) {
   must(!seen.has(v.id), `${v.id} appears twice`); seen.add(v.id);
   for (const k of ['name', 'primary_function', 'sub_category', 'no_dev_team_lift', 'time_to_value', 'public_rating', 'pricing_model', 'rating_source_url', 'advisor_watchout']) must(v[k], `${v.name}: ${k} is empty`);
   must(v.pricing_source_url || /no public price/i.test(v.pricing_model), `${v.name}: no price source, and the price doesn't say so`);
+  const p = v.list_price;
+  must(!p || (v.pricing_model.includes(String(p.amount)) && v.pricing_source_url && p.sizes.length === 3 && p.plan && p.unit && p.excludes), `${v.name}: the price behind its yearly cost isn’t in the published price, or has no source`);
   must(LIFTS.includes(v.no_dev_team_lift), `${v.name}: unknown implementation effort "${v.no_dev_team_lift}"`);
   must(v.proof_points.length && v.proof_points.every((p) => p.customer_name && p.measurable_outcome && /^https:/.test(p.source_url)), `${v.name}: a customer result has no customer, outcome or source`);
   must(v.stage_source_url || !money(v.stage_or_maturity || '').length, `${v.name}: the company status gives a figure without a source`);
@@ -50,6 +52,7 @@ const add = (v, kind, url, text, who = '') => url && claims.push({ vendor: v.nam
 for (const v of vendors) {
   v.proof_points.forEach((p) => add(v, 'Customer result', p.source_url, p.measurable_outcome, p.customer_name));
   add(v, 'Price', v.pricing_source_url, v.pricing_model);
+  if (v.list_price) add(v, 'Yearly cost', v.pricing_source_url, `${v.list_price.plan}: $${v.list_price.amount} for each ${v.list_price.unit}. Leaves out ${v.list_price.excludes}`);
   add(v, 'Rating', v.rating_source_url, v.public_rating);
   add(v, 'Ownership', v.ownership_source_url, v.ownership_note);
   add(v, 'Company status', v.stage_source_url, v.stage_or_maturity);
