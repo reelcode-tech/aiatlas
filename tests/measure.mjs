@@ -104,8 +104,8 @@ for (const [q, ref, want] of [['?utm_source=evil%20name&utm_campaign=someone%40e
 
 // 6. Leaving early, engagement, an invitation that is really seen, and delivery problems
 const l = await visitor(); await l.go(TEST + '#finder'); await l.p.selectOption('#f-sub', 'Autonomous Support Agents'); await l.p.waitForTimeout(300); await l.p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await l.p.waitForTimeout(700); await l.p.click('footer', { position: { x: 5, y: 5 } }); await l.p.waitForTimeout(700);
-ok(l.count('meaningful_engagement') === 1, `[engagement] counted ${l.count('meaningful_engagement')} times`); const n0 = l.count('cta_impression'); await l.p.locator('.next [data-cta]').scrollIntoViewIfNeeded(); await l.p.waitForTimeout(1600);
-ok(l.count('cta_impression') >= 1 && l.sent.filter((x) => x.params.cta_id === 'atlas_page' && x.name === 'cta_impression').length === 1, `[impression] ${n0} then ${l.count('cta_impression')}`);
+ok(l.count('meaningful_engagement') === 1, `[engagement] counted ${l.count('meaningful_engagement')} times`); const n0 = l.count('cta_impression'); await l.p.locator('.compare .invite [data-cta]').scrollIntoViewIfNeeded(); await l.p.waitForTimeout(1600);
+ok(l.count('cta_impression') >= 1 && l.sent.filter((x) => x.params.cta_id === 'atlas_comparison' && x.name === 'cta_impression').length === 1 && !l.sent.some((x) => x.params.cta_id === 'atlas_page' && x.name === 'cta_impression'), `[impression] ${n0} then ${l.count('cta_impression')}`);
 await l.p.goto('https://liatbenzur.test/'); await l.p.waitForTimeout(400); // a closing page can't wait for the test's receiver, so the handover itself is noted
 const exit = JSON.parse((await l.c.storageState()).origins.flatMap((o) => o.localStorage).find((x) => x.name === 'exit')?.value || '{}');
 ok(exit.last_step === 'comparison' && exit.active_seconds >= 0 && exit.duration_seconds >= exit.active_seconds, `[leaving] ${JSON.stringify(exit)}`); await l.c.close();

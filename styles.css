@@ -1437,6 +1437,7 @@ h2:focus,
   margin-block: 8px 12px;
 }
 .next .card > p:not(.eyebrow) {
+  max-width: 720px;
   color: var(--ink-2);
 }
 .next .btn {
@@ -1857,8 +1858,8 @@ button.pill:hover {
 /* what Liat looks at, and what the reader gets */
 .invite-cols {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 48px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 32px;
   margin-top: 16px;
 }
 .invite-cols ul {
@@ -1877,6 +1878,14 @@ button.pill:hover {
 }
 .invite > .invite-cols + p:not(.acts) {
   margin-top: 16px;
+}
+
+/* one invitation on the page at a time */
+#main:has(.compare:not([hidden]) .invite) .next article:last-child {
+  display: none;
+}
+#main:has(.compare:not([hidden]) .invite) .next-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* picking vendors by name */

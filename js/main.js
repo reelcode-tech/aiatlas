@@ -3,7 +3,7 @@ import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
-import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, WHO } from './invite.js';
+import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, nextSteps, WHO, WHO_FULL } from './invite.js';
 import { differences, gaps, problemNotes } from './insight.js';
 import { contactUrl, NAMES_IN_LINK } from './contact.js';
 import { calculatorHtml, wireCalculator } from './calculator.js';
@@ -781,6 +781,7 @@ function renderCompare() {
   const at = els.compare.querySelector('.compare-grid')?.scrollLeft || 0;
   stopCompare?.();
   paintCompare();
+  syncTeaser();
   watchAdvisory(els.compare);
   const grid = els.compare.querySelector('.compare-grid');
   if (grid && at) grid.scrollLeft = at;
@@ -788,6 +789,16 @@ function renderCompare() {
   stopCompare = attachComparison(grid, () => {
     track('comparison_navigated', { placement });
   });
+}
+
+// The contracts card under the finder tells a customer support story. Someone
+// looking at another kind of software gets the first thing to settle for that.
+let teaser = '';
+function syncTeaser() {
+  const p = $('pricing-teaser');
+  teaser ||= p.textContent;
+  const s = atlas.subs.find((x) => x.name === pricingContext().sub);
+  p.textContent = s?.contract.length && !RESOLUTIONS.includes(s.name) ? `You’re looking at ${s.buying.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}. Start here: ${s.contract[0]}` : teaser;
 }
 
 // Count deliberate comparisons, not language changes, redraws, imports
@@ -866,14 +877,15 @@ const ctaLink = (placement, label, names = [], category = '') =>
 
 // Someone who has just compared vendors, or taken the brief, knows what they
 // can't answer. That is when to offer help, and to say what the help is.
-function inviteHtml({ placement, many = false, sub = '', title = '', lead = '', extra = '', acts = '', brief = false }) {
+function inviteHtml({ placement, many = false, sub = '', title = '', extra = '', acts = '', brief = false }) {
   const s = atlas.subs.find((x) => x.name === sub);
   const heading = title || (many ? 'Already have quotes? Bring me the proposals.' : 'Already have a quote? Bring me the proposal.');
   return `
   <section class="card advice invite">
     <h3>${esc(heading)}</h3>
-    <p>${esc(`${WHO} ${lead || `We’ll go through ${many ? 'them' : 'it'} in a 30-minute conversation${brief ? ', starting with what the price leaves out' : ''}.`}`)}</p>
+    <p>${esc(brief ? `${WHO} We’ll go through it in a 30-minute conversation, starting with what the price leaves out.` : WHO_FULL)}</p>
     ${brief ? '' : `<div class="invite-cols">
+      <div><h4>What happens</h4><p>${esc(nextSteps(many))}</p></div>
       <div><h4>What I’ll look at</h4><ul>${examines(s?.examine).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <div><h4>What you’ll leave with</h4><p>${esc(LEAVE_WITH)}</p></div>
     </div>`}
@@ -989,7 +1001,6 @@ function offerAfterBrief() {
     many: vs.length > 1,
     sub: sharedProblem(vs),
     title: 'Still have blanks in your brief?',
-    lead: `Bring me the ${vs.length > 1 ? 'proposals and we’ll work through them' : 'proposal and we’ll work through it'} in a 30-minute conversation.`,
     extra: shareNote(),
   });
   watchAdvisory(box);

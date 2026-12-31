@@ -22,7 +22,10 @@ export const examines = (examine = '') => [
 ];
 
 // Readers met an unnamed "me", so the invitation says who is offering.
+// Both lines, and the steps, repeat what liatbenzur.com already says. Never add a fee.
 export const WHO = 'I’m Liat Ben-Zur, a former Microsoft CVP and board director.';
+export const WHO_FULL = 'I’m Liat Ben-Zur. I led a multibillion-dollar business at Microsoft and I serve on company boards. I’ve faced these decisions in both jobs.';
+export const nextSteps = (many = false) => `Send me a short message. I’ll reply within two business days. Then we’ll spend 30 minutes on the ${many ? 'proposals themselves' : 'proposal itself'}.`;
 
 export const LEAVE_WITH =
   'The assumptions most likely to change your decision, and the questions to put to the vendor before you sign.';

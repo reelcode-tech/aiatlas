@@ -31,7 +31,7 @@
   const OUR_LINKS = /^(tools_|services_|home_tools|nav_)/;
   const MARKERS = { shortlist: 'sh_at000001', profile: 'sh_at000002' };
   const PROBLEMS = words('spend_ap_automation financial_close_ar fp_a_planning aio_geo_search_visibility brand_content_video_ops abm_predictive_intent revenue_deal_intelligence outbound_data_enrichment inbound_ai_sdr_crm_agents autonomous_support_agents voice_ai_agent_assist helpdesk_crm_native_cx legal_ai_research_drafting contract_lifecycle_clm security_compliance_grc enterprise_search_workspace_ai workflow_agentic_automation procurement_it_service_ops');
-  const CTAS = words('atlas_page atlas_shortlist atlas_finder_gap atlas_contracts');
+  const CTAS = words('atlas_page atlas_shortlist atlas_finder_gap atlas_contracts atlas_comparison atlas_brief atlas_board');
   const MODES = words('map finder shortlist');
   const FIELDS = {
     mode: MODES, problem: PROBLEMS, filter: words('department problem effort size software reset'),
