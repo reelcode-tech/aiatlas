@@ -17,6 +17,17 @@ export function annualCost(values) {
   return volume * (rate / 100) * price * 12;
 }
 
+// What the reader worked out, for their own brief, or null until there is a total.
+// It never leaves the page: no link and no analytics event carries it.
+export function readEstimate(calc) {
+  if (!calc) return null;
+  const values = Object.fromEntries(FIELDS.map((f) => [f.id, calc.querySelector(`#calc-${f.id}`).valueAsNumber]));
+  const year = annualCost(values);
+  if (year === null) return null;
+  const examples = FIELDS.filter((f) => f.value !== '' && f.value === values[f.id]).map((f) => f.id);
+  return { ...values, year: money(year), double: money(year * 2), each: money(values.price), examples };
+}
+
 export const calculatorHtml = () => `
   <section class="calc" aria-labelledby="calc-title">
     <h3 id="calc-title">Estimate annual AI customer support costs</h3>
@@ -30,7 +41,7 @@ export const calculatorHtml = () => `
       <div><dt>If your volume doubles</dt><dd id="calc-double"></dd></div>
       <div><dt>Potential overcharge if 1 in 10 billed chats was abandoned</dt><dd id="calc-lost"></dd></div>
     </dl>
-    <p class="note">Usage only. Budget separately for setup, seats and the people who will oversee the service.</p>
+    <p class="note">Usage only. Budget separately for setup, seats and the people who will oversee the service. Your estimate goes into the buying brief you export.</p>
   </section>`;
 
 export function wireCalculator(root, onUse = () => {}, onInvalid = () => {}, calc = root) {

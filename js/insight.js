@@ -7,7 +7,7 @@ import { sharedProblem } from './data.js';
 const byName = (vs) => [...vs].sort((a, b) => a.name.localeCompare(b.name));
 const listAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const names = (vs) => listAnd(byName(vs).map((v) => v.name));
-const live = (v) => v.ttv.main.replace(/^Under/, 'under');
+const live = (v) => v.ttv.main.replace(/^(Under|About)/, (w) => w.toLowerCase());
 const withTimes = (vs) => listAnd(byName(vs).map((v) => `${v.name} (${live(v)})`));
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = (n) => WORDS[n] || String(n);

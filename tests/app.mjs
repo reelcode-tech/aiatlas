@@ -16,6 +16,21 @@ async function open(w, h, hash = '', touch = false) {
   return p;
 }
 
+// The host's bot protection can refuse one file and leave the rest. The page must say so,
+// hide what can't answer a click, and recover on a reload. It must not retry by itself.
+if (run('blocked')) for (const [name, pattern, waits] of [['script', '**/js/map.js', 3000], ['data', '**/vendors.json', 3000], ['wording', '**/guidance.json', 3000], ['styles', '**/styles.css', 3000], ['hang', '**/js/invite.js', 17000]]) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); let asked = 0;
+  await ctx.route(pattern, (r) => { asked++; if (name !== 'hang') r.fulfill({ status: 403, headers: { 'x-vercel-mitigated': 'challenge' }, body: '' }); });
+  await p.goto(BASE, { waitUntil: 'commit' }); await p.waitForSelector('#load-error', { state: 'visible', timeout: waits }).catch(() => {});
+  const s = await p.evaluate(() => ({ box: document.getElementById('load-error').innerText, ready: document.getElementById('app').dataset.ready, starts: getComputedStyle(document.querySelector('.starts')).display, tool: getComputedStyle(document.getElementById('tool')).display, wide: document.documentElement.scrollWidth - innerWidth }));
+  const usable = name === 'styles'; // the tool still works, it just looks bare
+  ok(/didn’t finish loading/.test(s.box) && /liat@lbzadvisory\.com/.test(s.box) && (s.ready === 'true') === usable && (s.starts === 'none') === !usable && (s.tool === 'none') === !usable && asked === 1, `[blocked ${name}] ${asked} ${JSON.stringify(s)}`);
+  if (!usable) ok(s.wide <= 1, `[blocked ${name}] scrolls sideways ${s.wide}`);
+  await ctx.unroute(pattern); if (name !== 'hang') await p.click('#load-again'); // a slow file that arrives in the end needs no reload
+  await p.waitForSelector('#app[data-ready="true"]'); await p.waitForTimeout(300);
+  ok(await p.isHidden('#load-error') && await p.isVisible('#tool') && await p.isVisible('.starts'), `[blocked ${name}] recovers`); await ctx.close();
+}
+
 // 1. Proof-first integrity: every vendor, every proof point, exact source URL, in dossier + hover + compare.
 for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, true]]) {
   if (!run('d' + w)) continue;
@@ -177,7 +192,7 @@ if (run('links')) {
       const want = raw.vendors.filter((v) => [v.sub_category, ...(v.also_solves || [])].includes(s.name) && (!l || v.no_dev_team_lift === l) && (!z || v.target_company_size.includes(z))).length;
       if (r.total !== want || r.items.length !== Math.min(4, want) || r.items.some((v) => ![v.sub, ...v.also].includes(s.name) || (l && v.lift !== l) || (z && !v.sizes.includes(z)))) bad.push([s.name, l, z, r.total, want]);
       if (r.items.some((v, i) => i && r.items[i - 1].rating.score === v.rating.score && r.items[i - 1].rating.reviews < v.rating.reviews)) bad.push(['equal ratings, fewer reviews first', s.name]);
-      if (r.items.some((v, i) => i && (r.items[i - 1].rating.score || 4) < (v.rating.score || 4) - 0.5)) bad.push(['order', s.name]);
+      if (r.items.some((v, i) => i && (r.items[i - 1].rating.score ?? 0) < (v.rating.score ?? 0))) bad.push(['a lower rating comes first', s.name]);
     }
     return { n, bad, goals: a.subs.filter((s) => s.goal === s.name).length, stale: Object.keys(guide.problems).filter((k) => !a.subs.some((s) => s.name === k)), drafts: a.subs.filter((s) => s.notes && s.notes.status !== 'approved').length };
   });
@@ -278,6 +293,12 @@ for (const [w, h, touch] of [[1440, 900, false], [1024, 768, false], [390, 844, 
   ok(!(await bill()).trim() && await p.isVisible('#calc-price-error'), `${tag} negative price rejected`);
   await p.fill('#calc-price','1');
   ok(await bill() === '$720,000 $1,440,000 $72,000', `${tag} valid values restore estimate`);
+  // The estimate follows the reader into the brief, says which figures are only examples, and never into a link.
+  const brief = (ids) => p.evaluate(async (ids) => { const d = document.getElementById('pricing'); if (d.open) await new Promise((r) => { d.addEventListener('close', () => setTimeout(r, 100), { once: true }); d.close(); }); location.hash = 'shortlist=' + ids; for (let i = 0; i < 60 && !document.getElementById('print-sheet').textContent.includes(ids.startsWith('cx') ? 'Intercom Fin' : 'Ironclad'); i++) await new Promise((r) => setTimeout(r, 50)); const x = document.querySelector('#print-sheet .ps-estimate'); return { t: x ? x.textContent.replace(/\s+/g, ' ').trim() : '', leak: /720|100,?000/.test(location.href + [...document.querySelectorAll('a[href*="liatbenzur.com"]')].map((a) => a.href).join(' ')) }; }, ids);
+  await p.fill('#calc-price', '0.99'); const e1 = await brief('cx-fin,cx-ada'); ok(/^Your estimate: \$712,800 a year in usage charges\. 100,000 conversations a month, 60% billed as resolved, at \$0\.99 each\. If your volume doubles, \$1,425,600\./.test(e1.t) && /The Atlas supplied 60% billed as resolved as a starting figure\. Check it against your quote\./.test(e1.t) && /Use it only for vendors that charge for each conversation/.test(e1.t) && !e1.leak, `${tag} estimate in the brief ${JSON.stringify(e1)}`);
+  ok(!(await brief('leg-ironclad,leg-spotdraft')).t, `${tag} no support estimate in a legal brief`);
+  await p.evaluate(() => { location.hash = 'pricing=autonomous-support-agents'; }); await p.waitForTimeout(500); await p.fill('#calc-volume', ''); ok(!(await brief('cx-fin,cx-ada')).t, `${tag} no estimate without a total`);
+  await p.evaluate(() => { location.hash = 'pricing=autonomous-support-agents'; }); await p.waitForTimeout(500); await p.fill('#calc-volume', '100000'); await p.fill('#calc-price', '1');
   ok(g.open && g.hash === '#pricing' && g.r[0] >= 0 && g.r[2] <= g.vw + 1 && g.r[3] <= g.vh + 1 && g.sx <= 1, `${tag} dialog open and on screen ${JSON.stringify({ ...g, items: undefined })}`);
   ok(g.items.length === data.pricing_guardrails.length && g.items.length === 4, `${tag} guardrail count ${g.items.length}`);
   data.pricing_guardrails.forEach((x, i) => { const it = g.items[i] || {};

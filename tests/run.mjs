@@ -18,7 +18,7 @@ else {
 }
 const PARTS = [
   ['app', 'd1440', 'every dossier, mark and source link at 1440px'], ['app', 'd1024', 'the same at 1024px'], ['app', 'd390', 'the same at 390px'],
-  ['app', 'links', 'deep links and all finder combinations'], ['app', 'short', 'shortlist saving and comparison'], ['app', 'verdict', 'advice that ignores picking order, and phone comparison'], ['app', 'price', 'pricing guardrails panel'], ['app', 'mono', 'monogram when a mark is missing'],
+  ['app', 'links', 'deep links and all finder combinations'], ['app', 'short', 'shortlist saving and comparison'], ['app', 'verdict', 'advice that ignores picking order, and phone comparison'], ['app', 'price', 'pricing guardrails panel'], ['app', 'blocked', 'a way out when a file is refused'], ['app', 'mono', 'monogram when a mark is missing'],
   ['map', 'map', 'label and pin collisions on every island'],
   ['launch', 'links', 'Copy Link, byline, mailto and advisory links'], ['launch', 'step', 'arrow-key stepping and focus'], ['launch', 'print', 'printed buying brief'], ['launch', 'axe', 'accessibility scan and keyboard focus'], ['measure', 'analytics', 'measurement off in public, first source kept, no names or amounts'], ['launch', 'seo', 'search and social tags, favicon, JSON-LD'],
   ['design', 'd1280', 'design system on every screen at 1280'], ['design', 'd390', 'design system on every screen at 390'], ['design', 'd1024', 'design system on every screen at 1024'],

@@ -131,8 +131,9 @@ address served from disk.
 | Contract warnings | Each edition | A person | A vendor changes what it charges for |
 
 An edition comes out every 60 days. A fact changes only when a person has read the
-source, and Liat approves changes to prices, ratings, effort, results and disclosures
-before they are published. When a source is gone, find the same claim elsewhere or
+source. Since 31 December 2026, corrections checked against a source are tested and published
+as routine maintenance. Changes to Liat's disclosures or to advice in her voice still need
+her approval. When a source is gone, find the same claim elsewhere or
 remove it. Never swap in a different one. Between editions, correct anything that could
 mislead a buyer: a wrong price, a withdrawn result, a closed or acquired vendor.
 

@@ -14,7 +14,7 @@ const HOME = 'https://aiatlas.liatbenzur.com/';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-const lower = (s) => s.replace(/^Under/, 'under');
+const lower = (s) => s.replace(/^(Under|About)/, (w) => w.toLowerCase());
 const mark = (v) => markHtml(v).replace('decoding="async"', 'decoding="sync"');
 const rating = (v) => (v.rating.score != null ? `${v.rating.score.toFixed(1)}/5 ${v.rating.lead}` : v.ratingText);
 const blank = (label) => `<p class="ps-blank"><span>${label}</span></p>`;
@@ -32,6 +32,17 @@ function compareTable(vs) {
         ${row('Rating', (v) => esc(rating(v)))}
       </tbody>
     </table>`;
+}
+
+// The reader's own numbers from the calculator, with any example they left in place named.
+export function estimateHtml(e, vs) {
+  const left = { rate: `${e.rate}% billed as resolved`, price: `${e.each} for each resolution` };
+  const examples = e.examples.map((k) => left[k]).filter(Boolean);
+  return `
+    <div class="ps-estimate">
+      <p><strong>Your estimate: ${esc(e.year)} a year in usage charges.</strong> ${esc(e.volume.toLocaleString('en-US'))} conversations a month, ${esc(e.rate)}% billed as resolved, at ${esc(e.each)} each. If your volume doubles, ${esc(e.double)}.</p>
+      <p>It leaves out setup, seats and the people who’ll oversee the service.${vs.length > 1 ? ' Use it only for vendors that charge for each conversation they resolve.' : ''}${examples.length ? ` The Atlas supplied ${esc(examples.join(' and '))} as ${examples.length > 1 ? 'starting figures' : 'a starting figure'}. Check ${examples.length > 1 ? 'them' : 'it'} against your quote.` : ''}</p>
+    </div>`;
 }
 
 const points = (rows) => `<dl>${rows.map(([t, x]) => `<div class="ps-row"><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
@@ -75,7 +86,7 @@ function candidate(v, i) {
 
 // A one-column table, because table headers and footers are what every
 // browser repeats on each printed page.
-export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => null } = {}) {
+export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => null, estimate = null } = {}) {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const asks = problemNotes(vs, notesFor).filter((n) => !n.draft && n.ask);
   const unknown = gaps(vs);
@@ -103,7 +114,7 @@ export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => n
         </section>
         ${vs.length > 1 ? `<section class="ps-sec"><h2>What separates them</h2>${points(differences(vs))}</section>` : ''}
         <section class="ps-sec"><h2>What you still don’t know</h2>${points(unknown)}</section>
-        <section class="ps-sec"><h2>${vs.length > 1 ? 'Put the quotes on one basis' : 'What the quote adds up to'}</h2><p>${vs.length > 1 ? 'Give every vendor the same number of users and the same volume.' : 'Use the number of users and the volume you really expect.'}</p>${quoteTable(vs.slice(0, 5))}</section>
+        <section class="ps-sec"><h2>${vs.length > 1 ? 'Put the quotes on one basis' : 'What the quote adds up to'}</h2><p>${vs.length > 1 ? 'Give every vendor the same number of users and the same volume.' : 'Use the number of users and the volume you really expect.'}</p>${estimate ? estimateHtml(estimate, vs) : ''}${quoteTable(vs.slice(0, 5))}</section>
         <section class="ps-sec"><h2>Settle these before you sign</h2>${contractTerms(vs, atlas)}</section>
         ${
           asks.length

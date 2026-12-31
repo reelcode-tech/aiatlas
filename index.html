@@ -114,6 +114,12 @@
         <p class="eyebrow">The Executive AI Vendor Atlas</p>
         <h1 id="title">Which AI vendors are worth your money?</h1>
         <p class="deck">Every AI vendor has an impressive demo. Finding one that has solved your problem at a company like yours is harder. Start with the decision in front of you.</p>
+        <div class="load-error" id="load-error" role="alert" hidden>
+          <h2>The Atlas didn’t finish loading</h2>
+          <p>This is usually temporary. Load the page again and it should open.</p>
+          <p class="acts"><button type="button" class="btn btn-main" id="load-again">Load the page again</button></p>
+          <p>Still not working? Email me at <a href="mailto:liat@lbzadvisory.com?subject=The%20Atlas%20did%20not%20load">liat@lbzadvisory.com</a>.</p>
+        </div>
         <div class="starts">
           <button type="button" class="pick start" id="start-find"><span class="pick-title">Find a vendor</span><span class="pick-text">I know the problem. Show me who has solved it, and for whom.</span><span class="pick-n">Choose my problem <span aria-hidden="true">→</span></span></button>
           <button type="button" class="pick start" id="start-compare"><span class="pick-title">Compare proposals</span><span class="pick-text">I have two or more vendors in front of me. What separates them?</span><span class="pick-n">Pick my vendors <span aria-hidden="true">→</span></span></button>
@@ -166,7 +172,6 @@
         </div>
 
         <section class="compare" id="compare" aria-label="Vendor comparison" hidden></section>
-        <div class="load-error" id="load-error" hidden></div>
       </div>
     </section>
 
@@ -216,6 +221,29 @@
   <div class="panel-inner" id="pricing-inner"></div>
 </dialog>
 
+<script>
+// If one of the Atlas's own files is refused or lost on the way, say so and offer a way
+// out. This sits in the page because the scripts are what may be missing. It never
+// retries by itself: a loading page that keeps asking looks like a robot to the host.
+(function () {
+  var app = document.getElementById('app'), box = document.getElementById('load-error');
+  var dead = document.querySelectorAll('.starts,.for-board,#tool,#saved-open');
+  var ready = function () { return app.dataset.ready === 'true'; };
+  var show = function (on) {
+    box.hidden = !on;
+    // Nothing on the page may look usable while it can't answer a click.
+    for (var i = 0; i < dead.length; i++) dead[i].style.display = on && !ready() ? 'none' : '';
+  };
+  // A refused stylesheet still counts as loaded, with nothing in it, so look for one of its colors.
+  var unstyled = function () { return !getComputedStyle(document.documentElement).getPropertyValue('--cta'); };
+  document.getElementById('load-again').onclick = function () { location.reload(); };
+  addEventListener('error', function (e) { if (e.target && e.target.type === 'module') show(true); }, true);
+  addEventListener('atlas:failed', function () { show(true); });
+  addEventListener('load', function () { if (unstyled()) show(true); });
+  setTimeout(function () { if (!ready()) show(true); }, 15000);
+  new MutationObserver(function () { if (ready()) show(unstyled()); }).observe(app, { attributes: true, attributeFilter: ['data-ready'] });
+})();
+</script>
 <script defer src="lbz-measure.js" data-lbz-product="atlas"></script>
 <script type="module" src="js/main.js"></script>
 </body>

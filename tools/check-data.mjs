@@ -52,6 +52,7 @@ const add = (v, kind, url, text, who = '') => url && claims.push({ vendor: v.nam
 for (const v of vendors) {
   v.proof_points.forEach((p) => add(v, 'Customer result', p.source_url, p.measurable_outcome, p.customer_name));
   add(v, 'Price', v.pricing_source_url, v.pricing_model);
+  if (/\bG2\b/.test(v.time_to_value)) add(v, 'Launch time', v.rating_source_url, `Launch time: ${v.time_to_value}`);
   if (v.list_price) add(v, 'Yearly cost', v.pricing_source_url, `${v.list_price.plan}: $${v.list_price.amount} for each ${v.list_price.unit}. Leaves out ${v.list_price.excludes}`);
   add(v, 'Rating', v.rating_source_url, v.public_rating);
   add(v, 'Ownership', v.ownership_source_url, v.ownership_note);

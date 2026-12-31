@@ -88,10 +88,12 @@ function describeWeeks(lo, hi) {
 }
 
 export async function loadAtlas(url = 'vendors.json', guideUrl = 'guidance.json') {
-  // The wording layer is optional: without it the atlas shows category names.
-  const guide = fetch(guideUrl, { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : {}))
-    .catch(() => ({}));
+  // Both files are needed: the contracts guide and the brief are built from the wording.
+  const guide = fetch(guideUrl, { cache: 'no-cache' }).then((r) => {
+    if (!r.ok) throw new Error(`Could not load ${guideUrl} (HTTP ${r.status}).`);
+    return r.json();
+  });
+  guide.catch(() => {}); // reported below, once the data has had its turn
   let res;
   try {
     res = await fetch(url, { cache: 'no-cache' });
@@ -310,9 +312,10 @@ export function matches(v, q) {
 
 // Ranked matches for the side-by-side view. Only vendors that meet every
 // answer are returned, however few: a card platform is not an alternative to
-// planning software. Public rating leads; review volume breaks near-ties.
+// planning software. The order is the public rating and nothing else, because that
+// is what the page says it is. Equal ratings go to the one with more reviews.
 export function shortlist(atlas, q, max = 4) {
-  const score = (v) => (v.rating.score || 4) * 6 + Math.min(3, Math.log10(v.rating.reviews + 1));
+  const score = (v) => v.rating.score ?? 0; // no rating, no claim to a place
   const all = atlas.vendors.filter((v) => matches(v, q)).sort((a, b) => score(b) - score(a) || b.rating.reviews - a.rating.reviews || a.name.localeCompare(b.name));
   return { items: all.slice(0, max), total: all.length, relax: relaxations(atlas, q, all.length) };
 }

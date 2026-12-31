@@ -77,6 +77,14 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
   reader has a quote, a shortlist or a brief. Show one at a time. Never state a fee.
 - **Matching is strict.** `shortlist()` in `js/data.js` returns only vendors that
   meet every answer, up to four, and never fills the list from another category.
+- **Order is the public rating and nothing else.** Ties go to the vendor with more reviews. The
+  page says so in two places. Change both if the order ever changes.
+- **If a file is refused,** the inline script at the foot of `index.html` says that the Atlas
+  didn’t load, hides what can’t answer a click and offers a reload. It never retries by
+  itself. Keep it inline, because the scripts are what may be missing. It can’t help when
+  the host challenges `index.html` itself.
+- **Launch times** quote G2’s average where its product page gives one. G2’s comparison pages show
+  “6 months, 100 responses” for nearly every product, so don’t use those.
 - **Island shapes and pin positions are computed,** not stored. They depend on
   the data, so adding or removing a vendor moves pins. Rerun the map check.
 - **Labels are measured, so fonts matter.** `map.refit()` runs again when the web
@@ -90,6 +98,8 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
   alphabetically. The shortlist and the printed brief share it.
 - **The calculator never corrects a number.** An impossible one gets a message and
   no total. It appears only for customer support purchases, and starts blank.
+  A finished estimate goes into the printed brief when a saved vendor does that work. It never
+  goes into a link or an analytics event.
 - **Phones compare one card at a time,** with a table above and a bar that moves
   between vendors.
 - **Printing:** `brief.js` fills `#print-sheet`. `beforeprint` switches to it in the
@@ -143,7 +153,7 @@ cd tests && npm install && npx playwright install chromium
 npm test
 ```
 
-That starts its own server, runs 19 parts at 1440, 1280, 1024 and 390 pixels wide, and
+That starts its own server, runs 20 parts at 1440, 1280, 1024 and 390 pixels wide, and
 exits non-zero if anything fails. It takes about two minutes.
 
 To test the public site instead:
@@ -171,6 +181,7 @@ minutes before trying the live site again.
 | `app:links` | shared links, every finder combination, warnings and buying notes |
 | `design:d1280`, `d390`, `d1024` | the design system on 14 screens: contrast, spacing, radii, headings, widths, targets, equal cards |
 | `app:short`, `app:price`, `app:mono` | shortlist, contracts panel and calculator, missing-mark fallback |
+| `app:blocked` | a clear message and a way out when a script, data file or stylesheet is refused or stalls |
 | `app:verdict` | advice is the same in any picking order, phone comparison, calculator order |
 | `app:hover` | hover previews and frame rate; can fail on a busy computer, so rerun it alone |
 | `map:map` | no overlapping, misleading or cut-off labels on any island |

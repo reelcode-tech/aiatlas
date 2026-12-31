@@ -276,7 +276,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "3–6 weeks",
+      "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.6/5 on G2 (1,431 reviews, Dec 2026)",
       "pricing_model": "Custom quote-based (Basic tier listed on G2 from ~$999/mo)",
       "proof_points": [
@@ -312,7 +312,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "4–6 months (G2 user average: ~5 months)",
+      "time_to_value": "About 6 months (G2 user average)",
       "public_rating": "4.5/5 on G2 (1,099 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom, module-based (midsize plans priced by transaction volume)",
       "proof_points": [
@@ -348,7 +348,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "8–16 weeks",
+      "time_to_value": "About 8 months (G2 user average)",
       "public_rating": "4.3/5 on G2 (seller rating, Dec 2026)",
       "pricing_model": "Enterprise custom (modular annual subscription)",
       "proof_points": [
@@ -384,7 +384,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "2–4 months (G2 user average: ~4 months)",
+      "time_to_value": "About 4 months (G2 user average)",
       "public_rating": "4.6/5 on G2 (129 reviews, Dec 2026); 4.7/5 on Gartner Peer Insights",
       "pricing_model": "Enterprise custom (platform + seat tiers)",
       "proof_points": [
@@ -535,7 +535,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "4–8 weeks",
+      "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.4/5 on G2 (950+ reviews, Dec 2026)",
       "pricing_model": "Enterprise custom, by quote (no public price found)",
       "proof_points": [
@@ -682,7 +682,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "6–12 weeks",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.2/5 on G2 (1,600+ reviews, Dec 2026)",
       "pricing_model": "Enterprise custom (annual platform + intent/credit tiers)",
       "proof_points": [
@@ -724,8 +724,8 @@
         },
         {
           "customer_name": "Paycor",
-          "use_case": "Standardized deal execution and coaching on Gong Revenue Intelligence.",
-          "measurable_outcome": "Vendor-reported: 141% surge in deal wins.",
+          "use_case": "Managed the client sales team’s pipeline and forecasts on Gong Revenue Intelligence.",
+          "measurable_outcome": "Vendor-reported: a 54-person team selling to existing customers closed 141% more upsell deals per seller. The story doesn’t say over what period.",
           "source_url": "https://www.gong.io/customers/case-studies/gongs-revenue-intelligence-fuels-a-141-surge-in-paycors-client-sales-success"
         }
       ],
@@ -762,7 +762,7 @@
         {
           "customer_name": "6sense",
           "use_case": "Unified new-business and CS renewal forecasting with AI health scoring.",
-          "measurable_outcome": "Vendor-reported: supported 100% YoY revenue growth with proactive churn risk detection.",
+          "measurable_outcome": "Vendor-reported: supported 100% YoY revenue growth with proactive churn risk detection. Company-wide growth has many causes.",
           "source_url": "https://www.salesloft.com/resources/case-studies/6sense"
         }
       ],
@@ -800,7 +800,7 @@
         {
           "customer_name": "Pump",
           "use_case": "Built automated outbound targeting and personalized prospecting pipelines.",
-          "measurable_outcome": "Vendor-reported: scaled revenue from $1M to $25M+ in 18 months.",
+          "measurable_outcome": "Vendor-reported: scaled revenue from $1M to $25M+ in 18 months. Company-wide growth has many causes.",
           "source_url": "https://clay.com/customers/pump"
         }
       ],
@@ -839,7 +839,7 @@
         {
           "customer_name": "Leadium",
           "use_case": "Built outbound data and API-driven sales operations on Apollo.",
-          "measurable_outcome": "Vendor-reported: 3x annual revenue, 40% faster campaign launches, and 5x more meetings booked by phone.",
+          "measurable_outcome": "Vendor-reported: 3x annual revenue, 40% faster campaign launches, and 5x more meetings booked by phone. Company-wide growth has many causes.",
           "source_url": "https://www.apollo.io/magazine/how-leadium-3x-annual-revenue-using-apollos-open-api"
         }
       ],
@@ -876,7 +876,7 @@
         {
           "customer_name": "Freshworks",
           "use_case": "Consolidated fragmented outbound and pipeline execution tools onto Outreach.",
-          "measurable_outcome": "Vendor-reported: generated highest pipeline ever, lifted ARPA 50% YoY, and closed its largest deal to date.",
+          "measurable_outcome": "Vendor-reported: generated highest pipeline ever, lifted ARPA 50% YoY, and closed its largest deal to date. Company-wide growth has many causes.",
           "source_url": "https://www.outreach.ai/resources/stories/freshworks-case-study"
         }
       ],
@@ -932,7 +932,7 @@
         "Mid-Market"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "2–4 weeks",
+      "time_to_value": "1–3 months (the range G2 users report most often)",
       "public_rating": "4.4/5 on G2 for Sales Hub (14,400+ reviews, Dec 2026)",
       "pricing_model": "Per-seat CRM subscription (Pro $90/seat/mo billed annually) + HubSpot Credits (~$10 per 1,000 credits)",
       "list_price": {"plan": "Sales Hub Professional", "amount": 90, "unit": "seat", "sizes": [10, 25, 100], "billed": "yearly", "excludes": "the required $1,500 onboarding fee and extra credits"},
@@ -1004,7 +1004,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "3–8 weeks (documented examples: 2–10 weeks)",
+      "time_to_value": "2–10 weeks (launches Sierra has published)",
       "public_rating": "4.5/5 on G2 (150 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom, outcome-based (no published rates)",
       "proof_points": [
@@ -1041,7 +1041,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "2–8 weeks (Madison Reed live in 2 weeks; enterprise avg ~2 months)",
+      "time_to_value": "About 2 months (G2 user average; Madison Reed reports 2 weeks)",
       "public_rating": "4.4/5 on G2 (161 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom (per-conversation or per-resolution; no free trial)",
       "proof_points": [
@@ -1078,7 +1078,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "4–8 weeks",
+      "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.6/5 on G2 (183 reviews, Dec 2026); 4.5/5 on Gartner Peer Insights (21 ratings)",
       "pricing_model": "Enterprise custom, by quote (most customers pay per conversation; some enterprises pay per resolution)",
       "proof_points": [
@@ -1153,7 +1153,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "6–12 weeks",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.3/5 on G2 (46 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom (AWS Marketplace lists Agent Assist at $150,000 for 12 months, for up to 125,000 chats or 100,000 calls)",
       "proof_points": [
@@ -1193,7 +1193,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "2–6 weeks",
+      "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.3/5 on G2 (7,100+ reviews, Dec 2026); 4.3/5 on Gartner Peer Insights",
       "pricing_model": "Per-agent subscription ($19–$115+/mo) + $1.50–$2.00 per automated resolution + Copilot add-on",
       "list_price": {"plan": "Suite Professional", "amount": 115, "unit": "agent", "sizes": [10, 50, 200], "billed": "yearly", "excludes": "the charge for each automated resolution and the Copilot add-on"},
@@ -1381,7 +1381,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "8–16 weeks (G2 average: ~4 months)",
+      "time_to_value": "About 4 months (G2 user average; Calm reports 71 days)",
       "public_rating": "4.4/5 on G2 (337 reviews, Dec 2026); Leader, Forrester Wave for contract management, Q4 2026",
       "pricing_model": "Enterprise custom (premium annual platform + AI modules)",
       "proof_points": [
@@ -1418,7 +1418,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "4–10 weeks",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.6/5 on G2 (460+ reviews, Dec 2026)",
       "pricing_model": "Enterprise subscription, by quote (users, contract volume and features)",
       "proof_points": [
@@ -1448,7 +1448,7 @@
         "Mid-Market"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "3–6 weeks",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.5/5 on G2 (205 reviews, Dec 2026)",
       "pricing_model": "Custom tiered SaaS",
       "proof_points": [
@@ -1486,7 +1486,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "2–6 weeks",
+      "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.5/5 on G2 (2,986 reviews, Dec 2026)",
       "pricing_model": "Tiered annual by headcount (AWS Marketplace Essentials $14K/yr for 1–20 staff; AI questionnaires +$10K)",
       "proof_points": [
@@ -1524,7 +1524,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "4–8 weeks",
+      "time_to_value": "About 2 months (G2 user average; custom control mapping can take longer)",
       "public_rating": "4.7/5 on G2 (1,402 reviews, Dec 2026)",
       "pricing_model": "Tiered annual by headcount (AWS Marketplace Foundation $15K/yr for 1–50 staff, incl. AI questionnaire help)",
       "proof_points": [
@@ -1561,7 +1561,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "4–12 weeks (G2 user average: ~3 months)",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.7/5 on G2 (338 reviews, Dec 2026)",
       "pricing_model": "Enterprise custom (per-seat + hybrid consumption tiers)",
       "proof_points": [
@@ -1637,7 +1637,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Light IT",
-      "time_to_value": "2–8 weeks",
+      "time_to_value": "About 3 months (G2 average from 74 reviewers)",
       "public_rating": "4.4/5 on G2 for Copilot Studio (239 reviews, Dec 2026); 30M+ paid M365 Copilot seats (Microsoft, July 2026)",
       "pricing_model": "$30/user/mo add-on on top of M365 + Copilot Studio capacity/consumption pricing",
       "list_price": {"plan": "Microsoft 365 Copilot", "amount": 30, "unit": "user", "sizes": [50, 250, 1000], "billed": "yearly", "excludes": "the Microsoft 365 licenses it runs on. Microsoft also lists a cheaper Copilot Business plan, so ask whether you qualify"},
@@ -1786,7 +1786,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "6–12 weeks (G2 user average: ~3 months)",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.6/5 on G2 (159 reviews, Dec 2026); Forrester study commissioned by Zip modeled a 386% 3-yr ROI",
       "pricing_model": "Enterprise custom (AWS Marketplace lists a pilot at $75K for 12 months: 100 active users, 1 workflow)",
       "proof_points": [
@@ -1823,7 +1823,7 @@
         "Enterprise"
       ],
       "no_dev_team_lift": "Moderate Integration",
-      "time_to_value": "6–12 weeks (G2 user average: ~3 months)",
+      "time_to_value": "About 3 months (G2 user average)",
       "public_rating": "4.3/5 on G2 for AI Agents (515 reviews, Dec 2026); 4.4/5 for EmployeeWorks, formerly Moveworks (181 reviews)",
       "pricing_model": "Enterprise custom (Foundation, Advanced and Prime tiers, each with Now Assist and an Assist allowance)",
       "proof_points": [

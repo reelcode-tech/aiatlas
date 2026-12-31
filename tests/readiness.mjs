@@ -26,7 +26,7 @@ function test(vs) {
   if(ratings.size===1)assert.ok(line.includes('effort alone won’t separate them.'));
   else {
     for (const [level,label] of [[Math.max(...ratings),'highest'],[Math.min(...ratings),'lowest']]) {
-      const names=vs.filter(v=>v.liftIndex===level).sort((a,b)=>a.name.localeCompare(b.name,'en')).map(v=>`${v.name} (${v.ttv.main.replace(/^Under/,'under')})`);
+      const names=vs.filter(v=>v.liftIndex===level).sort((a,b)=>a.name.localeCompare(b.name,'en')).map(v=>`${v.name} (${v.ttv.main.replace(/^(Under|About)/,w=>w.toLowerCase())})`);
       assert.ok(line.includes(list(names)+(names.length===1?' has':' tie for')+' the '+label+(label==='lowest'?' implementation effort rating':' (')),line);
       if(names.length>1)mixed++;
     }

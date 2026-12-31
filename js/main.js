@@ -8,7 +8,7 @@ import { boardHtml, boardSheetHtml } from './board.js';
 import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, nextSteps, WHO, WHO_FULL } from './invite.js';
 import { differences, gaps, problemNotes } from './insight.js';
 import { contactUrl, NAMES_IN_LINK } from './contact.js';
-import { calculatorHtml, wireCalculator } from './calculator.js';
+import { calculatorHtml, readEstimate, wireCalculator } from './calculator.js';
 import { track, watchAdvisory, sharedLink, filterDetail } from './analytics.js';
 import { attachComparison } from './comparison.js';
 
@@ -18,7 +18,7 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const listAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const numberWord = (n) => NUMBER_WORDS[n] || String(n);
-const time = (v) => v.ttv.main.replace(/^Under/, 'under');
+const time = (v) => v.ttv.main.replace(/^(Under|About)/, (w) => w.toLowerCase());
 
 const app = $('app');
 const stage = $('stage');
@@ -97,10 +97,8 @@ async function start(restored = {}) {
   try {
     atlas = await loadAtlas();
   } catch (err) {
-    const box = $('load-error');
-    box.hidden = false;
-    box.innerHTML = `<h2>The Atlas could not load its data</h2><p>${esc(err.message)}</p>`;
-    $('sheet').hidden = true;
+    console.error(err);
+    dispatchEvent(new Event('atlas:failed')); // index.html shows the way out
     return;
   }
 
@@ -854,7 +852,7 @@ function paintCompare() {
   els.compare.innerHTML = `
     <button type="button" class="link" data-act="back-fn">${ICON.back}<span>Other ${esc(q.fn)} problems</span></button>
     <h2>${esc(goalOf(q.sub))}</h2>
-    <p class="lead">${esc(heading)}.${total > 1 ? ' Highest public ratings first.' : ''}</p>
+    <p class="lead">${esc(heading)}.${total > 1 ? ' Highest public rating first, then the most reviews.' : ''}</p>
     ${askHtml(problemNotes([{ notesSub: q.sub }], notesFor)[0])}
     ${ownedHtml()}
     ${cautionHtml(items)}
@@ -951,7 +949,7 @@ function syncChooser() {
 
 // ---- The shortlist ----------------------------------------------------------------------------
 
-const savedBriefHtml = (vs) => briefHtml(vs, atlas, { goal: sharedProblem(vs) ? goalOf(sharedProblem(vs)) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor });
+const savedBriefHtml = (vs) => briefHtml(vs, atlas, { goal: sharedProblem(vs) ? goalOf(sharedProblem(vs)) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor, estimate: vs.some((v) => RESOLUTIONS.some((sub) => solves(v, sub))) ? readEstimate(calc) : null });
 
 // A reader checking one quote can print its brief without building a shortlist.
 // Closing the contracts guide puts the shortlist's own brief back.
@@ -966,7 +964,7 @@ function printOnce(html) {
   window.print();
 }
 function dropQuoteBrief() {
-  if (!quoteBrief) return;
+  // Always redrawn: the reader may have used the calculator since the last one.
   quoteBrief = false;
   const vs = state.mode === 'saved' ? (state.shared || saved.ids()).map((id) => atlas.byId.get(id)) : [];
   els.printSheet.innerHTML = vs.length ? savedBriefHtml(vs) : '';
@@ -1070,8 +1068,9 @@ function renderAbout() {
     <p>I personally hold investments in Microsoft and BILL, and in broad funds that may hold other companies listed here. My investments don’t affect which vendors match your answers or the order they appear in.</p>
     <h3>What the sources can and can’t tell you</h3>
     <p>A link shows that someone published the claim. It doesn’t show that anyone checked it independently. Ratings, prices and timelines change often, so confirm them with the vendor.</p>
+    <p>Many launch times are averages that users report on G2, a software review site, and the profile says so. The others are estimates.</p>
     <h3>How matches are ordered</h3>
-    <p>You only see vendors that meet every answer you give. They appear with the highest public rating first. If two are close, the one with more reviews comes first. The software you already use doesn’t change the order.</p>
+    <p>You only see vendors that meet every answer you give. They appear with the highest public rating first. If two are equal, the one with more reviews comes first. A high rating from a handful of reviews still comes first, so check the number beside it. The software you already use doesn’t change the order.</p>
     <h3>How to read the map</h3>
     <p>Each island is a department and each part of an island is a type of problem. The higher a vendor sits, the more work it usually takes to adopt.</p>
     <ul class="about-lifts">
