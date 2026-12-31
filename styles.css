@@ -368,33 +368,36 @@ h2:focus,
 .hero {
   padding-block: 24px;
 }
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 24px 48px;
-  align-items: start;
-  margin-top: 12px;
-}
 .hero h1 {
   margin-top: 4px;
   font-size: 44px;
   line-height: 1.1;
 }
 .deck {
-  max-width: 680px;
+  max-width: 720px;
+  margin-top: 12px;
   color: var(--ink-2);
 }
-.hero-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+.starts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
 }
-.hero-acts .btn {
-  padding-inline: 16px;
+.start {
+  border-color: var(--cta);
+  text-align: left;
 }
-.hero-side .meta + .meta {
-  margin-top: 4px;
+.start .pick-title {
+  font-size: 24px;
+}
+.hero .meta {
+  max-width: 720px;
+}
+.coverage {
+  max-width: 720px;
+  margin-block: 16px 4px;
+  font-size: 15px;
 }
 
 /* ---- The tool ------------------------------------------------------------------------ */
@@ -1662,10 +1665,16 @@ h2:focus,
   max-width: 680px;
 }
 .panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: -16px;
+  padding-block: 16px 8px;
+  background: var(--white);
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 .panel-head h2 {
   padding-block: 4px;
@@ -1764,14 +1773,187 @@ button.pill:hover {
   background: var(--alt);
 }
 
+/* the guide asks what you're buying, then answers for that purchase */
+.buy-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-block: 16px 32px;
+}
+.buy-group .who {
+  margin-top: 8px;
+}
+.panel-inner > .buy-group {
+  margin-block: 24px 32px;
+}
+.pill.buy {
+  text-align: left;
+}
+.buying-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.settle {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+  margin-top: 16px;
+  counter-reset: settle;
+}
+.settle li {
+  position: relative;
+  padding-left: 48px;
+  font-size: 18px;
+  counter-increment: settle;
+}
+.settle li::before {
+  content: counter(settle);
+  position: absolute;
+  left: 0;
+  width: 32px;
+  color: var(--cta);
+  font: 600 24px/1.25 var(--head);
+}
+.settle + p {
+  margin-top: 24px;
+}
+.charges {
+  border-top: 1px solid var(--line);
+}
+.charges li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: baseline;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.charges .link {
+  text-align: left;
+}
+.charges span {
+  color: var(--ink-2);
+}
+.panel .ask {
+  margin-top: 32px;
+}
+.panel .charges + .advice,
+.panel .buy-groups + .advice {
+  margin-top: 32px;
+}
+.all-models {
+  margin-top: 24px;
+}
+.all-models summary {
+  min-height: 48px;
+  padding-block: 12px;
+  color: var(--cta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* what Liat looks at, and what the reader gets */
+.invite-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 48px;
+  margin-top: 16px;
+}
+.invite-cols ul {
+  margin-top: 8px;
+  padding-left: 24px;
+  list-style: disc;
+}
+.invite-cols li + li {
+  margin-top: 4px;
+}
+.invite-cols p {
+  margin-top: 8px;
+}
+.verdict + .invite + .asks {
+  margin-top: 24px;
+}
+.invite > .invite-cols + p:not(.acts) {
+  margin-top: 16px;
+}
+
+/* picking vendors by name */
+.chooser-find {
+  max-width: 400px;
+  margin-top: 16px;
+}
+.chooser-none {
+  margin-top: 16px;
+}
+.chooser-fn {
+  margin-top: 24px;
+}
+.chooser-fn .who {
+  margin-top: 8px;
+}
+.chooser-fn[hidden],
+.chooser-fn li[hidden] {
+  display: none;
+}
+.pill.choose {
+  background: var(--white);
+}
+.pill.choose[aria-pressed='true'] {
+  border-color: var(--cta);
+  box-shadow: inset 0 0 0 1px var(--cta);
+  color: var(--cta);
+  font-weight: 600;
+}
+.chooser-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  background: var(--alt);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.uncovered {
+  max-width: 720px;
+  margin-top: 16px;
+}
+.uncovered .link,
+.chooser-none .link {
+  text-align: left;
+}
+.quote-from {
+  max-width: 400px;
+  margin-bottom: 16px;
+}
+.quoted {
+  margin-block: 16px 32px;
+  background: var(--alt);
+}
+.quoted dl > div {
+  margin-top: 12px;
+}
+.quoted dt {
+  font-weight: 600;
+}
+.quoted .link {
+  margin-top: 12px;
+}
+
 /* ---- Tablet, then phone ------------------------------------------------------------------------------------------- */
 
 @media (max-width: 1024px) {
   :root {
     --gutter: 24px;
-  }
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
   .filters {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1810,6 +1992,8 @@ button.pill:hover {
     padding-block: 4px;
   }
   .pick-grid,
+  .invite-cols,
+  .starts,
   .next-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1857,6 +2041,24 @@ button.pill:hover {
 }
 
 @media (max-width: 599.98px) {
+  .starts {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .start {
+    gap: 4px;
+  }
+  .start .pick-title {
+    font-size: 20px;
+  }
+  .start .pick-n,
+  .meta-by {
+    margin-top: 4px;
+  }
+  .buy-groups,
+  .charges li {
+    grid-template-columns: minmax(0, 1fr);
+  }
   :root {
     --gutter: 16px;
   }
@@ -1874,9 +2076,6 @@ button.pill:hover {
   }
   .hero h1 {
     font-size: 36px;
-  }
-  .hero-acts .btn {
-    flex: 1 1 100%;
   }
   /* the finder comes first; the reading links follow it */
   .tool > .wrap {
@@ -2048,6 +2247,7 @@ button.pill:hover {
 }
 .dossier .manual-link { margin: 8px 16px; }
 .calc-error, #calc-message { color: var(--cta); font-size: 16px; }
+#calc-message.waiting { color: var(--ink-2); }
 .calc input[aria-invalid='true'] { border-color: var(--cta); }
 .calc-out div { flex-wrap: wrap; row-gap: 4px; }
 .calc-out dd { max-width: 100%; margin-left: auto; overflow-wrap: anywhere; }
@@ -2146,6 +2346,22 @@ button.pill:hover {
   .ps-compare td:first-child,
   .ps-compare th:first-child {
     width: 18mm;
+  }
+  .ps-quotes td:first-child,
+  .ps-quotes th:first-child {
+    width: 48mm;
+    font-weight: 400;
+  }
+  .ps-quotes td {
+    color: var(--ink-2);
+  }
+  .ps-sec ul {
+    margin-top: 1.5mm;
+    padding-left: 5mm;
+    list-style: disc;
+  }
+  .ps-sec li {
+    margin-top: 1mm;
   }
   .ps-vendor {
     break-inside: avoid;

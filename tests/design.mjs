@@ -45,7 +45,7 @@ const audit = ([narrow]) => {
   const inline = (a) => a.tagName === 'A' && getComputedStyle(a).display === 'inline'; const hit = (e) => (e.matches('.tick input') ? e.closest('.tick') : e);
   const t = [...new Set(all.filter((e) => e.matches('a, button, select, input, summary') && !inline(e) && !e.closest('.map')).map(hit))].map((e) => ({ e, r: e.getBoundingClientRect() }));
   if (narrow) for (const { e, r } of t) if (r.width < 43.5 || r.height < 43.5) out.push(`TARGET ${Math.round(r.width)}x${Math.round(r.height)} ${name(e)}`);
-  if (narrow) for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const [x, y] = [t[i].r, t[j].r]; if (t[i].e.contains(t[j].e)) continue; const dx = Math.max(x.left, y.left) - Math.min(x.right, y.right); const dy = Math.max(x.top, y.top) - Math.min(x.bottom, y.bottom); if (dx < 7.5 && dy < 7.5) out.push(`GAP ${Math.round(dx)},${Math.round(dy)} ${name(t[i].e)} / ${name(t[j].e)}`); }
+  if (narrow) for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const [x, y] = [t[i].r, t[j].r]; if (t[i].e.contains(t[j].e) || !t[i].e.closest('.chooser-foot') !== !t[j].e.closest('.chooser-foot')) continue; /* a sticky bar passes over the list */ const dx = Math.max(x.left, y.left) - Math.min(x.right, y.right); const dy = Math.max(x.top, y.top) - Math.min(x.bottom, y.bottom); if (dx < 7.5 && dy < 7.5) out.push(`GAP ${Math.round(dx)},${Math.round(dy)} ${name(t[i].e)} / ${name(t[j].e)}`); }
   // cards side by side: same top, same height, buttons on one line; comparison rows line up
   const same = (sel, what, get) => { const rows = new Map(); for (const e of all.filter((x) => x.matches(sel))) { const r = e.getBoundingClientRect(); const k = Math.round(r.top); (rows.get(k) || rows.set(k, []).get(k)).push(get(e, r)); } for (const v of rows.values()) if (Math.max(...v) - Math.min(...v) > 1) out.push(`ALIGN ${what} ${v.map(Math.round)}`); };
   same('.pick, .next .card, .cmp-col', 'card heights', (e, r) => r.height); const foot = (e) => e.querySelector('.btn, .pick-n').getBoundingClientRect().bottom; same('.pick, .next .card', 'card buttons', foot); same('.cmp-col', 'comparison buttons', (e) => e.querySelector('.cmp-foot .btn').getBoundingClientRect().bottom);
@@ -56,7 +56,7 @@ const SCREENS = {
   map: ['#map'], department: ['#map', (p) => p.selectOption('#f-fn', 'Customer Support')], finder: ['#finder'], problems: ['#finder', (p) => p.selectOption('#f-fn', 'Finance & Accounting')],
   'one match': ['#find=fp-a-planning'], 'four matches': ['#find=autonomous-support-agents', (p) => p.selectOption('#f-own', 'Salesforce')], 'no match': ['#find=fp-a-planning', (p) => p.selectOption('#f-size', 'SMB')],
   'empty shortlist': ['#shortlist'], 'shared shortlist': ['#shortlist=cx-sierra,cx-fin,leg-harvey'], 'own shortlist': ['#shortlist=cx-sierra,cx-fin', (p) => p.click('[data-act="adopt"]')],
-  profile: ['#cx-fin'], 'profile, price flag': ['#cx-cresta'], contracts: ['#pricing'], selection: ['#map', (p) => p.click('#about-open')],
+  profile: ['#cx-fin'], 'profile, price flag': ['#cx-cresta'], home: [''], chooser: ['#compare'], quote: ['', async (p) => { await p.click('#start-quote'); await p.selectOption('#quote-vendor', 'cx-ada'); }], contracts: ['#pricing'], 'contracts, one purchase': ['#pricing=autonomous-support-agents'], selection: ['#map', (p) => p.click('#about-open')],
 };
 for (const [w, h, touch] of [[1280, 800, false], [390, 844, true], [1024, 768, false]]) {
   if (!PART.split(',').includes('d' + w)) continue;

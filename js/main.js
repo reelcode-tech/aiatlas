@@ -3,6 +3,7 @@ import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
+import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, WHO } from './invite.js';
 import { differences, gaps, problemNotes } from './insight.js';
 import { contactUrl, NAMES_IN_LINK } from './contact.js';
 import { calculatorHtml, wireCalculator } from './calculator.js';
@@ -115,17 +116,17 @@ async function start(restored = {}) {
   renderLegend();
   renderAbout();
   renderPricing();
+  wireCalculator($('pricing-inner'), () => track('calculator_used'), () => track('calculator_invalid'), calc);
   wire();
   watchAdvisory(document);
   saved.onChange(refreshSaved);
   refreshSaved();
 
-  // A link wins over remembered state. With neither, a phone opens on the
-  // finder, because the map is hard to read at that size.
+  // A link wins over remembered state. With neither, the page opens on the finder.
   if (restored.q) Object.assign(state.q, sanitizeQuery(restored.q));
   const route = readHash();
   if (route) applyRoute(route);
-  else state.view = restored.view || (isNarrow() ? 'finder' : 'atlas');
+  else state.view = restored.view || 'finder';
   if (route?.vendor) state.vendorId = route.vendor;
   if (state.q.fn && state.view === 'atlas') state.focusFn = state.q.fn;
 
@@ -147,7 +148,7 @@ async function start(restored = {}) {
   // A shared link opens on what was shared, not on the introduction.
   if (route?.shared || route?.q) $('tool').scrollIntoView({ block: 'start' });
   app.dataset.ready = 'true';
-  if (route?.pricing) openPricing('link');
+  if (route?.pricing) openPricing('link', route.buying);
 
   window.claude?.hot?.snapshot?.(() => ({ view: state.view, q: state.q }));
   document.fonts?.addEventListener?.('loadingdone', () => map.refit());
@@ -166,7 +167,7 @@ function sanitizeQuery(q) {
 }
 
 // ---- Links into the page -------------------------------------------------------
-// #<vendor-id>  #finder  #find=<problem>  #shortlist  #shortlist=<id>,<id>  #pricing
+// #<vendor-id>  #finder  #find=<problem>  #compare  #shortlist  #shortlist=<id>,<id>  #pricing  #pricing=<problem>
 
 function readHash() {
   let h = location.hash.slice(1);
@@ -178,8 +179,10 @@ function readHash() {
   if (atlas.byId.has(h)) return { vendor: h };
   if (h === 'map') return { view: 'atlas' };
   if (h === 'finder') return { view: 'finder', mode: 'matches' };
+  if (h === 'compare') return { view: 'finder', mode: 'choose' };
   if (h === 'shortlist') return { view: 'finder', mode: 'saved' };
   if (h === 'pricing') return { pricing: true };
+  if (h.startsWith('pricing=')) return { pricing: true, buying: atlas.subs.find((x) => x.slug === h.slice(8))?.name };
   if (h.startsWith('find=')) {
     const s = atlas.subs.find((x) => x.slug === h.slice(5));
     return s ? { view: 'finder', mode: 'matches', q: { fn: s.fn, sub: s.name } } : { view: 'finder', mode: 'matches' };
@@ -199,9 +202,10 @@ function applyRoute(r) {
 }
 
 function currentHash() {
-  if (els.pricing.open) return 'pricing';
+  if (els.pricing.open) return buyingOf(buying) ? `pricing=${buyingOf(buying).slug}` : 'pricing';
   if (state.vendorId) return state.vendorId;
-  if (state.view !== 'finder') return isNarrow() ? 'map' : '';
+  if (state.view !== 'finder') return 'map';
+  if (state.mode === 'choose') return 'compare';
   if (state.mode === 'saved') return state.shared ? `shortlist=${state.shared.join(',')}` : 'shortlist';
   const s = atlas.subs.find((x) => x.name === state.q.sub);
   return s ? `find=${s.slug}` : 'finder';
@@ -230,7 +234,8 @@ function setView(view, { mode = state.mode } = {}) {
   app.dataset.mode = state.mode;
   const savedView = view === 'finder' && state.mode === 'saved';
   $('tab-atlas').setAttribute('aria-pressed', String(view === 'atlas'));
-  $('tab-finder').setAttribute('aria-pressed', String(view === 'finder' && !savedView));
+  const choosing = view === 'finder' && state.mode === 'choose';
+  $('tab-finder').setAttribute('aria-pressed', String(view === 'finder' && !savedView && !choosing));
   els.savedOpen.setAttribute('aria-pressed', String(savedView));
   els.sheet.hidden = view !== 'atlas';
   els.compare.hidden = view !== 'finder';
@@ -238,8 +243,8 @@ function setView(view, { mode = state.mode } = {}) {
     stopCompare?.();
     stopCompare = null;
   }
-  els.filters.hidden = savedView;
-  $('filter-foot').hidden = savedView;
+  els.filters.hidden = savedView || choosing;
+  $('filter-foot').hidden = savedView || choosing;
   hidePreview();
   map.pause(view !== 'atlas');
   applyQuery();
@@ -279,6 +284,7 @@ function refreshSaved() {
   els.savedOpen.setAttribute('aria-label', `My shortlist ${ids.length}. Compare them side by side`);
   map?.setSaved(ids);
   if (state.view === 'finder' && state.mode === 'saved') renderCompare();
+  if (state.view === 'finder' && state.mode === 'choose') syncChooser();
 }
 
 function toggleSaved(id) {
@@ -528,7 +534,7 @@ function renderDossier() {
         `<p>${esc(v.pricing)}</p>
          ${v.pricingCheck ? '<p class="flag">This price is being rechecked. Confirm it with the vendor.</p>' : ''}
          ${v.pricingUrl ? `<p class="source">${extLink(v.pricingUrl, `Check pricing at ${domain(v.pricingUrl)}`)}</p>` : ''}
-         ${v.guardrails.map((g) => `<p class="guardrail"><strong>${esc(g.model)}.</strong> ${esc(g.check)}</p>`).join('')}
+         <ul class="questions">${(buyingOf(v.notesSub)?.contract || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
          <button type="button" class="link" data-act="pricing">What to watch for in contracts</button>`,
       )}
       ${sec('More questions to ask', `<ul class="questions">${questionsFor(v).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}
@@ -796,13 +802,15 @@ function compareIntent() {
 
 function paintCompare() {
   if (state.mode === 'saved') return renderSaved();
+  if (state.mode === 'choose') return renderChooser();
   const q = state.q;
 
   // Two short steps, department then problem, before anything is compared.
   if (!q.fn) {
     els.compare.innerHTML = `
       <h2>Which department needs help?</h2>
-      ${cardsHtml(atlas.functions.map((f) => ({ attr: `data-fn="${esc(f.name)}"`, title: f.name, text: listAnd(f.subs.map((s) => s.name)), n: plural(f.vendors.filter((v) => matches(v, q)).length, 'vendor') })))}`;
+      ${cardsHtml(atlas.functions.map((f) => ({ attr: `data-fn="${esc(f.name)}"`, title: f.name, text: listAnd(f.subs.map((s) => s.name)), n: plural(f.vendors.filter((v) => matches(v, q)).length, 'vendor') })))}
+      <p class="uncovered">Buying for HR, software development or another function? The Atlas doesn’t cover those vendors yet. <button type="button" class="link" data-act="uncovered">See the contract checks that apply to any AI vendor</button></p>`;
     return;
   }
   if (!q.sub) {
@@ -835,35 +843,53 @@ function paintCompare() {
     ${cautionHtml(items)}
     ${items.length ? compareHtml(items, (i) => ({ rank: total > 1 ? i + 1 : 0 })) : ''}
     ${
-      total < 3
-        ? `<div class="gap card">
+      total
+        ? inviteHtml({
+            placement: 'comparison',
+            sub: q.sub,
+            brief: true, // most readers here have no quote yet
+            extra: total < 3 ? `<p>Evaluating a vendor you don’t see here? I’m still researching ${esc(q.sub)}, so this isn’t the whole market. I can help you assess that one too.</p>` : '',
+            acts: relaxHtml,
+          })
+        : `<div class="gap card">
             <h3>Evaluating a vendor you don’t see here?</h3>
             <p>I’m still researching ${esc(q.sub)}, so this isn’t the whole market. I can help you assess the vendor you’re considering.</p>
             <p class="acts">${ctaLink('finder_gap', 'Discuss a vendor decision')}${relaxHtml}</p>
           </div>`
-        : ''
     }`;
 }
 
 // ---- The advisory invitation ---------------------------------------------------------------
 
-const ctaLink = (placement, label, names = []) =>
-  `<a class="btn btn-main" href="${esc(contactUrl(placement, names))}" target="_blank" rel="noopener" data-cta="${placement}">${label} <span aria-hidden="true">→</span></a>`;
+const ctaLink = (placement, label, names = [], category = '') =>
+  `<a class="btn btn-main" href="${esc(contactUrl(placement, names, category))}" target="_blank" rel="noopener" data-cta="${placement}">${label} <span aria-hidden="true">→</span></a>`;
 
-const reviewHtml = () => `
-  <div class="card advice">
-    <h3>Have two proposals you can’t compare?</h3>
-    <p>Bring them to a 30-minute conversation. We’ll identify the assumptions most likely to change your decision.</p>
-    ${
-      NAMES_IN_LINK
-        ? '<label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>'
-        : '<p>To show me your shortlist, use “Share this shortlist” and paste the link into your message.</p>'
-    }
-    <p class="acts">${ctaLink('shortlist', 'Review my shortlist with Liat')}</p>
-  </div>`;
+// Someone who has just compared vendors, or taken the brief, knows what they
+// can't answer. That is when to offer help, and to say what the help is.
+function inviteHtml({ placement, many = false, sub = '', title = '', lead = '', extra = '', acts = '', brief = false }) {
+  const s = atlas.subs.find((x) => x.name === sub);
+  const heading = title || (many ? 'Already have quotes? Bring me the proposals.' : 'Already have a quote? Bring me the proposal.');
+  return `
+  <section class="card advice invite">
+    <h3>${esc(heading)}</h3>
+    <p>${esc(`${WHO} ${lead || `We’ll go through ${many ? 'them' : 'it'} in a 30-minute conversation${brief ? ', starting with what the price leaves out' : ''}.`}`)}</p>
+    ${brief ? '' : `<div class="invite-cols">
+      <div><h4>What I’ll look at</h4><ul>${examines(s?.examine).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div><h4>What you’ll leave with</h4><p>${esc(LEAVE_WITH)}</p></div>
+    </div>`}
+    ${extra}
+    <p class="acts">${ctaLink(placement, many ? 'Bring me the proposals' : 'Bring me the proposal', [], s && filterDetail('sub', s.name, s).value)}${acts}</p>
+    <p class="note">Leave confidential terms out of the contact form.</p>
+  </section>`;
+}
+
+const shareNote = () =>
+  NAMES_IN_LINK
+    ? '<label class="tick"><input type="checkbox" id="share-names"> <span>Send my shortlisted vendors with my message</span></label>'
+    : '<p>To show me your shortlist, use “Share this shortlist” and paste the link into your message.</p>';
 
 // What the comparison comes down to, in words.
-function verdictHtml(vs) {
+function verdictHtml(vs, invite) {
   const list = (rows) => `<dl>${rows.map(([t, x]) => `<div><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
   const apart = differences(vs);
   const asks = problemNotes(vs, notesFor);
@@ -872,10 +898,58 @@ function verdictHtml(vs) {
       ${apart.length ? `<section class="card"><h3>What separates them</h3>${list(apart)}</section>` : ''}
       <section class="card"><h3>What you still don’t know</h3>${list(gaps(vs))}</section>
     </div>
+    ${invite}
     <div class="asks">${asks.map((n) => askHtml(n, { sub: asks.length > 1 ? n.sub : '' })).join('')}</div>`;
 }
 
+// ---- Choosing vendors to compare -----------------------------------------------------------------
+// For a reader who already has names. What they pick is their shortlist.
+
+function renderChooser() {
+  els.compare.innerHTML = `
+    <h2>Which vendors are you comparing?</h2>
+    <p class="lead">Pick two or more. You’ll see their customer results, implementation effort and prices side by side, and what you still don’t know.</p>
+    <div class="field chooser-find"><label for="chooser-q">Find a vendor by name</label><input id="chooser-q" type="search" autocomplete="off" spellcheck="false"></div>
+    <p class="chooser-none" id="chooser-none" role="status" hidden>That vendor isn’t among the ${atlas.vendors.length} in the Atlas. <button type="button" class="link" data-act="uncovered">See the contract checks that apply to any AI vendor</button></p>
+    ${atlas.functions
+      .map((f) => `<section class="chooser-fn"><h3>${esc(f.name)}</h3><ul class="who">${[...f.vendors].sort((a, b) => a.name.localeCompare(b.name)).map((v) => `<li data-name="${esc(v.name.toLowerCase())}"><button type="button" class="pill choose" data-act="save" data-id="${esc(v.id)}">${markHtml(v)}<span>${esc(v.name)}</span></button></li>`).join('')}</ul></section>`)
+      .join('')}
+    <div class="chooser-foot"><p id="chooser-status" role="status"></p><button type="button" class="btn btn-main" data-act="see-compare">Compare them <span aria-hidden="true">→</span></button></div>`;
+  $('chooser-q').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const li of els.compare.querySelectorAll('.chooser-fn li')) li.hidden = !li.dataset.name.includes(q);
+    for (const s of els.compare.querySelectorAll('.chooser-fn')) s.hidden = !s.querySelector('li:not([hidden])');
+    $('chooser-none').hidden = Boolean(els.compare.querySelector('.chooser-fn:not([hidden])'));
+  });
+  syncChooser();
+}
+
+function syncChooser() {
+  const ids = saved.ids();
+  for (const b of els.compare.querySelectorAll('.choose')) b.setAttribute('aria-pressed', String(saved.has(b.dataset.id)));
+  $('chooser-status').textContent = ids.length ? listAnd(ids.map((id) => atlas.byId.get(id).name)) + (ids.length === 1 ? '. Pick at least one more.' : '') : 'No vendors picked yet.';
+  els.compare.querySelector('[data-act="see-compare"]').disabled = ids.length < 2;
+}
+
 // ---- The shortlist ----------------------------------------------------------------------------
+
+const savedBriefHtml = (vs) => briefHtml(vs, atlas, { goal: sharedProblem(vs) ? goalOf(sharedProblem(vs)) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor });
+
+// A reader checking one quote can print its brief without building a shortlist.
+// Closing the contracts guide puts the shortlist's own brief back.
+let quoteBrief = false;
+function exportQuoteBrief(v) {
+  quoteBrief = true;
+  els.printSheet.innerHTML = savedBriefHtml([v]);
+  track('brief_export_requested', { count: 1, format: 'print' });
+  window.print();
+}
+function dropQuoteBrief() {
+  if (!quoteBrief) return;
+  quoteBrief = false;
+  const vs = state.mode === 'saved' ? (state.shared || saved.ids()).map((id) => atlas.byId.get(id)) : [];
+  els.printSheet.innerHTML = vs.length ? savedBriefHtml(vs) : '';
+}
 
 function exportBrief() {
   const n = (state.shared || saved.ids()).length;
@@ -888,16 +962,37 @@ function exportBrief() {
 function wirePrint() {
   let title = '';
   addEventListener('beforeprint', () => {
-    const brief = state.view === 'finder' && state.mode === 'saved' && Boolean(els.printSheet.innerHTML);
+    const brief = (quoteBrief || (state.view === 'finder' && state.mode === 'saved')) && Boolean(els.printSheet.innerHTML);
     document.documentElement.classList.toggle('print-brief', brief);
     if (!brief || title) return;
     title = document.title;
     document.title = 'AI Vendor Buying Brief'; // the suggested PDF file name
   });
   addEventListener('afterprint', () => {
-    if (title) document.title = title;
+    if (title) {
+      document.title = title;
+      if (!quoteBrief) offerAfterBrief(); // the contracts guide already carries the offer
+    }
     title = '';
   });
+}
+
+// The print window has closed. We can't know whether they kept the brief, so
+// the offer doesn't claim they did.
+function offerAfterBrief() {
+  const box = $('after-brief');
+  const vs = (state.shared || saved.ids()).map((id) => atlas.byId.get(id));
+  if (!box || !vs.length) return;
+  els.compare.querySelector('.verdict + .invite')?.remove(); // one invitation at a time
+  box.innerHTML = inviteHtml({
+    placement: 'brief',
+    many: vs.length > 1,
+    sub: sharedProblem(vs),
+    title: 'Still have blanks in your brief?',
+    lead: `Bring me the ${vs.length > 1 ? 'proposals and we’ll work through them' : 'proposal and we’ll work through it'} in a 30-minute conversation.`,
+    extra: shareNote(),
+  });
+  watchAdvisory(box);
 }
 
 function renderSaved() {
@@ -905,7 +1000,7 @@ function renderSaved() {
   const vs = (shared || saved.ids()).map((id) => atlas.byId.get(id));
   const n = vs.length;
   const q = state.q;
-  els.printSheet.innerHTML = n ? briefHtml(vs, atlas, { goal: sharedProblem(vs) ? goalOf(sharedProblem(vs)) : '', url: pageUrl(`shortlist=${vs.map((v) => v.id).join(',')}`), notesFor }) : '';
+  els.printSheet.innerHTML = n ? savedBriefHtml(vs) : '';
 
   if (!n) {
     els.compare.innerHTML = `
@@ -914,6 +1009,7 @@ function renderSaved() {
       <p class="acts">
         ${lastCleared ? `<button type="button" class="btn btn-main" data-act="undo-clear">Undo</button>` : ''}
         <button type="button" class="btn ${lastCleared ? 'btn-line' : 'btn-main'}" data-act="find">Find vendors for my business</button>
+        <button type="button" class="btn btn-line" data-act="choose">Pick vendors by name</button>
       </p>`;
     return;
   }
@@ -933,13 +1029,13 @@ function renderSaved() {
       ${shared ? '<button type="button" class="btn btn-main" data-act="adopt">Add these to my shortlist</button>' : ''}
       <button type="button" class="btn ${shared ? 'btn-line' : 'btn-main'}" data-act="share"><span class="copy-icon">${ICON.link}</span><span class="copy-word">Share this shortlist</span></button>
       <button type="button" class="btn btn-line" data-act="export">Export buying brief (PDF)</button>
-      ${shared ? '<button type="button" class="link" data-act="own-list">See my own shortlist</button>' : '<button type="button" class="link" data-act="clear">Clear shortlist</button>'}
+      ${shared ? '<button type="button" class="link" data-act="own-list">See my own shortlist</button>' : '<button type="button" class="link" data-act="choose">Add or remove vendors</button><button type="button" class="link" data-act="clear">Clear shortlist</button>'}
       <span class="sr" id="share-status" role="status"></span>
     </p>
+    <div id="after-brief"></div>
     ${cautionHtml(vs)}
     ${compareHtml(vs, () => ({ bookmark: true }))}
-    ${verdictHtml(vs)}
-    ${n > 1 ? reviewHtml() : ''}`;
+    ${verdictHtml(vs, inviteHtml({ placement: 'shortlist', many: n > 1, sub: sharedProblem(vs), extra: shareNote() }))}`;
 }
 
 // ---- How I selected these vendors ----------------------------------------------------------------
@@ -967,15 +1063,25 @@ function renderAbout() {
 
 // ---- Contracts -------------------------------------------------------------------------------------
 
-function renderPricing() {
-  $('pricing-inner').innerHTML = `
-    <header class="panel-head"><h2 id="pricing-title">What could this AI contract cost you?</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
-    <p>The price per unit is easy to compare. The definition of a unit is where the money goes.</p>
-    <h3 id="guard-title">What to settle before you sign</h3>
-    <ol class="guard-list">
-      ${atlas.guardrails
-        .map(
-          (g) => `
+// What the reader is buying decides what the guide says. `buying` is a problem in
+// the Atlas, 'other' for the general advice, or '' when we have to ask.
+let buying = '';
+const buyingOf = (sub) => atlas.subs.find((s) => s.name === sub);
+let quoted = ''; // the vendor whose quote this is. It stays on this page.
+let asking = false; // they came to check a quote, so ask whose it is first
+let calc; // one calculator, so a reader's own numbers survive a change of category
+
+function pricingContext() {
+  const v = atlas.byId.get(state.vendorId);
+  if (v) return { sub: v.notesSub };
+  if (state.view === 'finder' && state.mode === 'saved') {
+    const vs = (state.shared || saved.ids()).map((id) => atlas.byId.get(id));
+    if (vs.length) return { sub: sharedProblem(vs), likely: [...new Set(vs.map((x) => x.notesSub))] };
+  }
+  return { sub: state.q.sub, fn: state.q.fn || (state.view === 'atlas' && state.focusFn) || '' };
+}
+
+const guardHtml = (g) => `
         <li class="guard">
           <h4>${esc(g.model)}</h4>
           <p class="guard-benefit"><strong>Why it appeals:</strong> <span>${esc(g.benefit)}</span></p>
@@ -983,51 +1089,121 @@ function renderPricing() {
           <ul class="who">
             ${g.members.map((x) => `<li>${x.vendor ? `<button type="button" class="pill" data-act="pricing-vendor" data-id="${esc(x.vendor.id)}">${markHtml(x.vendor)}<span>${esc(x.name)}</span></button>` : `<span class="pill">${esc(x.name)}</span>`}</li>`).join('')}
           </ul>
-        </li>`,
-        )
-        .join('')}
-    </ol>
-    ${calculatorHtml()}
-    <div class="card advice">
-      <h3>Already have a quote?</h3>
-      <p>Bring me the proposal. I’ll help you find what’s missing from the price.</p>
-      <p class="acts">${ctaLink('contracts', 'Discuss a vendor decision')}</p>
+        </li>`;
+const guardsHtml = () => `<ol class="guard-list">${atlas.guardrails.map(guardHtml).join('')}</ol>`;
+
+const buyBtn = (s) => `<li><button type="button" class="pill buy" data-act="buying" data-sub="${esc(s.name)}">${esc(s.buying)}</button></li>`;
+
+// We don't know what they're buying, so ask. Their department, or the vendors
+// already in front of them, come first.
+function askBuyingHtml({ likely = [], fn = '' }) {
+  const near = likely.map(buyingOf);
+  const fns = [...atlas.functions].sort((a, b) => (b.name === fn) - (a.name === fn));
+  return `
+    ${
+      asking
+        ? `<div class="field quote-from"><label for="quote-vendor">Whose quote is it?</label><select id="quote-vendor"><option value="">Choose the vendor</option>${atlas.functions.map((f) => `<optgroup label="${esc(f.name)}">${[...f.vendors].sort((a, b) => a.name.localeCompare(b.name)).map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <p>Not on the list? Tell me what you’re buying instead. Every kind of AI product hides its costs in a different place. <button type="button" class="link" data-act="buying" data-sub="other">Buying for HR, software development or one industry?</button></p>`
+        : '<p>Every kind of AI product hides its costs in a different place. Choose yours and I’ll show you where to look.</p>'
+    }
+    ${near.length > 1 ? `<section class="buy-group"><h3>These vendors are different kinds of purchase. Which one first?</h3><ul class="who">${near.map(buyBtn).join('')}</ul></section>` : ''}
+    <h3 id="buying-q">${near.length > 1 ? 'Or something else' : 'What are you buying?'}</h3>
+    <div class="buy-groups">
+      ${fns.map((f) => `<section class="buy-group"><h4>${esc(f.name)}</h4><ul class="who">${f.subs.map(buyBtn).join('')}</ul></section>`).join('')}
+      <section class="buy-group"><h4>None of these</h4><ul class="who"><li><button type="button" class="pill buy" data-act="buying" data-sub="other">HR, software development or another kind of AI</button></li></ul></section>
     </div>`;
-  wireCalculator($('pricing-inner'), () => track('calculator_used'), () => track('calculator_invalid'));
 }
 
-const SUPPORT = 'Customer Support';
+const settleHtml = (price) =>
+  `<ol class="settle">${price.map((x) => `<li>${esc(x)}</li>`).join('')}${BEYOND_PRICE.map(([t, x]) => `<li><strong>${esc(t)}.</strong> ${esc(x)}</li>`).join('')}</ol>`;
 
-function openPricing(via) {
+function guideHtml(s) {
+  const ask = problemNotes([{ notesSub: s.name }], notesFor)[0];
+  const vs = [...s.vendors, ...atlas.vendors.filter((v) => v.also.includes(s.name))].sort((a, b) => a.name.localeCompare(b.name));
+  const from = atlas.byId.get(quoted);
+  return `
+    ${
+      from
+        ? `<section class="card quoted"><h3>${esc(from.name)}</h3><dl><div><dt>How it charges</dt><dd>${esc(from.pricing)}${from.pricingCheck ? ' This price is being rechecked.' : ''}</dd></div><div><dt>What to watch for</dt><dd>${esc(from.watchout)}</dd></div><div><dt>How long it usually takes</dt><dd>${esc(time(from).charAt(0).toUpperCase() + time(from).slice(1))}</dd></div></dl><p class="acts"><button type="button" class="btn btn-line" data-act="quote-brief" data-id="${esc(from.id)}">Export a buying brief for ${esc(from.name)} (PDF)</button><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(from.id)}">See its customer results and sources</button></p></section>`
+        : ''
+    }
+    <h3 id="guard-title">Settle these before you sign</h3>
+    ${settleHtml(s.contract)}
+    <div id="calc-slot"></div>
+    ${askHtml(ask)}
+    <h3>How these vendors charge</h3>
+    <ul class="charges">${vs.map((v) => `<li><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(v.id)}">${esc(v.name)}</button><span>${esc(v.pricing)}${v.pricingCheck ? ' This price is being rechecked.' : ''}</span></li>`).join('')}</ul>`;
+}
+
+function renderPricing(context = {}) {
+  const box = $('pricing-inner');
+  const s = buyingOf(buying);
+  calc ||= Object.assign(document.createElement('div'), { innerHTML: calculatorHtml() }).firstElementChild;
+  box.innerHTML = `
+    <header class="panel-head"><h2 id="pricing-title" tabindex="-1">What could this AI contract cost you?</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
+    ${buying ? `<p class="buying-now">You’re buying: <strong>${esc(s ? s.buying : 'something the Atlas doesn’t cover yet')}</strong> <button type="button" class="link" data-act="rebuy">Change</button></p>` : ''}
+    ${
+      s
+        ? guideHtml(s)
+        : buying
+          ? `<p>The Atlas doesn’t cover HR, software development or AI built for one industry yet, so I can’t compare those vendors or show you what they charge. These checks will still help with the quote in front of you.</p>
+    <section class="ask"><h3 class="eyebrow">If it helps decide who gets hired, promoted or paid</h3><p class="ask-q">Ask the vendor how it tested for bias.</p><p class="ask-why">Bring in your employment lawyer before the pilot starts, not after.</p></section>
+    <h3 id="guard-title">Settle these before you sign</h3>${settleHtml(ANY_CONTRACT)}`
+          : askBuyingHtml(context)
+    }
+    ${inviteHtml({ placement: 'contracts', sub: s?.name })}
+    ${buying === 'other' ? '' : `<details class="all-models"><summary>See every way AI vendors charge</summary>${guardsHtml()}</details>`}`;
+  // The calculator prices resolved conversations, so only those purchases get it.
+  if (RESOLUTIONS.includes(s?.name)) $('calc-slot').replaceWith(calc);
+  else $('calc-slot')?.remove();
+  watchAdvisory(box);
+}
+
+const RESOLUTIONS = ['Autonomous Support Agents', 'Helpdesk & CRM-Native CX'];
+const buyingCode = () => (buyingOf(buying) ? filterDetail('sub', buying, buyingOf(buying)).value : 'unknown');
+
+function openPricing(via, asked = '') {
   if (els.pricing.open) return;
-  // The calculator prices support conversations, so it leads only for a reader
-  // who is looking at customer support.
-  const fn = atlas.byId.get(state.vendorId)?.fn || state.q.fn;
-  const calc = els.pricing.querySelector('.calc');
-  if (fn === SUPPORT) $('guard-title').before(calc);
-  else els.pricing.querySelector('.advice').before(calc);
+  const context = pricingContext();
+  asking = via === 'quote';
+  quoted = '';
+  buying = asked || (asking ? '' : context.sub) || '';
+  renderPricing(context);
   els.pricing.showModal();
   els.pricing.scrollTop = 0;
   syncHash();
-  if (via !== 'link') track('guardrail_opened', { placement: via });
+  if (via !== 'link') track('guardrail_opened', { placement: via, problem: buyingCode() });
+}
+
+function chooseBuying(sub, vendor = '') {
+  dropQuoteBrief();
+  buying = sub;
+  quoted = vendor;
+  renderPricing(pricingContext());
+  els.pricing.scrollTop = 0;
+  $('pricing-title').focus({ preventScroll: true });
+  syncHash();
+  if (buyingOf(sub)) track('problem_selected', { problem: buyingCode(), placement: 'pricing' });
 }
 
 // ---- Events --------------------------------------------------------------------------------------------
 
 function wire() {
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#saved-open,#finder-cta,#hero-find,#tab-finder,.pick,[data-act="similar"],[data-act="relax"],[data-act="own-list"]')) compareIntent();
+    if (e.target.closest('#saved-open,#finder-cta,#start-find,#tab-finder,.compare .pick,[data-act="similar"],[data-act="relax"],[data-act="own-list"]')) compareIntent();
   });
   $('tab-atlas').addEventListener('click', () => setView('atlas'));
   $('tab-finder').addEventListener('click', () => setView('finder', { mode: 'matches' }));
-  $('hero-find').addEventListener('click', () => {
+  $('start-find').addEventListener('click', () => {
     setView('finder', { mode: 'matches' });
-    scrollToTool();
+    nextStep();
   });
-  $('hero-map').addEventListener('click', () => {
-    setView('atlas');
-    scrollToTool();
+  $('start-compare').addEventListener('click', () => {
+    state.shared = null;
+    setView('finder', { mode: 'choose' });
+    nextStep();
   });
+  $('start-quote').addEventListener('click', () => openPricing('quote'));
   els.savedOpen.addEventListener('click', () => {
     state.shared = null;
     setView('finder', { mode: 'saved' });
@@ -1098,7 +1274,7 @@ function wire() {
   els.compare.addEventListener('change', (e) => {
     if (e.target.id !== 'share-names') return;
     const ids = state.shared || saved.ids();
-    els.compare.querySelector('[data-cta="shortlist"]').href = contactUrl('shortlist', e.target.checked ? ids.map((id) => atlas.byId.get(id).name) : []);
+    els.compare.querySelector('.invite [data-cta]').href = contactUrl('shortlist', e.target.checked ? ids.map((id) => atlas.byId.get(id).name) : []);
   });
   els.compare.addEventListener('click', async (e) => {
     const pick = e.target.closest('.pick');
@@ -1115,7 +1291,10 @@ function wire() {
     if (act === 'back-fn') setQuery({ sub: '' });
     if (act === 'relax') setQuery({ [b.dataset.key]: '' });
     if (act === 'find') setView('finder', { mode: 'matches' });
-    if (['restart', 'back-fn', 'relax', 'find'].includes(act)) nextStep();
+    if (act === 'choose') setView('finder', { mode: 'choose' });
+    if (act === 'see-compare') setView('finder', { mode: 'saved' });
+    if (act === 'uncovered') return openPricing('page', 'other');
+    if (['restart', 'back-fn', 'relax', 'find', 'choose', 'see-compare'].includes(act)) nextStep();
     if (act === 'export') exportBrief();
     if (act === 'share') {
       const ids = state.shared || saved.ids();
@@ -1156,12 +1335,23 @@ function wire() {
   $('pricing-open').addEventListener('click', () => openPricing('tool'));
   $('pricing-card').addEventListener('click', () => openPricing('page'));
   els.pricing.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act="buying"], [data-act="rebuy"]');
+    if (b) return chooseBuying(b.dataset.sub || '');
+    const print = e.target.closest('[data-act="quote-brief"]');
+    if (print) return exportQuoteBrief(atlas.byId.get(print.dataset.id));
     const pill = e.target.closest('[data-act="pricing-vendor"]');
     if (!pill) return;
     els.pricing.close();
     openVendor(pill.dataset.id, { via: 'pricing' });
   });
-  els.pricing.addEventListener('close', syncHash);
+  els.pricing.addEventListener('change', (e) => {
+    const v = e.target.id === 'quote-vendor' && atlas.byId.get(e.target.value);
+    if (v) chooseBuying(v.notesSub, v.id);
+  });
+  els.pricing.addEventListener('close', () => {
+    dropQuoteBrief();
+    syncHash();
+  });
 
   addEventListener('keydown', (e) => {
     if (els.about.open || els.pricing.open) return;
@@ -1179,7 +1369,10 @@ function wire() {
   addEventListener('hashchange', () => {
     const r = readHash();
     if (r?.vendor) return r.vendor !== state.vendorId && openVendor(r.vendor, { via: 'link' });
-    if (r?.pricing) return openPricing('link');
+    if (r?.pricing) {
+      if (!els.pricing.open) return openPricing('link', r.buying);
+      return r.buying && r.buying !== buying ? chooseBuying(r.buying) : syncHash();
+    }
     closeVendor();
     applyRoute(r || { view: 'atlas' });
     setView(state.view);

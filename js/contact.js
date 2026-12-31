@@ -10,13 +10,15 @@ const FORM = 'https://liatbenzur.com/contact-lbz-advisory/';
 // they stay out of the link and the reader pastes the shortlist link instead.
 export const NAMES_IN_LINK = false;
 
-export function contactUrl(placement, vendorNames = []) {
+// `category` is one of the Atlas's own problem codes, or nothing. It is never a vendor.
+export function contactUrl(placement, vendorNames = [], category = '') {
   const q = new URLSearchParams({
     lab_source: 'executive-ai-vendor-atlas',
     lab_topic: 'ai-vendor-evaluation',
     lab_inquiry: 'AI vendor evaluation',
     placement: `atlas_${placement}`,
   });
+  if (category) q.set('lab_category', category);
   if (NAMES_IN_LINK && vendorNames.length) q.set('lab_scenario', `Shortlist: ${vendorNames.join(', ')}`);
   return `${FORM}?${q}#lab-session`;
 }

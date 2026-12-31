@@ -113,17 +113,14 @@
       <div class="wrap">
         <p class="eyebrow">The Executive AI Vendor Atlas</p>
         <h1 id="title">Which AI vendors are worth your money?</h1>
-        <div class="hero-grid">
-          <p class="deck">Every AI vendor has an impressive demo. Finding one that has solved your problem at a company like yours is harder. See how real customers used them, what implementation takes and where the costs can surprise you.</p>
-          <div class="hero-side">
-            <p class="hero-acts">
-              <button type="button" class="btn btn-main" id="hero-find">Find vendors for my business</button>
-              <button type="button" class="btn btn-line" id="hero-map">Explore the map</button>
-            </p>
-            <p class="meta" id="deck">AI vendors with published customer examples</p>
-            <p class="meta">Curated by <a href="https://liatbenzur.com/about/">Liat Ben-Zur</a>, former Microsoft CVP and board director.</p>
-          </div>
+        <p class="deck">Every AI vendor has an impressive demo. Finding one that has solved your problem at a company like yours is harder. Start with the decision in front of you.</p>
+        <div class="starts">
+          <button type="button" class="pick start" id="start-find"><span class="pick-title">Find a vendor</span><span class="pick-text">I know the problem. Show me who has solved it, and for whom.</span><span class="pick-n">Choose my problem <span aria-hidden="true">→</span></span></button>
+          <button type="button" class="pick start" id="start-compare"><span class="pick-title">Compare proposals</span><span class="pick-text">I have two or more vendors in front of me. What separates them?</span><span class="pick-n">Pick my vendors <span aria-hidden="true">→</span></span></button>
+          <button type="button" class="pick start" id="start-quote"><span class="pick-title">Check a quote</span><span class="pick-text">Someone recommended a vendor. What isn’t in the price?</span><span class="pick-n">Check the contract <span aria-hidden="true">→</span></span></button>
         </div>
+        <p class="coverage"><strong>Covers</strong> finance, marketing, sales, customer support, legal and operations. <strong>Not covered yet:</strong> HR, software development and AI built for one industry.</p>
+        <p class="meta"><span id="deck">AI vendors with published customer examples</span><span class="meta-by"> · Curated by <a href="https://liatbenzur.com/about/">Liat Ben-Zur</a>, former Microsoft CVP and board director.</span></p>
       </div>
     </section>
 
@@ -131,8 +128,8 @@
       <div class="wrap">
         <div class="tool-bar">
           <div class="tabs" role="group" aria-label="View">
-            <button type="button" class="tab" id="tab-finder" data-view="finder" aria-pressed="false">Find my shortlist</button>
-            <button type="button" class="tab" id="tab-atlas" data-view="atlas" aria-pressed="true">Explore vendors</button>
+            <button type="button" class="tab" id="tab-finder" data-view="finder" aria-pressed="true">Find my shortlist</button>
+            <button type="button" class="tab" id="tab-atlas" data-view="atlas" aria-pressed="false">Explore the map</button>
           </div>
           <div class="tool-links">
             <button type="button" class="link" id="pricing-open">What to watch for in contracts</button>

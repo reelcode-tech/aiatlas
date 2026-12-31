@@ -189,6 +189,10 @@ export function derive(raw, guide = {}) {
       slug: slug(sub),
       goal: text(guide.problems?.[sub]?.goal) || sub,
       notes: guide.problems?.[sub]?.notes || null,
+      // What a buyer would call this purchase, and what to settle in its contract.
+      buying: text(guide.problems?.[sub]?.buying) || sub,
+      examine: text(guide.problems?.[sub]?.examine),
+      contract: asList(guide.problems?.[sub]?.contract).map(text).filter(Boolean),
       vendors: mine.filter((v) => v.sub === sub),
     }));
     // The island's shape is drawn from the name in the data, so a friendlier

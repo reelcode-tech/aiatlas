@@ -68,7 +68,13 @@
         "why": "The savings depend on how many your team still has to touch.",
         "pilot": "Run last quarter’s messiest 200 invoices, not a clean sample. Count how many needed a person, and why.",
         "elsewhere": "If most of your delay is waiting for managers to approve, faster invoice capture won’t change your close date."
-      }
+      },
+      "buying": "Expense and invoice software",
+      "contract": [
+        "Work out what you pay for each user, each payment and each invoice. Some of these vendors bill by invoice volume. Others charge for every user and add payment fees.",
+        "Find out which tier includes your accounting-system sync and single sign-on. Free plans often leave them out."
+      ],
+      "examine": "What the users, payments and invoices add up to over a year"
     },
     "Financial Close & AR": {
       "goal": "Close the books faster and collect outstanding payments",
@@ -78,7 +84,14 @@
         "why": "If the answer is the vendor’s services team, add that to the price.",
         "pilot": "Run one month-end in parallel with your current process. Compare the days saved and the exceptions each one missed.",
         "elsewhere": "If your close is slow because several systems disagree, fix the source data first."
-      }
+      },
+      "buying": "Month-end close and collections software",
+      "contract": [
+        "Get a price for every module you’ll need in the first two years, not just the one you’re starting with.",
+        "If the price depends on transaction volume, agree now what a busier year will cost.",
+        "Have the implementation work quoted separately. Typical launches here range from three weeks to six months."
+      ],
+      "examine": "Which modules you’ll need by Year 2, and what they add to the price"
     },
     "FP&A & Planning": {
       "goal": "Improve forecasting without adding analysts",
@@ -88,7 +101,13 @@
         "why": "These tools need someone who understands both the business and the system.",
         "pilot": "Rebuild last year’s forecast with the data you had then. See whether it lands closer to what actually happened.",
         "elsewhere": "If leaders don’t trust the current numbers, a new planning platform will inherit the same argument."
-      }
+      },
+      "buying": "Planning and forecasting software",
+      "contract": [
+        "Separate the platform fee from the seats. Then price the extra people who will need access in Year 2.",
+        "Get a price for building the first model. That work typically takes two to four months."
+      ],
+      "examine": "What it costs to build the first model, and who else will need a seat"
     },
     "AIO/GEO & Search Visibility": {
       "goal": "Get our company recommended by AI search engines",
@@ -97,7 +116,13 @@
         "ask": "How do you measure visibility, and how often does the answer change when you ask the same question twice?",
         "pilot": "Pick 25 questions your buyers really ask. Track whether you appear, and whether those visits turn into conversations.",
         "elsewhere": "If your site doesn’t answer buyers’ questions today, spend on content before you spend on tracking."
-      }
+      },
+      "buying": "AI search visibility tools",
+      "contract": [
+        "Ask what moves you into the next price tier, and write that price into the contract.",
+        "Keep the first term short. A better visibility score is hard to tie to revenue, so don’t commit to years of it before you’ve seen qualified leads."
+      ],
+      "examine": "What pushes you into the next price tier, and how long you’re tied in"
     },
     "Brand Content & Video Ops": {
       "goal": "Produce on-brand content and video faster",
@@ -107,7 +132,13 @@
         "why": "Drafting time is the easy part to save.",
         "pilot": "Give it one real campaign from brief to approval. Time every step, including review.",
         "elsewhere": "If your bottleneck is legal or brand approval, producing more drafts will make the line longer."
-      }
+      },
+      "buying": "Content and video tools",
+      "contract": [
+        "Count who really needs a seat, and check whether you’ll pay for the people who only review and approve.",
+        "For video, price your busiest quarter. Some plans charge by the minute."
+      ],
+      "examine": "Who really needs a seat, and what your busiest quarter would cost"
     },
     "ABM & Predictive Intent": {
       "goal": "Find the accounts most likely to buy",
@@ -117,7 +148,13 @@
         "why": "If they can’t, your sales team won’t act on it.",
         "pilot": "Score last year’s accounts without revealing which ones bought. See how many real customers it would have flagged.",
         "elsewhere": "If you sell to a few hundred known accounts, your sales team may already have a better list."
-      }
+      },
+      "buying": "B2B account targeting tools",
+      "contract": [
+        "Ask what intent data and credits cost on top of the annual platform fee, and what happens when you run out.",
+        "Test the contact data in every region you sell to before you commit to a year. Reviewers report gaps outside North America."
+      ],
+      "examine": "What intent data and credits cost on top of the platform fee"
     },
     "Revenue & Deal Intelligence": {
       "goal": "Understand why we're losing deals",
@@ -126,7 +163,13 @@
         "ask": "What share of licensed managers at your reference customer still use it every week after a year?",
         "pilot": "Analyze 50 recently lost deals. Decide in advance what you would change if the pattern surprises you.",
         "elsewhere": "If managers don’t have time to coach, better insight into sales calls won’t change the results."
-      }
+      },
+      "buying": "Sales call and forecasting tools",
+      "contract": [
+        "Get a price for forecasting and sales outreach as well as call recording. They’re often separate add-ons.",
+        "Find out how the price changes as you add users. Agree the rate for next year’s headcount, not just today’s."
+      ],
+      "examine": "Which add-ons you’ll end up needing, and what more users will cost"
     },
     "Outbound & Data Enrichment": {
       "goal": "Give sales reps better prospect lists and outreach",
@@ -135,7 +178,13 @@
         "ask": "How accurate is your data in our industry and our countries, not overall?",
         "pilot": "Test 200 contacts you can check yourself. Count wrong numbers, old jobs and bounced emails.",
         "elsewhere": "If reply rates are falling because your message isn’t landing, sending more of it will hurt your reputation."
-      }
+      },
+      "buying": "Prospecting and outreach tools",
+      "contract": [
+        "Set a hard monthly limit on credits. Tables that run automatically can use them up fast.",
+        "If you’re starting on a free plan, get the price of the tier you’ll need once the whole team is using it."
+      ],
+      "examine": "How fast the credits run out, and what you pay when they do"
     },
     "Inbound AI SDR & CRM Agents": {
       "goal": "Turn more website visitors into sales meetings",
@@ -144,7 +193,13 @@
         "ask": "How many of the meetings it booked at your reference customer became real opportunities?",
         "pilot": "Split your traffic for 60 days. Compare qualified opportunities, not meetings booked.",
         "elsewhere": "If you have little website traffic, an AI agent will have very few people to talk to."
-      }
+      },
+      "buying": "AI agents for website leads and CRM",
+      "contract": [
+        "Set a monthly cap on credits, and get the price for going over it. Some agents charge for each lead they recommend.",
+        "Check what you have to own first. Some of these agents only work if you already pay for the vendor’s CRM."
+      ],
+      "examine": "What usage adds to the seat price, and what you have to own already"
     },
     "Autonomous Support Agents": {
       "goal": "Resolve customer issues without adding headcount",
@@ -154,7 +209,14 @@
         "why": "If that counts as a resolved ticket, you could end up paying for customer frustration.",
         "pilot": "Give the system your last 100 escalated support conversations. See how many it resolves correctly and how quickly it recognizes when a human needs to take over.",
         "elsewhere": "If most of your customer issues require exceptions to company policy, automating the conversation may do very little to reduce your workload."
-      }
+      },
+      "buying": "AI customer service agents",
+      "contract": [
+        "Confirm whether you pay for every conversation or only the resolved ones.",
+        "Put the definition of “resolved” in writing. A customer who gives up and leaves shouldn’t count.",
+        "Cap the overage rate before your busiest season."
+      ],
+      "examine": "What counts as “resolved,” and what your busiest month would cost"
     },
     "Voice AI & Agent Assist": {
       "goal": "Answer calls faster and coach agents during them",
@@ -163,7 +225,13 @@
         "ask": "Can we listen to 20 unedited calls from a live customer, including the ones that went badly?",
         "pilot": "Start with one call type. Measure how many callers phone back within a week about the same issue.",
         "elsewhere": "If callers need decisions that your agents aren’t allowed to make, voice AI will only reach that wall sooner."
-      }
+      },
+      "buying": "Phone and call-center AI",
+      "contract": [
+        "Check whether the price covers minutes or a block of calls and chats. Then price your busiest month.",
+        "Ask what the vendor’s own services team will charge for the launch and for tuning it afterwards."
+      ],
+      "examine": "What your busiest month would cost, and what the vendor’s own services add"
     },
     "Helpdesk & CRM-Native CX": {
       "goal": "Get more from the help desk we already run",
@@ -173,7 +241,13 @@
         "why": "Read your current contract first. You may already have some of this.",
         "pilot": "Turn on one agent for one queue. Track the usage charges every week, not just the resolution rate.",
         "elsewhere": "If your customer records are spread across several systems, an agent that sees only one of them will give partial answers."
-      }
+      },
+      "buying": "AI inside your current help desk",
+      "contract": [
+        "Add up the seats, the charge for each AI conversation or resolution, and the add-ons. The seat price is only the start.",
+        "Put the definition of “resolved” in writing, and cap the monthly usage charge."
+      ],
+      "examine": "What the seats, usage and add-ons cost together"
     },
     "Legal AI Research & Drafting": {
       "goal": "Speed up legal research and drafting",
@@ -182,7 +256,13 @@
         "ask": "How is each citation checked, and who is accountable when one is wrong?",
         "pilot": "Repeat ten research questions your lawyers have already answered. Compare accuracy first, then time.",
         "elsewhere": "If you send most complex work to outside counsel, negotiate how they pass on their own AI savings."
-      }
+      },
+      "buying": "Legal research and drafting tools",
+      "contract": [
+        "Check which other subscriptions it depends on. Research backed by citations may need a paid legal database as well.",
+        "Buy seats for the lawyers who’ll use it every week. In one vendor’s own data, about 23% of seats sat idle."
+      ],
+      "examine": "Which other subscriptions it depends on, and how many seats you’d really use"
     },
     "Contract Lifecycle (CLM)": {
       "goal": "Reduce the time it takes to review contracts",
@@ -191,7 +271,13 @@
         "ask": "How long did your last three customers of our size take to go live, and what held them up?",
         "pilot": "Use one contract type, such as NDAs. Measure the days from request to signature, not just legal’s review time.",
         "elsewhere": "If you don’t have agreed standard terms yet, write those first. Software can’t settle that debate."
-      }
+      },
+      "buying": "Contract review and management software",
+      "contract": [
+        "Find out whether AI review is in the base price or sold as a separate module.",
+        "Ask how the price changes with contract volume and users, and who pays if the launch runs late."
+      ],
+      "examine": "Whether AI review costs extra, and what a late launch would cost you"
     },
     "Security & Compliance GRC": {
       "goal": "Pass security audits with less manual work",
@@ -201,7 +287,14 @@
         "ask": "Which evidence from this tool will you accept?",
         "pilot": "Connect your real systems and count how many controls still need a screenshot or a manual check.",
         "elsewhere": "If you need one certificate for one customer, a consultant may cost less than an annual platform."
-      }
+      },
+      "buying": "Audit and compliance software",
+      "contract": [
+        "Get the price of the tier you’ll be in next year. These plans rise with headcount.",
+        "Cap the renewal increase. Buyers warn of a jump in Year 2.",
+        "Check whether AI help with security questionnaires is included. One vendor charges $10,000 extra for it."
+      ],
+      "examine": "Which tier you’ll be in next year, and what the renewal could cost"
     },
     "Enterprise Search & Workspace AI": {
       "goal": "Help employees find answers buried across our systems",
@@ -211,7 +304,13 @@
         "why": "These tools make every one of those files easy to find. Check who can see what today.",
         "pilot": "Collect 50 real questions from employees. Score the answers for accuracy, and check that nobody saw something they shouldn’t.",
         "elsewhere": "If your documents are out of date, people will get wrong answers faster."
-      }
+      },
+      "buying": "Workplace search and AI assistants",
+      "contract": [
+        "Find out the minimum number of seats, then what you’ll pay for usage on top of them.",
+        "Don’t license everyone on day one. At $30 a user each month, 1,000 people cost $360,000 a year."
+      ],
+      "examine": "How many seats you’re committing to, and what usage adds"
     },
     "Workflow & Agentic Automation": {
       "goal": "Automate repetitive work across departments",
@@ -221,7 +320,13 @@
         "why": "Find out who gets the alert.",
         "pilot": "Automate one process that has a clear owner. Track the exceptions as closely as the hours saved.",
         "elsewhere": "If nobody can describe the process the same way twice, simplify it before you automate it."
-      }
+      },
+      "buying": "Workflow automation software",
+      "contract": [
+        "Price it at the volume you expect a year from now. Charges rise with every task, credit or job.",
+        "Set a hard spending limit, and find out what stops running when you reach it."
+      ],
+      "examine": "What a year of growth does to the bill"
     },
     "Procurement & IT Service Ops": {
       "goal": "Speed up purchasing and IT requests",
@@ -230,7 +335,13 @@
         "ask": "How much of the reported saving came from the software, and how much from new purchasing rules?",
         "pilot": "Route one request type through it for a quarter. Measure how often people still go around the process.",
         "elsewhere": "If your approval policy is the bottleneck, change the policy. It costs less."
-      }
+      },
+      "buying": "Purchasing and IT service tools",
+      "contract": [
+        "Ask how many active users and workflows the price covers. One listed pilot costs $75,000 a year for 100 users and one workflow.",
+        "If you already own the platform, check what your current contract includes before you pay for an AI tier."
+      ],
+      "examine": "How many users and workflows the price really covers"
     }
   }
 }

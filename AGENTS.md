@@ -24,6 +24,9 @@ this outstanding.
   the problem blank, Spellbook also appears under contract review, results say what was
   measured, launch times agree, and the comparison states each ownership change.
 - **Company milestones** were checked and corrected, last in commit `4345e3f`.
+- **The buying journey of December 31** is live: three ways in, contract checks for each kind
+  of purchase, a brief from a quote, and an invitation that says what Liat looks at.
+  Liat approved its wording.
 - **The monthly review** is scheduled for the 4th at 1:37 PM Pacific, from 4 January 2027.
   The "Monthly data check" workflow runs on the 3rd. Do not schedule another.
 
@@ -55,8 +58,16 @@ nothing to install for the site itself.
 moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
 `guidance.json` (wording) into what the views need. `README.md` lists every file.
 
-- **Routing is the URL hash.** The README lists the routes. Phones open on the
-  finder, larger screens on the map.
+- **Routing is the URL hash.** The README lists the routes. Every screen opens on the
+  finder, under three ways in: find a vendor, compare proposals, check a quote.
+  The map is one tab away.
+- **The contracts guide knows the purchase.** It opens on the profile, problem or
+  shortlist in view, and asks when that is unclear. `buying`, `contract` and `examine`
+  in `guidance.json` hold the words. The page link carries the problem, never the vendor.
+- **What the Atlas doesn’t cover** is stated on the first screen and in the contracts guide.
+  Change both if that changes.
+- **The advisory invitation** (`js/invite.js`) is short beside matches, and full where the
+  reader has a quote, a shortlist or a brief. Show one at a time. Never state a fee.
 - **Matching is strict.** `shortlist()` in `js/data.js` returns only vendors that
   meet every answer, up to four, and never fills the list from another category.
 - **Island shapes and pin positions are computed,** not stored. They depend on
@@ -71,11 +82,11 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
   them" and "What you still don’t know" from the data, names ties, and lists names
   alphabetically. The shortlist and the printed brief share it.
 - **The calculator never corrects a number.** An impossible one gets a message and
-  no total. It leads the contracts panel only for customer support readers.
+  no total. It appears only for customer support purchases, and starts blank.
 - **Phones compare one card at a time,** with a table above and a bar that moves
   between vendors.
-- **Printing:** `brief.js` keeps `#print-sheet` up to date. `beforeprint` switches
-  to it only in the shortlist view with something saved.
+- **Printing:** `brief.js` fills `#print-sheet`. `beforeprint` switches to it in the
+  shortlist view with something saved, or for the one vendor whose quote is being checked.
 
 ## Do not change these without asking the owner
 

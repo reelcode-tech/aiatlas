@@ -3,6 +3,7 @@
 // stylesheet shows.
 
 import { markHtml } from './marks.js';
+import { BEYOND_PRICE } from './invite.js';
 import { mixedMeasures, questionsFor } from './data.js';
 import { contactUrl } from './contact.js';
 import { differences, gaps, problemNotes } from './insight.js';
@@ -23,7 +24,7 @@ function compareTable(vs) {
     <table class="ps-compare">
       <thead><tr><td></td>${vs.map((v) => `<th scope="col">${esc(v.name)}</th>`).join('')}</tr></thead>
       <tbody>
-        ${row('Built for', (v) => esc(v.sub))}
+        ${row('Type', (v) => esc(v.sub))}
         ${row('Effort', (v) => `${esc(v.lift)}, ${esc(lower(v.ttv.main))}`)}
         ${row('Pricing', (v) => esc(v.pricing) + (v.pricingCheck ? ' <em>Being rechecked.</em>' : ''))}
         ${row('Rating', (v) => esc(rating(v)))}
@@ -32,6 +33,21 @@ function compareTable(vs) {
 }
 
 const points = (rows) => `<dl>${rows.map(([t, x]) => `<div class="ps-row"><dt>${esc(t)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
+
+// One basis for quotes that are built differently. The reader fills it in.
+const QUOTE_ROWS = ['Licenses or usage, year 1', 'Add-ons you’ll need by year 2', 'Setup and integration', 'Your own team’s time', 'Year 2, at the volume you expect', 'Total for two years'];
+const quoteTable = (vs) => `
+    <table class="ps-compare ps-quotes">
+      <thead><tr><td></td>${vs.map((v) => `<th scope="col">${esc(v.name)}</th>`).join('')}</tr></thead>
+      <tbody>${QUOTE_ROWS.map((r) => `<tr><th scope="row">${r}</th>${vs.map(() => '<td>$</td>').join('')}</tr>`).join('')}</tbody>
+    </table>`;
+
+function contractTerms(vs, atlas) {
+  const subs = [...new Set(vs.map((v) => v.notesSub))].map((n) => atlas.subs.find((s) => s.name === n)).filter((s) => s?.contract?.length);
+  const list = (xs) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  return subs.map((s) => `${subs.length > 1 ? `<p class="ps-src">${esc(s.buying)}</p>` : ''}${list(s.contract.map(esc))}`).join('') +
+    (subs.length > 1 ? '<p class="ps-src">For every vendor</p>' : '') + list(BEYOND_PRICE.map(([t, x]) => `<strong>${esc(t)}.</strong> ${esc(x)}`));
+}
 
 function candidate(v, i) {
   const row = (label, inner, cls = '') => `<div class="ps-row ${cls}"><dt>${label}</dt><dd>${inner}</dd></div>`;
@@ -50,7 +66,6 @@ function candidate(v, i) {
             .join(''),
         )}
         ${row('Watch for', esc(v.watchout), 'ps-watch')}
-        ${v.guardrails.length ? row('Contract risk', v.guardrails.map((g) => `<p>${esc(g.check)}</p>`).join('')) : ''}
         ${row('Ask them', `<ul>${questionsFor(v).map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`)}
       </dl>
     </article>`;
@@ -61,6 +76,7 @@ function candidate(v, i) {
 export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => null } = {}) {
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const asks = problemNotes(vs, notesFor).filter((n) => !n.draft && n.ask);
+  const unknown = gaps(vs);
   const goalOf = (sub) => atlas.subs.find((s) => s.name === sub)?.goal || sub;
   return `
     <table class="ps-table" role="presentation">
@@ -84,7 +100,9 @@ export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => n
           ${mixedMeasures(vs) ? '<p><strong>Don’t compare containment with resolution.</strong> A 61% containment rate may be worse than a 51% resolution rate. Ask what happened to the customers who never got an answer.</p>' : ''}
         </section>
         ${vs.length > 1 ? `<section class="ps-sec"><h2>What separates them</h2>${points(differences(vs))}</section>` : ''}
-        <section class="ps-sec"><h2>What you still don’t know</h2>${points(gaps(vs))}</section>
+        <section class="ps-sec"><h2>What you still don’t know</h2>${points(unknown)}</section>
+        <section class="ps-sec"><h2>${vs.length > 1 ? 'Put the quotes on one basis' : 'What the quote adds up to'}</h2><p>${vs.length > 1 ? 'Give every vendor the same number of users and the same volume.' : 'Use the number of users and the volume you really expect.'}</p>${quoteTable(vs.slice(0, 5))}</section>
+        <section class="ps-sec"><h2>Settle these before you sign</h2>${contractTerms(vs, atlas)}</section>
         ${
           asks.length
             ? `<section class="ps-sec"><h2>${asks.length === 1 ? 'The question to ask' : 'The questions to ask'}</h2>${asks
@@ -106,8 +124,8 @@ export function briefHtml(vs, atlas, { goal = '', url = HOME, notesFor = () => n
           <ul>${vs.map((v) => `<li>${esc(v.name)}: can it get close to the result reported at ${esc(v.proofs[0].customer)}, using your data and your people?</li>`).join('')}</ul>
         </section>
         <section class="ps-sec ps-end">
-          <p>Most customer results here were published by the vendors. Ratings, prices and timelines change, so confirm them before you sign.</p>
-          <p><strong>Have two proposals you can’t compare?</strong> Bring them to a 30-minute conversation. We’ll identify the assumptions most likely to change your decision. <a href="${esc(contactUrl('brief'))}">Review it with Liat</a>, or <a href="${esc(url)}">open this shortlist in the Atlas</a>.</p>
+          <p>${unknown.some(([t]) => t === 'Independent results') ? '' : 'Most customer results here were published by the vendors. '}Ratings, prices and timelines change, so confirm them before you sign.</p>
+          <p>Already have ${vs.length > 1 ? 'quotes? Bring me the proposals' : 'a quote? Bring me the proposal'}. <a href="${esc(contactUrl('brief'))}">Review ${vs.length > 1 ? 'them' : 'it'} with Liat</a> in a 30-minute conversation, or <a href="${esc(url)}">open this ${vs.length > 1 ? 'shortlist' : 'vendor'} in the Atlas</a>.</p>
         </section>
       </td></tr></tbody>
     </table>`;

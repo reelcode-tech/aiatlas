@@ -29,6 +29,7 @@ js/shortlist.js       the saved shortlist (localStorage)
 js/calculator.js      the annual AI customer support usage estimate
 js/contact.js         the link to the LBZ contact form
 js/brief.js           the printed buying brief
+js/invite.js          the invitation to bring Liat a proposal, and the checks every contract needs
 js/insight.js         what separates a shortlist, and what is still unknown
 js/analytics.js       safe Atlas event dimensions
 js/comparison.js      swipe, keyboard and button navigation
@@ -216,7 +217,9 @@ JSON-LD block and the `<noscript>` text in `index.html`.
 | `#find=<problem>`           | the matches for one problem                     |
 | `#shortlist`                | the visitor's own saved shortlist               |
 | `#shortlist=<id>,<id>`      | a shared shortlist; it leaves the visitor's own alone |
-| `#pricing`                  | what to watch for in contracts                  |
+| `#compare`                  | choosing vendors by name to compare             |
+| `#pricing`                  | what to watch for in contracts; asks what the visitor is buying |
+| `#pricing=<problem>`        | the contract checks for one kind of purchase    |
 
 With a profile open, the left and right arrow keys step through the vendors in
 the same department.

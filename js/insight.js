@@ -40,7 +40,7 @@ function price(vs) {
   const rest = vs.filter((v) => priceKind(v) !== 'listed');
   if (!rest.length) return `There is a listed price for ${vs.length === 2 ? 'both' : 'all of them'}. They don’t all charge for the same thing, so work out each annual bill at your volume.`;
   if (!listed.length) return 'There is no listed price for any of them. Ask for every quote at the same volume, or you won’t be able to compare them.';
-  return `There is a listed price for ${names(listed)}, so use it as your anchor. You’ll need a quote from ${names(rest)}. Ask for it at the same volume.`;
+  return `There is a listed price for ${names(listed)}, but check which plan and what size of company it’s for. It may not be the price you’ll pay. You’ll need a quote from ${names(rest)}. Ask for it at the same volume.`;
 }
 
 function ratings(vs) {
