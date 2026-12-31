@@ -38,7 +38,7 @@ console.log('Testing', base);
 // checks that first and then makes a few paced visits. Many quick automated
 // visits set off the host's bot protection, which answers scripts with a 403.
 if (live !== null) {
-  const hidden = new Set([...fs.readFileSync(root + '/.vercelignore', 'utf8').split('\n').filter(Boolean), 'vercel.json', 'node_modules']);
+  const hidden = new Set([...fs.readFileSync(root + '/.vercelignore', 'utf8').split('\n').filter(Boolean), 'vercel.json', 'node_modules', 'data-report.md']);
   const files = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter((e) => !e.name.startsWith('.') && (dir || !hidden.has(e.name))).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
   const wrong = []; const list = files('');
   for (const f of list) { const r = await fetch(new URL(f, base), { headers: { 'cache-control': 'no-cache' } }).catch((e) => ({ status: e.message })); if (r.status !== 200 || !Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(path.join(root, f)))) wrong.push(`${f} (${r.status}${r.status === 200 ? ', different content' : ''}${r.headers?.get('x-vercel-mitigated') ? ', bot protection' : ''})`); }

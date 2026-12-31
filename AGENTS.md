@@ -26,7 +26,9 @@ this outstanding.
 - **Company milestones** were checked and corrected, last in commit `4345e3f`.
 - **The buying journey of December 31** is live: three ways in, contract checks for each kind
   of purchase, a brief from a quote, and an invitation that says what Liat looks at.
-  Liat approved its wording.
+  Liat approved its wording. Added the same day: a director's path, who Liat is and what
+  happens in the conversation, one invitation at a time, and yearly costs for the eight
+  vendors that publish a price per person or per resolution.
 - **The monthly review** is scheduled for the 4th at 1:37 PM Pacific, from 4 January 2027.
   The "Monthly data check" workflow runs on the 3rd. Do not schedule another.
 
