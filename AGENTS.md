@@ -64,6 +64,8 @@ moves the camera and seats labels. `js/data.js` turns `vendors.json` (facts) and
 - **The contracts guide knows the purchase.** It opens on the profile, problem or
   shortlist in view, and asks when that is unclear. `buying`, `contract` and `examine`
   in `guidance.json` hold the words. The page link carries the problem, never the vendor.
+- **A director’s path** (`js/board.js`, `#board`) asks management five questions, adds one when
+  the purchase is known, and prints on one page. The questions never wait for a category.
 - **What the Atlas doesn’t cover** is stated on the first screen and in the contracts guide.
   Change both if that changes.
 - **The advisory invitation** (`js/invite.js`) is short beside matches, and full where the

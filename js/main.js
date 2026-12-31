@@ -3,6 +3,7 @@ import { createMap } from './map.js';
 import { markHtml, watchMarks } from './marks.js';
 import { createShortlist } from './shortlist.js';
 import { briefHtml } from './brief.js';
+import { boardHtml, boardSheetHtml } from './board.js';
 import { ANY_CONTRACT, BEYOND_PRICE, examines, LEAVE_WITH, nextSteps, WHO, WHO_FULL } from './invite.js';
 import { differences, gaps, problemNotes } from './insight.js';
 import { contactUrl, NAMES_IN_LINK } from './contact.js';
@@ -127,6 +128,7 @@ async function start(restored = {}) {
   const route = readHash();
   if (route) applyRoute(route);
   else state.view = restored.view || 'finder';
+  if (route?.pricing) state.view = 'finder'; // what's behind the panel once it closes
   if (route?.vendor) state.vendorId = route.vendor;
   if (state.q.fn && state.view === 'atlas') state.focusFn = state.q.fn;
 
@@ -148,7 +150,7 @@ async function start(restored = {}) {
   // A shared link opens on what was shared, not on the introduction.
   if (route?.shared || route?.q) $('tool').scrollIntoView({ block: 'start' });
   app.dataset.ready = 'true';
-  if (route?.pricing) openPricing('link', route.buying);
+  if (route?.pricing) openPricing('link', route.buying, Boolean(route.board));
 
   window.claude?.hot?.snapshot?.(() => ({ view: state.view, q: state.q }));
   document.fonts?.addEventListener?.('loadingdone', () => map.refit());
@@ -182,6 +184,8 @@ function readHash() {
   if (h === 'compare') return { view: 'finder', mode: 'choose' };
   if (h === 'shortlist') return { view: 'finder', mode: 'saved' };
   if (h === 'pricing') return { pricing: true };
+  if (h === 'board') return { pricing: true, board: true };
+  if (h.startsWith('board=')) return { pricing: true, board: true, buying: atlas.subs.find((x) => x.slug === h.slice(6))?.name };
   if (h.startsWith('pricing=')) return { pricing: true, buying: atlas.subs.find((x) => x.slug === h.slice(8))?.name };
   if (h.startsWith('find=')) {
     const s = atlas.subs.find((x) => x.slug === h.slice(5));
@@ -202,7 +206,7 @@ function applyRoute(r) {
 }
 
 function currentHash() {
-  if (els.pricing.open) return buyingOf(buying) ? `pricing=${buyingOf(buying).slug}` : 'pricing';
+  if (els.pricing.open) return (forBoard ? 'board' : 'pricing') + (buyingOf(buying) ? `=${buyingOf(buying).slug}` : '');
   if (state.vendorId) return state.vendorId;
   if (state.view !== 'finder') return 'map';
   if (state.mode === 'choose') return 'compare';
@@ -877,20 +881,20 @@ const ctaLink = (placement, label, names = [], category = '') =>
 
 // Someone who has just compared vendors, or taken the brief, knows what they
 // can't answer. That is when to offer help, and to say what the help is.
-function inviteHtml({ placement, many = false, sub = '', title = '', extra = '', acts = '', brief = false }) {
+function inviteHtml({ placement, many = false, sub = '', title = '', extra = '', acts = '', brief = false, lead = '', label = '' }) {
   const s = atlas.subs.find((x) => x.name === sub);
   const heading = title || (many ? 'Already have quotes? Bring me the proposals.' : 'Already have a quote? Bring me the proposal.');
   return `
   <section class="card advice invite">
     <h3>${esc(heading)}</h3>
-    <p>${esc(brief ? `${WHO} We’ll go through it in a 30-minute conversation, starting with what the price leaves out.` : WHO_FULL)}</p>
+    <p>${esc(lead || (brief ? `${WHO} We’ll go through it in a 30-minute conversation, starting with what the price leaves out.` : WHO_FULL))}</p>
     ${brief ? '' : `<div class="invite-cols">
       <div><h4>What happens</h4><p>${esc(nextSteps(many))}</p></div>
       <div><h4>What I’ll look at</h4><ul>${examines(s?.examine).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <div><h4>What you’ll leave with</h4><p>${esc(LEAVE_WITH)}</p></div>
     </div>`}
     ${extra}
-    <p class="acts">${ctaLink(placement, many ? 'Bring me the proposals' : 'Bring me the proposal', [], s && filterDetail('sub', s.name, s).value)}${acts}</p>
+    <p class="acts">${ctaLink(placement, label || (many ? 'Bring me the proposals' : 'Bring me the proposal'), [], s && filterDetail('sub', s.name, s).value)}${acts}</p>
     <p class="note">Leave confidential terms out of the contact form.</p>
   </section>`;
 }
@@ -951,9 +955,12 @@ const savedBriefHtml = (vs) => briefHtml(vs, atlas, { goal: sharedProblem(vs) ? 
 // Closing the contracts guide puts the shortlist's own brief back.
 let quoteBrief = false;
 function exportQuoteBrief(v) {
-  quoteBrief = true;
-  els.printSheet.innerHTML = savedBriefHtml([v]);
   track('brief_export_requested', { count: 1, format: 'print' });
+  printOnce(savedBriefHtml([v]));
+}
+function printOnce(html) {
+  quoteBrief = true;
+  els.printSheet.innerHTML = html;
   window.print();
 }
 function dropQuoteBrief() {
@@ -978,7 +985,7 @@ function wirePrint() {
     document.documentElement.classList.toggle('print-brief', brief);
     if (!brief || title) return;
     title = document.title;
-    document.title = 'AI Vendor Buying Brief'; // the suggested PDF file name
+    document.title = quoteBrief && forBoard ? 'Questions before the board approves' : 'AI Vendor Buying Brief'; // the suggested PDF file name
   });
   addEventListener('afterprint', () => {
     if (title) {
@@ -1079,6 +1086,7 @@ function renderAbout() {
 let buying = '';
 const buyingOf = (sub) => atlas.subs.find((s) => s.name === sub);
 let quoted = ''; // the vendor whose quote this is. It stays on this page.
+let forBoard = false; // a director questioning management's choice, not a buyer
 let asking = false; // they came to check a quote, so ask whose it is first
 let calc; // one calculator, so a reader's own numbers survive a change of category
 
@@ -1146,7 +1154,36 @@ function guideHtml(s) {
     <ul class="charges">${vs.map((v) => `<li><button type="button" class="link" data-act="pricing-vendor" data-id="${esc(v.id)}">${esc(v.name)}</button><span>${esc(v.pricing)}${v.pricingCheck ? ' This price is being rechecked.' : ''}</span></li>`).join('')}</ul>`;
 }
 
+// Some questions are for the vendor and some for an auditor, never for the board to ask alone.
+function boardAsk(s) {
+  const n = s && problemNotes([{ notesSub: s.name }], notesFor)[0];
+  return n?.ask ? { ...n, askLabel: n.askLabel === 'Ask the vendor' ? 'Have management ask the vendor' : n.askLabel } : null;
+}
+
+// A director may not know the category, so the questions never wait for it.
+function renderBoard() {
+  const box = $('pricing-inner');
+  const s = buyingOf(buying);
+  const ask = boardAsk(s);
+  box.innerHTML = `
+    <header class="panel-head"><h2 id="pricing-title" tabindex="-1">Before you approve it</h2><button type="button" class="ctl ctl-close" data-act="panel-close" aria-label="Close">${ICON.close}</button></header>
+    <p>Management has picked a vendor. You don’t have to pick a better one. You need to know how hard they tested their choice.</p>
+    <h3 id="guard-title">Ask management</h3>
+    ${boardHtml()}
+    <div class="field quote-from board-pick"><label for="board-buying">What do they want to buy?</label><select id="board-buying"><option value="">Choose one for a question about that purchase</option>${atlas.functions.map((f) => `<optgroup label="${esc(f.name)}">${f.subs.map((x) => `<option value="${esc(x.name)}"${x.name === s?.name ? ' selected' : ''}>${esc(x.buying)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    ${
+      s
+        ? `${askHtml(ask)}
+    <p class="board-more"><button type="button" class="link" data-act="board-contract">See what the contract has to settle</button></p>`
+        : ''
+    }
+    <p class="acts"><button type="button" class="btn btn-main" data-act="board-print">Print these on one page</button></p>
+    ${inviteHtml({ placement: 'board', sub: s?.name, brief: true, title: 'Want a second opinion before you vote?', lead: 'I’m Liat Ben-Zur, a former Microsoft CVP, and I serve on company boards. In a 30-minute conversation we’ll look at where management’s case is thin and what to ask for before you approve it.', label: 'Talk it through with me' })}`;
+  watchAdvisory(box);
+}
+
 function renderPricing(context = {}) {
+  if (forBoard) return renderBoard();
   const box = $('pricing-inner');
   const s = buyingOf(buying);
   calc ||= Object.assign(document.createElement('div'), { innerHTML: calculatorHtml() }).firstElementChild;
@@ -1173,12 +1210,13 @@ function renderPricing(context = {}) {
 const RESOLUTIONS = ['Autonomous Support Agents', 'Helpdesk & CRM-Native CX'];
 const buyingCode = () => (buyingOf(buying) ? filterDetail('sub', buying, buyingOf(buying)).value : 'unknown');
 
-function openPricing(via, asked = '') {
+function openPricing(via, asked = '', board = via === 'board') {
   if (els.pricing.open) return;
+  forBoard = board;
   const context = pricingContext();
   asking = via === 'quote';
   quoted = '';
-  buying = asked || (asking ? '' : context.sub) || '';
+  buying = asked || (asking || board ? '' : context.sub) || '';
   renderPricing(context);
   els.pricing.showModal();
   els.pricing.scrollTop = 0;
@@ -1215,6 +1253,7 @@ function wire() {
     nextStep();
   });
   $('start-quote').addEventListener('click', () => openPricing('quote'));
+  $('start-board').addEventListener('click', () => openPricing('board'));
   els.savedOpen.addEventListener('click', () => {
     state.shared = null;
     setView('finder', { mode: 'saved' });
@@ -1350,6 +1389,11 @@ function wire() {
     if (b) return chooseBuying(b.dataset.sub || '');
     const print = e.target.closest('[data-act="quote-brief"]');
     if (print) return exportQuoteBrief(atlas.byId.get(print.dataset.id));
+    if (e.target.closest('[data-act="board-print"]')) return printOnce(boardSheetHtml(buyingOf(buying), { ask: boardAsk(buyingOf(buying)), url: pageUrl(currentHash()) }));
+    if (e.target.closest('[data-act="board-contract"]')) {
+      forBoard = false;
+      return chooseBuying(buying);
+    }
     const pill = e.target.closest('[data-act="pricing-vendor"]');
     if (!pill) return;
     els.pricing.close();
@@ -1358,6 +1402,12 @@ function wire() {
   els.pricing.addEventListener('change', (e) => {
     const v = e.target.id === 'quote-vendor' && atlas.byId.get(e.target.value);
     if (v) chooseBuying(v.notesSub, v.id);
+    if (e.target.id !== 'board-buying') return;
+    // Keep them at the menu: the question for this purchase appears right under it.
+    const at = els.pricing.scrollTop;
+    chooseBuying(e.target.value);
+    els.pricing.scrollTop = at;
+    $('board-buying').focus({ preventScroll: true });
   });
   els.pricing.addEventListener('close', () => {
     dropQuoteBrief();
@@ -1381,7 +1431,11 @@ function wire() {
     const r = readHash();
     if (r?.vendor) return r.vendor !== state.vendorId && openVendor(r.vendor, { via: 'link' });
     if (r?.pricing) {
-      if (!els.pricing.open) return openPricing('link', r.buying);
+      if (els.pricing.open && Boolean(r.board) !== forBoard) {
+        forBoard = Boolean(r.board);
+        return chooseBuying(r.buying || '');
+      }
+      if (!els.pricing.open) return openPricing('link', r.buying, Boolean(r.board));
       return r.buying && r.buying !== buying ? chooseBuying(r.buying) : syncHash();
     }
     closeVendor();

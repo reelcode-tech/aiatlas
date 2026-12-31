@@ -1880,6 +1880,23 @@ button.pill:hover {
   margin-top: 16px;
 }
 
+/* a director's questions */
+.for-board {
+  margin-top: 16px;
+}
+.board-qs p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.board-pick,
+.panel .acts + .invite {
+  margin-top: 32px;
+}
+.board-more {
+  margin-top: 16px;
+}
+
 /* one invitation on the page at a time */
 #main:has(.compare:not([hidden]) .invite) .next article:last-child {
   display: none;
@@ -2420,6 +2437,15 @@ button.pill:hover {
   }
   .ps-pilot ul {
     margin-top: 3mm;
+  }
+  .ps-board .ps-ask {
+    margin-top: 5mm;
+    padding: 0;
+    border: 0;
+    break-inside: avoid;
+  }
+  .ps-board .ps-ask .ps-blank {
+    margin-top: 7mm;
   }
   .ps-src {
     font-size: 8pt;

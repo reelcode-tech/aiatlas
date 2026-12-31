@@ -56,7 +56,7 @@ const SCREENS = {
   map: ['#map'], department: ['#map', (p) => p.selectOption('#f-fn', 'Customer Support')], finder: ['#finder'], problems: ['#finder', (p) => p.selectOption('#f-fn', 'Finance & Accounting')],
   'one match': ['#find=fp-a-planning'], 'four matches': ['#find=autonomous-support-agents', (p) => p.selectOption('#f-own', 'Salesforce')], 'no match': ['#find=fp-a-planning', (p) => p.selectOption('#f-size', 'SMB')],
   'empty shortlist': ['#shortlist'], 'shared shortlist': ['#shortlist=cx-sierra,cx-fin,leg-harvey'], 'own shortlist': ['#shortlist=cx-sierra,cx-fin', (p) => p.click('[data-act="adopt"]')],
-  profile: ['#cx-fin'], 'profile, price flag': ['#cx-cresta'], home: [''], chooser: ['#compare'], quote: ['', async (p) => { await p.click('#start-quote'); await p.selectOption('#quote-vendor', 'cx-ada'); }], contracts: ['#pricing'], 'contracts, one purchase': ['#pricing=autonomous-support-agents'], selection: ['#map', (p) => p.click('#about-open')],
+  profile: ['#cx-fin'], 'profile, price flag': ['#cx-cresta'], home: [''], chooser: ['#compare'], board: ['#board=contract-lifecycle-clm'], quote: ['', async (p) => { await p.click('#start-quote'); await p.selectOption('#quote-vendor', 'cx-ada'); }], contracts: ['#pricing'], 'contracts, one purchase': ['#pricing=autonomous-support-agents'], selection: ['#map', (p) => p.click('#about-open')],
 };
 for (const [w, h, touch] of [[1280, 800, false], [390, 844, true], [1024, 768, false]]) {
   if (!PART.split(',').includes('d' + w)) continue;
