@@ -966,8 +966,8 @@
       "no_dev_team_lift": "Light IT",
       "time_to_value": "2–6 weeks",
       "public_rating": "4.5/5 on G2 (4,012 reviews, Dec 2026)",
-      "pricing_model": "Outcome-based ($0.99/resolved outcome; $1.99/voice outcome) + optional seats",
-      "list_price": {"plan": "Fin", "amount": 0.99, "unit": "resolved conversation", "sizes": [1000, 10000, 50000], "excludes": "help desk seats and phone calls, which cost more"},
+      "pricing_model": "Outcome-based ($0.99/resolved outcome; $1.99/voice outcome; minimum commitment) + optional seats",
+      "list_price": {"plan": "Fin", "amount": 0.99, "unit": "resolved conversation", "sizes": [1000, 10000, 50000], "excludes": "help desk seats, the minimum commitment, and phone calls, which cost more"},
       "proof_points": [
         {
           "customer_name": "Anthropic",
@@ -1195,8 +1195,8 @@
       "no_dev_team_lift": "Light IT",
       "time_to_value": "About 2 months (G2 user average)",
       "public_rating": "4.3/5 on G2 (7,100+ reviews, Dec 2026); 4.3/5 on Gartner Peer Insights",
-      "pricing_model": "Per-agent subscription ($19–$115+/mo) + $1.50–$2.00 per automated resolution + Copilot add-on",
-      "list_price": {"plan": "Suite Professional", "amount": 115, "unit": "agent", "sizes": [10, 50, 200], "billed": "yearly", "excludes": "the charge for each automated resolution and the Copilot add-on"},
+      "pricing_model": "Per-agent subscription ($19–$115+/mo) + $1.50–$2.00 per automated resolution beyond those included + Copilot add-on",
+      "list_price": {"plan": "Suite Professional", "amount": 115, "unit": "agent", "sizes": [10, 50, 200], "billed": "yearly", "excludes": "automated resolutions beyond the 10 included for each agent every month, and the Copilot add-on"},
       "proof_points": [
         {
           "customer_name": "Qantas Loyalty",
