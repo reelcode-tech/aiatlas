@@ -29,6 +29,11 @@ this outstanding.
   Liat approved its wording. Added the same day: a director's path, who Liat is and what
   happens in the conversation, one invitation at a time, and yearly costs for the eight
   vendors that publish a price per person or per resolution.
+- **Maintenance mode since December 31.** Liat accepted the release. Publish fixes that are
+  checked against a source as routine. No general redesigns and no simulated reviews.
+- **The maintenance pass of December 31** is live: launch times, the Gong and company-growth claims,
+  order by rating alone, the estimate in the brief, and the message for a failed load. Six
+  prices were read on a page of the vendor or its owner. How is in `tools/hand-checks.json`.
 - **The monthly review** is scheduled for the 4th at 1:37 PM Pacific, from 4 January 2027.
   The "Monthly data check" workflow runs on the 3rd. Do not schedule another.
 
